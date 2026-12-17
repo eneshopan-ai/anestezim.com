@@ -172,6 +172,17 @@ def notice():
     </aside>'''
 
 # ------------------------------------------------------------------ Bölüm sayfaları
+def fly(sl, sec, root):
+    """Sol listede üzerine gelince/tıklayınca açılan kategori ve araç paneli."""
+    gs = [(c, [x for x in es if x['calc']]) for c, es in sec['groups']]
+    gs = [(c, es) for c, es in gs if es]
+    one = len(gs) == 1
+    det = ''.join(
+        f'<details{" open" if one else ""} style="--c:{COL[c][0]};--cs:{COL[c][1]}"><summary><span class="gi">{icon(CAT_ICONS.get(c, "circle-dot"))}</span>{E(t("category." + c))}<em>{len(es)}</em>{icon("chevron-down", "ic chev")}</summary>'
+        f'<ul>{"".join(f"<li><a href=\"{root}asistan/#c-{x[chr(99)+chr(97)+chr(108)+chr(99)]}\">{E(t(chr(99)+chr(97)+chr(116)+chr(97)+chr(108)+chr(111)+chr(103)+chr(46)+x[chr(105)+chr(100)]+chr(46)+chr(116)+chr(105)+chr(116)+chr(108)+chr(101)))}</a></li>" for x in es)}</ul></details>'
+        for c, es in gs)
+    return (f'<div class="fly" role="group" aria-label="{E(sec["title"])} araçları"><a class="fly-all" href="{root}{sl}/">{E(sec["title"])} sayfasına git{icon("arrow-right")}</a>{det}</div>')
+
 def section_page(slug, s):
     root = '../'
     ready = len(s['ready'])
@@ -184,7 +195,7 @@ def section_page(slug, s):
                 f'<li><a href="#{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(t("category." + c))}<em>{len(es)}</em></a></li>' for c, es in s['groups']) + '</ul>'
         n = len(sec['ready'])
         return (f'<li class="{sec["key"]}"><a class="main" href="{"#icerik" if on else root + sl + "/"}"{" aria-current=\"page\"" if on else ""}>'
-                f'<span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{n}</em></a>{sub}</li>')
+                f'<span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{n}</em></a>{sub}{"" if on else fly(sl, sec, root)}</li>')
     side = '\n'.join(main_item(sl, sec) for sl, sec in SECTIONS.items())
     groups = '\n'.join(f'''<div class="group" id="{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">
         <div class="group-h"><span class="gi">{icon(CAT_ICONS.get(c, "circle-dot"))}</span><h2>{E(t("category." + c))}</h2><span>{len(es)} araç</span></div>
@@ -303,7 +314,7 @@ def home_page():
 
     vc, vcs = COL['vasoactive']
     ic, ics = COL['infusion']
-    side_items = ''.join(f'<li class="{sec["key"]}"><a class="main" href="{sl}/"><span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{len(sec["ready"])}</em></a></li>' for sl, sec in SECTIONS.items())
+    side_items = ''.join(f'<li class="{sec["key"]}"><a class="main" href="{sl}/"><span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{len(sec["ready"])}</em></a>{fly(sl, sec, root)}</li>' for sl, sec in SECTIONS.items())
     home_side = f'<aside class="side" aria-label="Ana başlıklar"><h2>Ana başlıklar</h2><ul>{side_items}</ul></aside>'
     return head('Anestezim — Anestezi ve Yoğun Bakım', 'Anestezi ve yoğun bakım için hesaplayıcılar, skorlar, hasta bilgilendirme ve mesleki yazılar.', root, '') + nav(root) + f'''
 <main id="icerik">
@@ -385,9 +396,10 @@ def home_page():
     <div class="avatar reveal">[YER TUTUCU: Fotoğraf]</div>
     <div class="reveal">
       <span class="eyebrow">Hakkında</span>
-      <h2 id="hak-h"><span class="ph">[YER TUTUCU: Unvan ve ad soyad]</span></h2>
-      <p><span class="ph">[YER TUTUCU: Kısa biyografi: eğitim, kurum, ilgi alanları]</span></p>
-      <p><span class="ph">[YER TUTUCU: Yayınlar / akademik profil bağlantıları]</span></p>
+      <h2 id="hak-h">Anestezi uzmanı, yazılım ve uygulama tasarımcısı</h2>
+      <p>Ameliyathanede ve yoğun bakımda çalışan bir anestezi uzmanıyım. Günlük pratiğimde özellikle opioidlerin ameliyathane ve yoğun bakımdaki kullanımıyla ilgileniyorum.</p>
+      <p>Aynı zamanda yazılım geliştiriyor ve uygulama tasarlıyorum. Bu site, klinikte ihtiyaç duyulan hesaplayıcıları ve skorları hızlı, sade ve kaynaklarına dayalı biçimde tek yerde toplamak için hazırlandı.</p>
+      <p><span class="ph">[YER TUTUCU: Ad soyad ve unvan]</span> · <span class="ph">[YER TUTUCU: Çalıştığı kurum]</span> · <span class="ph">[YER TUTUCU: Eğitim ve yayınlar]</span></p>
     </div>
   </div>
 </section>
@@ -401,6 +413,7 @@ def home_page():
       </div>
       <div class="contact">
         <div class="c-item"><small>E-posta</small><span class="ph">[YER TUTUCU: iletisim@anestezim.com]</span></div>
+        <div class="c-item"><small>GitHub</small><a href="https://github.com/eneshopan-ai" rel="noopener">github.com/eneshopan-ai</a></div>
         <div class="c-item"><small>Sosyal medya</small><span class="ph">[YER TUTUCU: Hesap bağlantıları]</span></div>
       </div>
     </div>
