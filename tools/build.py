@@ -229,7 +229,42 @@ DESKTOP = ('<script>/* Telefonda "Masaüstü siteyi iste" seçildiğinde geniş 
 CF_BEACON_TOKEN = '9d041540af71491589e5d1371675e405'
 BEACON = ("<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"%s\"}'></script><!-- End Cloudflare Web Analytics -->" % CF_BEACON_TOKEN) if CF_BEACON_TOKEN else ''
 
+SITE = 'https://anestezim.com/'
+# Arama sonuçlarında görünen <title> ve açıklama (sayfadaki görünür başlığı değiştirmez). Anahtar: canonical yol.
+# Yalnızca sayfada gerçekten bulunan içeriği anlatın; yeni tıbbi bilgi yazmayın.
+SEO = {
+    '': ('Anestezim — Anestezi ve Yoğun Bakım Hesaplayıcıları',
+         'Anestezi ve yoğun bakım için doz hesaplayıcıları, klinik skorlar, kan gazı analizi, antikoagülan hastada blok zamanlaması ve PDF kılavuzlar tek yerde.'),
+    'anestezi/': ('Anestezi Doz Hesaplayıcıları ve Araçlar — Anestezim',
+                  'Ameliyathanede ilaç doz hesaplayıcıları, havayolu değerlendirmesi ve acil durum araçları; her araç doğrudan hesaplayıcıya açılır.'),
+    'yogun-bakim/': ('Yoğun Bakım Hesaplayıcıları ve İnfüzyon Dozları — Anestezim',
+                     'Vazoaktif ilaç infüzyon dozları, sıvı–elektrolit, solunum ve renal replasman hesaplayıcıları; yoğun bakımda hızlı erişim.'),
+    'kan-gazi/': ('Kan Gazı Analizi ve Yorumlama — Anestezim',
+                  'Arter kan gazı sonuçlarının adım adım çözümlenmesi: 6 adımlı Boston yaklaşımı, anyon açığı, Winters formülü, delta oranı ve Stewart yöntemi.'),
+    'rejyonel/': ('Rejyonel Anestezi: Blok Zamanlaması, LA Dozu, LAST — Anestezim',
+                  'Antitrombotik ilaç alan hastada blok zamanlaması, lokal anestezik doz hesaplayıcı ve LAST (lokal anestezik sistemik toksisitesi) protokolü.'),
+    'blok-zamanlama/': ('Antikoagülan Hastada Spinal ve Blok Zamanlaması — Anestezim', None),
+    'rejyonel/lokal-anestezik-doz/': ('Lokal Anestezik Doz Hesaplayıcı (mg ve mg/kg) — Anestezim',
+                                      'Lokal anestezik konsantrasyon ve hacminden toplam miligram ve mg/kg hesabı; yalnızca hasta kilosu ile.'),
+    'rejyonel/last-protokolu/': ('LAST Protokolü ve Lipid Emülsiyonu Dozu — Anestezim', None),
+    'anestezi-skorlari/': ('Anestezi Skorları: LEMON, MACOCHA, El-Ganzouri — Anestezim',
+                           'Zor havayolu öngörüsü için LEMON, MACOCHA, Wilson risk skoru ve El-Ganzouri (SARI) hesaplayıcıları.'),
+    'yogun-bakim-skorlari/': ('Yoğun Bakım Skorları: SOFA, APACHE II, qSOFA — Anestezim',
+                              'SOFA, SOFA-2, qSOFA, APACHE II, NEWS2, CAM-ICU, CPOT, mNUTRIC ve diğer yoğun bakım skorlarının hesaplayıcıları.'),
+    'kilavuzlar/': ('Anestezi ve Yoğun Bakım Kılavuzları (PDF) — Anestezim',
+                    'Morbid obezite, yaşlı hasta farmakolojisi, ARDS, PADIS, postpartum kanama ve diğer konularda anestezi ve yoğun bakım kılavuzları, PDF olarak.'),
+}
+# Ana sayfadaki yapılandırılmış veri: yalnızca sitede açıkça yazan bilgiler.
+JSONLD = json.dumps({'@context': 'https://schema.org', '@graph': [
+    {'@type': 'WebSite', '@id': SITE + '#site', 'name': 'Anestezim', 'url': SITE, 'inLanguage': 'tr-TR',
+     'publisher': {'@id': SITE + '#yazar'}},
+    {'@type': 'Person', '@id': SITE + '#yazar', 'name': 'Dr. Enes Hopan', 'jobTitle': 'Anestezi uzmanı', 'url': SITE},
+]}, ensure_ascii=False)
+
 def head(title, desc, root, canon, noindex=False):
+    if not noindex and canon in SEO:
+        title, desc = SEO[canon][0], SEO[canon][1] or desc
+    url = SITE + canon
     return f'''<!doctype html>
 <html lang="tr" class="no-js">
 <head>
@@ -239,8 +274,10 @@ def head(title, desc, root, canon, noindex=False):
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
 <meta name="theme-color" content="#F8FAFD">
-{'<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="https://anestezim.com/{canon}">'}
-<meta property="og:type" content="website"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:locale" content="tr_TR">
+{'<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{url}">'}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Anestezim"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:locale" content="tr_TR">{'' if noindex else f'<meta property="og:url" content="{url}">'}
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}">
+{f'<script type="application/ld+json">{JSONLD}</script>' if canon == '' and not noindex else ''}
 <link rel="icon" href="{root}assets/img/logo.svg" type="image/svg+xml">
 {FONTS}
 <link rel="stylesheet" href="{root}assets/css/tokens.css">
