@@ -5,6 +5,8 @@ Anestezi ve yoğun bakım temalı statik site (saf HTML + CSS + az miktarda JS, 
 ## Yapı
 ```
 index.html            Ana sayfa
+anestezi/             Anestezi sayfası (tools/katalog.py ile üretilir)
+yogun-bakim/          Yoğun Bakım sayfası (tools/katalog.py ile üretilir)
 404.html              Bulunamadı sayfası
 assets/css/tokens.css Tasarım token'ları (DESIGN.md)
 assets/css/site.css   Bileşen stilleri
@@ -36,3 +38,6 @@ Uygulamanın tüm dosyaları bu depoda, `asistan/` klasöründedir; geliştirme 
 - Ayrıntılı notlar: `asistan/CLAUDE.md`, `asistan/README.md`
 - `asistan/js/` veya `asistan/i18n/` değiştiğinde commit'ten önce `asistan/bump-build.sh` çalıştırılır (sürüm etiketi ve otomatik yenileme).
 - İsteğe bağlı hesap girişi için yeni alan adları (ör. `anestezim.com`, `*.pages.dev`, `eneshopan-ai.github.io`) Firebase Console → Authentication → Settings → Authorized domains listesine eklenmelidir.
+
+## Anestezi ve Yoğun Bakım sayfaları
+`anestezi/` ve `yogun-bakim/` sayfalarındaki hesaplayıcı listeleri Asistan kataloğundan (`asistan/js/data.js`, `asistan/i18n/tr.json`) üretilir ve her araç doğrudan Asistan'daki ekrana bağlanır. Asistan'a araç eklenince: `python3 tools/katalog.py`
