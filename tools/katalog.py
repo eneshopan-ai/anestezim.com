@@ -37,7 +37,7 @@ PAGES = {
     ),
 }
 
-NAV = [('../anestezi/', 'Anestezi'), ('../yogun-bakim/', 'Yoğun Bakım'), ('../asistan/', 'Asistan'),
+NAV = [('../anestezi/', 'Anestezi'), ('../yogun-bakim/', 'Yoğun Bakım'),
        ('../#hasta', 'Hasta Bilgilendirme'), ('../#yazilar', 'Yazılar'), ('../#hakkinda', 'Hakkında'), ('../#iletisim', 'İletişim')]
 
 def page(slug, p):
@@ -121,9 +121,9 @@ def page(slug, p):
 <section id="araclar" class="alt">
   <div class="container">
     <div class="section-head reveal">
-      <span class="eyebrow">Anestezi Asistanı</span>
+      <span class="eyebrow">Hesaplayıcılar</span>
       <h2>{E(p['title'])} hesaplayıcıları</h2>
-      <p>Uygulamada hazır {count} araç. Her biri Anestezi Asistanı'nda doğrudan açılır; kaynakçası uygulama içindeki bilgi ekranındadır.</p>
+      <p>Hazır {count} araç. Her biri doğrudan açılır; kaynakçası hesaplayıcının bilgi ekranındadır.</p>
     </div>
     <div class="tool-groups">
 {tools}

@@ -543,9 +543,8 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
   <div class="sx-wrap">
     <a class="sx-brand" href="../"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>anestezi<b>m</b></span></a>
     <ul class="sx-menu" id="sx-menu">
-      <li><a href="../anestezi/">Anestezi</a></li>
-      <li><a href="../yogun-bakim/">Yoğun Bakım</a></li>
-      <li><a href="./" aria-current="page">Asistan</a></li>
+      <li><a href="../anestezi/" data-sec="anesthesia">Anestezi</a></li>
+      <li><a href="../yogun-bakim/" data-sec="icu">Yoğun Bakım</a></li>
       <li><a href="../#hasta">Hasta Bilgilendirme</a></li>
       <li><a href="../#yazilar">Yazılar</a></li>
       <li><a href="../#hakkinda">Hakkında</a></li>
@@ -556,9 +555,9 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
 </nav>
 <header class="sx-hero">
   <div class="sx-wrap">
-    <nav class="sx-crumbs" aria-label="Konum"><a href="../">Ana sayfa</a> / <span>Anestezi Asistanı</span></nav>
-    <span class="sx-eyebrow">Web uygulaması</span>
-    <h1>Anestezi Asistanı</h1>
+    <nav class="sx-crumbs" aria-label="Konum"><a href="../">Ana sayfa</a> / <span id="sx-crumb">Hesaplayıcılar</span></nav>
+    <span class="sx-eyebrow">Hesaplayıcılar</span>
+    <h1 id="sx-title">Anestezi ve Yoğun Bakım</h1>
     <p>Ameliyathane ve yoğun bakımda kullanılan infüzyon doz hesaplayıcıları, havayolu ve yoğun bakım skorları, sıvı–elektrolit araçları ve kan gazı çözümlemesi.</p>
     <ul class="sx-tabs" aria-label="Asistan bölümleri">
       <li><a href="#home" data-tab="home">Genel bakış</a></li>
