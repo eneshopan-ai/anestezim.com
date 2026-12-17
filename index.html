@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/palette.css">
-<script>document.documentElement.className='js'</script>
+<script>document.documentElement.className='js';try{var _t=localStorage.getItem('theme');if(_t==='dark'||_t==='light')document.documentElement.setAttribute('data-theme',_t)}catch(e){}</script>
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/search.js" data-root="" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d041540af71491589e5d1371675e405"}'></script><!-- End Cloudflare Web Analytics -->
@@ -31,10 +31,10 @@
     <ul id="menu">
       <li><a href="kilavuzlar/">Kılavuzlar</a></li>
       <li><a href="anestezi/">Hesaplayıcılar</a></li>
-      <li><a href="./#yazilar">Yazılar</a></li>
       <li><a href="./#hakkinda">Hakkında</a></li>
       <li><a href="./#iletisim">İletişim</a></li>
     </ul>
+    <button class="theme-btn" type="button" data-theme-toggle aria-label="Temayı değiştir" title="Açık / Koyu tema"><svg class="ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="ic ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
     <button class="search-btn" type="button" data-search-open aria-label="Sitede ara"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg><span class="lbl">Ara</span><kbd data-kbd hidden>Ctrl K</kbd></button>
     <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /></svg></button>
   </div>
@@ -51,7 +51,7 @@
       <h1>Ameliyathaneden yoğun bakıma, <span class="grad">hızlı ve net hesaplar.</span></h1>
       <p class="lead">Anestezi ve yoğun bakım için doz hesaplayıcıları, klinik skorlar ve kan gazı araçları.</p>
       <button class="hero-search" type="button" data-search-open aria-label="Hesaplayıcı ara"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg><span>İlaç, skor veya hesaplayıcı ara…</span><kbd data-kbd hidden>Ctrl K</kbd></button>
-      <div class="quick"><small>Hızlı erişim:</small><a class="tag" href="anestezi/#infuzyon" style="--c:#0B7268;--cs:#DDF7F2">İnfüzyon dozları</a><a class="tag" href="yogun-bakim/#vazoaktif" style="--c:#5B2FD6;--cs:#ECE6FF">Vazoaktif infüzyonlar</a><a class="tag" href="kan-gazi/" style="--c:#1D4ED8;--cs:#DFE9FF">Kan gazı analizi</a><a class="tag" href="anestezi/#havayolu" style="--c:#047857;--cs:#D8F7E8">Havayolu ve solunum</a><a class="tag" href="yogun-bakim-skorlari/" style="--c:#A21CAF;--cs:#FBE6FF">Sepsis ve yoğun bakım skorları</a></div>
+      <div class="quick"><small>Hızlı erişim:</small><a class="tag" href="blok-zamanlama/" style="--c:#0A6E8A;--cs:#DBF2F8">Blok zamanlama</a><a class="tag" href="rejyonel/last-protokolu/" style="--c:#BE123C;--cs:#FFE4EA">LAST protokolü</a><a class="tag" href="asistan/#c-norepinephrineInfusion" style="--c:#5B2FD6;--cs:#ECE6FF">Noradrenalin</a><a class="tag" href="asistan/#c-sugammadexReversal" style="--c:#9A4B00;--cs:#FEF0D7">Sugammadeks</a><a class="tag" href="kan-gazi/" style="--c:#1D4ED8;--cs:#DFE9FF">Kan gazı</a><a class="tag" href="kilavuzlar/" style="--c:#0B7268;--cs:#DDF7F2">Kılavuzlar</a></div>
       <div class="stats">
         <div><b>56</b><span>hesaplayıcı</span></div>
         <div><b>7</b><span>ana başlık</span></div>
@@ -143,31 +143,15 @@
   </div>
 </section>
 
-<section id="yazilar" class="band" aria-labelledby="yazi-h">
-  <div class="container">
-    <div class="section-head reveal"><div>
-      <span class="eyebrow" style="--c:#A8380A">Yazılar</span>
-      <h2 id="yazi-h">Meslektaşlar için notlar ve derlemeler</h2>
-      <p>Her yazı kaynakçasıyla birlikte yayımlanacak.</p>
-    </div></div>
-    <div class="grid">
-      <article class="card post reveal"><div class="thumb" style="--thumb:linear-gradient(135deg,#BFF1E8,#DCEBFF)"></div><div class="body"><span class="tag" style="--c:var(--anes-ink);--cs:var(--anes-soft)">Anesteziyoloji</span><h3 style="margin-top:12px"><span class="ph">[YER TUTUCU: Yazı başlığı]</span></h3><p><span class="ph">[YER TUTUCU: Özet]</span></p><div class="meta"><span>Tarih</span>·<span>Okuma süresi</span></div></div></article>
-      <article class="card post reveal"><div class="thumb" style="--thumb:linear-gradient(135deg,#E3D9FF,#FFE3EC)"></div><div class="body"><span class="tag" style="--c:var(--icu-ink);--cs:var(--icu-soft)">Yoğun Bakım</span><h3 style="margin-top:12px"><span class="ph">[YER TUTUCU: Yazı başlığı]</span></h3><p><span class="ph">[YER TUTUCU: Özet]</span></p><div class="meta"><span>Tarih</span>·<span>Okuma süresi</span></div></div></article>
-      <article class="card post reveal"><div class="thumb" style="--thumb:linear-gradient(135deg,#FFE3D0,#FFF4C7)"></div><div class="body"><span class="tag" style="--c:#A8380A;--cs:#FFEADB">Farmakoloji</span><h3 style="margin-top:12px"><span class="ph">[YER TUTUCU: Yazı başlığı]</span></h3><p><span class="ph">[YER TUTUCU: Özet]</span></p><div class="meta"><span>Tarih</span>·<span>Okuma süresi</span></div></div></article>
-    </div>
-  </div>
-</section>
-
-<section id="hakkinda" aria-labelledby="hak-h">
+<section id="hakkinda" aria-labelledby="hak-h" class="band">
   <div class="container about">
-    <div class="avatar reveal">[YER TUTUCU: Fotoğraf]</div>
+    <div class="avatar avatar-mono reveal" aria-hidden="true">EH</div>
     <div class="reveal">
       <span class="eyebrow">Hakkında</span>
       <h2 id="hak-h">Dr. Enes Hopan</h2>
       <p class="muted"><strong>Anestezi uzmanı, yazılım ve uygulama tasarımcısı</strong></p>
       <p>Ameliyathanede ve yoğun bakımda çalışan bir anestezi uzmanıyım. Günlük pratiğimde özellikle opioidlerin ameliyathane ve yoğun bakımdaki kullanımıyla ilgileniyorum.</p>
       <p>Aynı zamanda yazılım geliştiriyor ve uygulama tasarlıyorum. Bu site, klinikte ihtiyaç duyulan hesaplayıcıları ve skorları hızlı, sade ve kaynaklarına dayalı biçimde tek yerde toplamak için hazırlandı.</p>
-      <p><span class="ph">[YER TUTUCU: Çalıştığı kurum]</span> · <span class="ph">[YER TUTUCU: Eğitim ve yayınlar]</span></p>
     </div>
   </div>
   <div class="container apps-wrap reveal">

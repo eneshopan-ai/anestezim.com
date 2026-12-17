@@ -11,16 +11,32 @@
   else els.forEach(function(el){el.classList.add('in')});
   document.querySelectorAll('[data-year]').forEach(function(y){y.textContent=new Date().getFullYear()});
 
-  /* Araç filtresi (Anestezi / Yoğun Bakım sayfaları) */
+  /* Tema değiştirici (açık / koyu) */
+  var tb=document.querySelector('[data-theme-toggle]');
+  if(tb){
+    tb.addEventListener('click',function(){
+      var dark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.hasAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+      var next=dark?'light':'dark';
+      document.documentElement.setAttribute('data-theme',next);
+      try{localStorage.setItem('theme',next)}catch(e){}
+      var m=document.querySelector('meta[name="theme-color"]');
+      if(m)m.setAttribute('content',next==='dark'?'#0B111E':'#F8FAFD');
+    });
+  }
+  if('serviceWorker' in navigator&&location.protocol==='https:'){
+    navigator.serviceWorker.register('/sw.js').catch(function(){});
+  }
+
+  /* Araç ve kılavuz filtresi */
   var f=document.querySelector('.filter'),input=f&&f.querySelector('input'),empty=document.querySelector('.empty');
   if(input){
     var norm=function(s){return (s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i')};
-    var tools=[].slice.call(document.querySelectorAll('.tool')),groups=[].slice.call(document.querySelectorAll('.group'));
+    var tools=[].slice.call(document.querySelectorAll('.tool, .guide')),groups=[].slice.call(document.querySelectorAll('.group, .g-group'));
     var run=function(){
       var q=norm(input.value.trim()),shown=0;
       f.classList.toggle('has',!!input.value);
       tools.forEach(function(t){var ok=!q||norm(t.getAttribute('data-q')).indexOf(q)>-1;t.hidden=!ok;if(ok)shown++});
-      groups.forEach(function(g){g.hidden=!g.querySelector('.tool:not([hidden])')});
+      groups.forEach(function(g){g.hidden=!g.querySelector('.tool:not([hidden]), .guide:not([hidden])')});
       if(empty){empty.classList.toggle('show',!shown);var s=empty.querySelector('[data-q-echo]');if(s)s.textContent=input.value}
     };
     input.addEventListener('input',run);
