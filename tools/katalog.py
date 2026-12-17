@@ -62,6 +62,7 @@ def page(slug, p):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* Telefonda "Masaüstü siteyi iste" seçildiğinde geniş düzeni göster */(function(){{var n=navigator,m=document.querySelector('meta[name="viewport"]');if(m&&!/Mobi|Android|iPhone|iPad|iPod/.test(n.userAgent)&&n.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600)m.setAttribute('content','width=1200, viewport-fit=cover')}})()</script>
 <title>{E(p['title'])} — Anestezim</title>
 <meta name="description" content="{E(p['lead'])}">
 <meta name="theme-color" content="#0E7C86">
