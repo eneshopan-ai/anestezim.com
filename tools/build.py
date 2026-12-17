@@ -131,6 +131,11 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
 DESKTOP = ('<script>/* Telefonda "Masaüstü siteyi iste" seçildiğinde geniş düzeni göster */(function(){var n=navigator,m=document.querySelector(\'meta[name="viewport"]\');'
            'if(m&&!/Mobi|Android|iPhone|iPad|iPod/.test(n.userAgent)&&n.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600)m.setAttribute(\'content\',\'width=1200, viewport-fit=cover\')})()</script>')
 
+# Cloudflare Web Analytics (çerezsiz ziyaretçi sayımı). Jeton: Cloudflare panosu > Analytics & Logs > Web Analytics > anestezim.com.
+# /asistan/index.html bu üreticiyle üretilmez; jeton değişirse oradaki satırı da güncelleyin.
+CF_BEACON_TOKEN = '9d041540af71491589e5d1371675e405'
+BEACON = ("<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"%s\"}'></script><!-- End Cloudflare Web Analytics -->" % CF_BEACON_TOKEN) if CF_BEACON_TOKEN else ''
+
 def head(title, desc, root, canon, noindex=False):
     return f'''<!doctype html>
 <html lang="tr" class="no-js">
@@ -151,6 +156,7 @@ def head(title, desc, root, canon, noindex=False):
 <script>document.documentElement.className='js'</script>
 <script src="{root}assets/js/site.js" defer></script>
 <script src="{root}assets/js/search.js" data-root="{root}" defer></script>
+{BEACON}
 </head>
 <body>
 <!-- Bu dosya tools/build.py ile üretilir; elle düzenlemeyin. -->
