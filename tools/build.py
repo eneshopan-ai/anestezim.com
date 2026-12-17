@@ -96,7 +96,6 @@ def head(title, desc, root, canon, noindex=False):
 <body>
 <!-- Bu dosya tools/build.py ile üretilir; elle düzenlemeyin. -->
 <a class="skip" href="#icerik">İçeriğe geç</a>
-<div class="draft-banner" role="note">Taslak sürüm · Sarı işaretli alanlar yayından önce gerçek içerikle değiştirilecek.</div>
 '''
 
 def nav(root, current=None):

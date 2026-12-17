@@ -35,7 +35,6 @@ Alan adını aldıktan sonra Pages projesi → Custom domains → `anestezim.com
 
 ## Yayın öncesi kontrol listesi
 - [ ] Tüm `[YER TUTUCU]` alanları gerçek içerikle dolduruldu (`grep -n 'class="ph"' *.html`)
-- [ ] Taslak şeridi (`.draft-banner`) kaldırıldı
 - [ ] `robots.txt` içindeki `Disallow: /` silindi
 
 ## Anestezi Asistanı (/asistan)
