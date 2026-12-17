@@ -395,3 +395,7 @@ footer.site a:hover{color:#fff;text-decoration:underline}
 .bz-det summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--anes-ink)}.bz-detay p{margin:8px 0 0;font-size:.9rem;line-height:1.5}.bz-detay .bz-s{color:var(--ink-2)}.bz-k{font-weight:600;color:var(--anes-ink)}
 .bz-col,.bz-col > *{min-width:0}.bz-girisim{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}.bz-seg button{padding:0 6px}
 .field input,.field select{width:100%;min-width:0;box-sizing:border-box}.field{min-width:0}
+
+.brand .bt{display:flex;flex-direction:column;gap:5px}.brand .bt small{font:600 .72rem/1 var(--f-sans);letter-spacing:.02em;color:var(--ink-3)}
+footer.site .brand .bt small{color:#B9C4D6}
+@media (max-width:480px){.brand .bt{gap:4px}.brand .bt small{font-size:.66rem}}

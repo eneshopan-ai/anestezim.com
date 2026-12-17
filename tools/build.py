@@ -160,7 +160,7 @@ def nav(root, current=None):
     lis = '\n'.join(f'      <li><a href="{h}"{" aria-current=\"page\"" if k and k == cur else ""}>{l}</a></li>' for h, l, k in items)
     return f'''<nav class="nav" aria-label="Ana menü" data-open="false">
   <div class="container">
-    <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span>anestezim<b>.com</b></span></a>
+    <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span class="bt"><span>Anestezim<b>.com</b></span><small>Dr. Enes Hopan</small></span></a>
     <ul id="menu">
 {lis}
     </ul>
@@ -178,7 +178,7 @@ def footer(root):
   <div class="container">
     <div class="f-grid">
       <div>
-        <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span>anestezim<b>.com</b></span></a>
+        <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span class="bt"><span>Anestezim<b>.com</b></span><small>Dr. Enes Hopan</small></span></a>
         <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
       </div>
       <div><h3>Anestezi</h3><ul>{col('anestezi', 'rejyonel', 'anestezi-skorlari')}</ul></div>
@@ -426,10 +426,11 @@ def home_page():
     <div class="avatar reveal">[YER TUTUCU: Fotoğraf]</div>
     <div class="reveal">
       <span class="eyebrow">Hakkında</span>
-      <h2 id="hak-h">Anestezi uzmanı, yazılım ve uygulama tasarımcısı</h2>
+      <h2 id="hak-h">Dr. Enes Hopan</h2>
+      <p class="muted"><strong>Anestezi uzmanı, yazılım ve uygulama tasarımcısı</strong></p>
       <p>Ameliyathanede ve yoğun bakımda çalışan bir anestezi uzmanıyım. Günlük pratiğimde özellikle opioidlerin ameliyathane ve yoğun bakımdaki kullanımıyla ilgileniyorum.</p>
       <p>Aynı zamanda yazılım geliştiriyor ve uygulama tasarlıyorum. Bu site, klinikte ihtiyaç duyulan hesaplayıcıları ve skorları hızlı, sade ve kaynaklarına dayalı biçimde tek yerde toplamak için hazırlandı.</p>
-      <p><span class="ph">[YER TUTUCU: Ad soyad ve unvan]</span> · <span class="ph">[YER TUTUCU: Çalıştığı kurum]</span> · <span class="ph">[YER TUTUCU: Eğitim ve yayınlar]</span></p>
+      <p><span class="ph">[YER TUTUCU: Çalıştığı kurum]</span> · <span class="ph">[YER TUTUCU: Eğitim ve yayınlar]</span></p>
     </div>
   </div>
 </section>
