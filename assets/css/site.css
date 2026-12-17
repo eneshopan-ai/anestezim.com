@@ -399,3 +399,12 @@ footer.site a:hover{color:#fff;text-decoration:underline}
 .brand .bt{display:flex;flex-direction:column;gap:5px}.brand .bt small{font:600 .72rem/1 var(--f-sans);letter-spacing:.02em;color:var(--ink-3)}
 footer.site .brand .bt small{color:#B9C4D6}
 @media (max-width:480px){.brand .bt{gap:4px}.brand .bt small{font-size:.66rem}}
+
+/* Mobil: ana başlıklar yatay kaydırma yerine 2 sütunlu ızgara; hepsi görünür */
+@media (max-width:960px){
+  .side ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;padding:4px 0 8px;gap:8px}
+  .side li{min-width:0}
+  .side a.main{box-sizing:border-box;background:#fff;box-shadow:var(--sh-1);font-size:.9375rem;line-height:1.25;white-space:normal}
+  .side a.main .sd{width:32px;height:32px}
+  .side li:nth-child(odd):last-child{grid-column:1/-1}
+}
