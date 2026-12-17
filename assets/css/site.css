@@ -141,7 +141,11 @@ h2{font-size:var(--t-2xl);line-height:1.1;font-weight:800;letter-spacing:-.035em
 .cat:hover{transform:translateY(-3px);box-shadow:var(--sh-2);border-color:color-mix(in srgb,var(--c) 35%,var(--line))}
 .cat .c-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--cs);color:var(--c)}
 .cat h3{font-size:1.05rem;font-weight:800;letter-spacing:-.02em;margin:0}
-.cat .c-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.cat{position:relative;cursor:pointer}
+.cat .c-main{color:inherit;text-decoration:none;outline:none}
+.cat .c-main::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:0}
+.cat:has(.c-main:focus-visible){outline:3px solid color-mix(in srgb,var(--c) 55%,transparent);outline-offset:3px}
+.cat .c-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;position:relative;z-index:1}
 .cat .c-links a{text-decoration:none}
 .cat .c-links a:hover{filter:brightness(.96)}
 

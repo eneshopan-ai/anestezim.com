@@ -343,14 +343,15 @@ def home_page():
       </a>'''
 
     def cat_tile(c):
-        links = []
+        links, first = [], None
         for slug, s in SECTIONS.items():
             n = sum(1 for x in s['ready'] if x['cat'] == c)
             if n:
+                first = first or cat_href(c, slug)
                 links.append(f'<a class="tag" href="{cat_href(c, slug)}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(s["title"])} · {n}</a>')
         return f'''<div class="cat reveal" style="--c:{COL[c][0]};--cs:{COL[c][1]}">
         <span class="c-ic">{icon(CAT_ICONS.get(c, "circle-dot"))}</span>
-        <h3>{E(t("category." + c))}</h3>
+        <h3><a class="c-main" href="{first}">{E(t("category." + c))}</a></h3>
         <div class="c-links">{"".join(links)}</div>
       </div>'''
 
