@@ -305,7 +305,10 @@ footer.site a:hover{color:#fff;text-decoration:underline}
 .fly ul a:hover,.fly ul a:focus-visible{background:var(--cs);color:var(--c)}
 .side-fly-m{display:none}
 @media (max-width:960px){
-  .side li > .fly{display:none !important}
+  .side li:not(.fly-row) > .fly{display:none !important}
+  .side li.fly-row{position:static}
+  .side li.fly-row .fly{display:block;position:static;width:auto;max-height:none;margin:0;box-shadow:var(--sh-2)}
+  .side li.fly-row .fly::before{display:none}
   .side-fly-m{display:block;margin-top:8px}
   .side-fly-m .fly{display:block;position:static;width:auto;max-height:none;margin:0;box-shadow:var(--sh-2)}
   .side-fly-m .fly::before{display:none}
@@ -406,7 +409,7 @@ footer.site .brand .bt small{color:#B9C4D6}
   .side li{min-width:0}
   .side a.main{box-sizing:border-box;background:#fff;box-shadow:var(--sh-1);font-size:.9375rem;line-height:1.25;white-space:normal}
   .side a.main .sd{width:32px;height:32px}
-  .side li:nth-child(odd):last-child{grid-column:1/-1}
+  .side li.lone,.side li.fly-row{grid-column:1/-1}
 }
 
 /* Blok zamanlama: adımlı ilaç ekleme paneli ve ilaç listesi */

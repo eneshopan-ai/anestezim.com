@@ -38,17 +38,30 @@
 /* Sol liste: üzerine gelince masaüstünde, dokunulunca/tıklanınca mobilde alt başlıklar */
 (function(){
   var side=document.querySelector('.side');if(!side)return;
-  var items=[].slice.call(side.querySelectorAll('ul > li')).filter(function(li){return li.querySelector('.fly')});
-  var m=document.createElement('div');m.className='side-fly-m';m.setAttribute('aria-live','polite');side.appendChild(m);
-  var narrow=function(){return window.matchMedia('(max-width:960px)').matches||window.matchMedia('(hover:none)').matches};
-  var closeAll=function(){items.forEach(function(l){l.classList.remove('open');var a=l.querySelector('a.main');if(a)a.setAttribute('aria-expanded','false')});m.innerHTML='';m.className='side-fly-m'};
+  var ul=side.querySelector('ul');if(!ul)return;
+  var all=[].slice.call(ul.children);
+  if(all.length%2===1)all[all.length-1].classList.add('lone');
+  var items=all.filter(function(li){return li.querySelector('.fly')});
+  var mob=function(){return window.matchMedia('(max-width:960px)').matches};
+  var narrow=function(){return mob()||window.matchMedia('(hover:none)').matches};
+  var closeAll=function(){
+    items.forEach(function(l){l.classList.remove('open');var a=l.querySelector('a.main');if(a)a.setAttribute('aria-expanded','false')});
+    [].slice.call(ul.querySelectorAll('.fly-row')).forEach(function(r){r.remove()});
+  };
   items.forEach(function(li){
     var a=li.querySelector('a.main'),f=li.querySelector('.fly');a.setAttribute('aria-haspopup','true');a.setAttribute('aria-expanded','false');
     a.addEventListener('click',function(e){
       if(!narrow())return;
       var was=li.classList.contains('open');closeAll();e.preventDefault();
-      if(!was){li.classList.add('open');a.setAttribute('aria-expanded','true');
-        if(window.matchMedia('(max-width:960px)').matches){m.innerHTML=f.outerHTML;m.className='side-fly-m '+(li.className||'').replace(/open/,'').trim()}}
+      if(was)return;
+      li.classList.add('open');a.setAttribute('aria-expanded','true');
+      if(mob()){
+        /* Panel, dokunulan kartın satırının hemen altında, tam genişlikte açılır */
+        var kids=[].slice.call(ul.children),i=kids.indexOf(li),end=kids[Math.min(i%2===0?i+1:i,kids.length-1)];
+        var row=document.createElement('li');row.className='fly-row '+(li.className||'').replace(/\b(open|lone)\b/g,'').trim();
+        row.innerHTML=f.outerHTML;end.parentNode.insertBefore(row,end.nextSibling);
+        row.scrollIntoView({block:'nearest',behavior:'smooth'});
+      }
     });
   });
   document.addEventListener('click',function(e){if(!side.contains(e.target))closeAll()});
