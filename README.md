@@ -10,7 +10,7 @@ assets/css/tokens.css Tasarım token'ları (DESIGN.md)
 assets/css/site.css   Bileşen stilleri
 assets/js/site.js     Mobil menü, kaydırma animasyonu
 assets/img/logo.svg   Logo
-asistan/              Anestezi Asistanı (git submodule → eneshopan-ai/AnesteziAsistan-)
+asistan/              Anestezi Asistanı web uygulaması (derleme yok)
 _headers              Cloudflare Pages güvenlik/önbellek başlıkları
 robots.txt            Taslakta arama motorlarına kapalı
 ```
@@ -32,7 +32,7 @@ Alan adını aldıktan sonra Pages projesi → Custom domains → `anestezim.com
 - [ ] `robots.txt` içindeki `Disallow: /` silindi
 
 ## Anestezi Asistanı (/asistan)
-Uygulama kendi deposunda geliştirilir ve buraya `asistan/` alt modülü olarak bağlanır; kod kopyalanmaz.
-- Klonlarken: `git clone --recurse-submodules ...`
-- Asistan deposunda yapılan değişiklikleri siteye almak için: `git submodule update --remote asistan && git commit -am "Asistanı güncelle" && git push`
-- İsteğe bağlı hesap girişi için yeni alan adları (ör. `anestezim.com`, `*.pages.dev`) Firebase Console → Authentication → Settings → Authorized domains listesine eklenmelidir.
+Uygulamanın tüm dosyaları bu depoda, `asistan/` klasöründedir; geliştirme artık burada yapılır. İlk kopya `eneshopan-ai/AnesteziAsistan-` deposunun `e2268f8` sürümünden değiştirilmeden alındı.
+- Ayrıntılı notlar: `asistan/CLAUDE.md`, `asistan/README.md`
+- `asistan/js/` veya `asistan/i18n/` değiştiğinde commit'ten önce `asistan/bump-build.sh` çalıştırılır (sürüm etiketi ve otomatik yenileme).
+- İsteğe bağlı hesap girişi için yeni alan adları (ör. `anestezim.com`, `*.pages.dev`, `eneshopan-ai.github.io`) Firebase Console → Authentication → Settings → Authorized domains listesine eklenmelidir.
