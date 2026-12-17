@@ -28,7 +28,7 @@
     document.querySelectorAll('[data-clear-filter]').forEach(function(b){b.addEventListener('click',function(){input.value='';run();input.focus()})});
   }
   /* Yan menü: görünen kategoriyi işaretle */
-  var side=[].slice.call(document.querySelectorAll('.side a'));
+  var side=[].slice.call(document.querySelectorAll('.side .sub a'));
   if(side.length&&'IntersectionObserver' in window){
     var map={};side.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
     var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){side.forEach(function(a){a.classList.remove('on')});var a=map[e.target.id];if(a)a.classList.add('on')}})},{rootMargin:'-20% 0px -70% 0px'});

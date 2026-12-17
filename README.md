@@ -5,7 +5,7 @@ Anestezi ve yoğun bakım temalı statik site (saf HTML + CSS + az miktarda JS, 
 ## Yapı
 ```
 index.html            Ana sayfa                     ┐
-anestezi/             Anestezi araç dizini          │ tools/build.py
+anestezi/ yogun-bakim/ kan-gazi/ anestezi-skorlari/ yogun-bakim-skorlari/  Ana başlık sayfaları (sol menü)  │ tools/build.py
 yogun-bakim/          Yoğun Bakım araç dizini       │ ile üretilir
 404.html              Bulunamadı sayfası            │
 assets/data/araclar.json  Site içi arama dizini     ┘

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """anestezim.com sayfa üreticisi.
 
-Üretilen dosyalar: index.html, anestezi/index.html, yogun-bakim/index.html, 404.html,
+Üretilen dosyalar: index.html, 404.html, her ana başlık için <slug>/index.html,
 assets/data/araclar.json. Araç adları, alt başlıklar, kategoriler ve ikonlar
 asistan/js/data.js, asistan/i18n/tr.json ve asistan/js/icons.js dosyalarından okunur;
 burada tıbbi içerik yazılmaz. Asistan kataloğu değişince: python3 tools/build.py
@@ -41,19 +41,43 @@ SLUG = {'infusion': 'infuzyon', 'emergency': 'acil', 'neuromuscular': 'noromusku
 FEATURED = {'propofolInfusion', 'remifentanilInfusion', 'sugammadexReversal', 'localAnestheticMax',
             'norepinephrineInfusion', 'bloodGasAnalysis', 'sofaScore', 'hyponatremiaCorrection'}
 
+# Sol menüdeki ana başlıklar. Her biri kendi sayfasıdır; araçlar kategoriye göre dağıtılır.
+# key: renk teması (anes = turkuaz, icu = mor); srcs: (katalog, sıralama); cats: dahil edilen kategoriler (None = hepsi).
 SECTIONS = {
-    'anestezi': dict(key='anes', hub='anesthesia', title='Anestezi', cat='ANESTHESIA_CATALOG', ord='ANESTHESIA_ORDER',
-                     icon='activity', lead='Ameliyathanede doz hesaplayıcıları, havayolu değerlendirmesi, acil durum araçları ve skorlar.',
+    'anestezi': dict(key='anes', hub='anesthesia', title='Anestezi', icon='activity',
+                     srcs=[('ANESTHESIA_CATALOG', 'ANESTHESIA_ORDER')], skip={'scores', 'bloodGas'},
+                     lead='Ameliyathanede doz hesaplayıcıları, havayolu değerlendirmesi ve acil durum araçları.',
                      topics=['Genel anestezi', 'Rejyonel anestezi', 'Ağrı yönetimi', 'Havayolu yönetimi']),
-    'yogun-bakim': dict(key='icu', hub='icu', title='Yoğun Bakım', cat='ICU_CATALOG', ord='ICU_ORDER',
-                        icon='bed-double', lead='Vazoaktif infüzyonlar, sepsis ve yoğun bakım skorları, kan gazı ve sıvı–elektrolit araçları.',
+    'yogun-bakim': dict(key='icu', hub='icu', title='Yoğun Bakım', icon='bed-double',
+                        srcs=[('ICU_CATALOG', 'ICU_ORDER')], skip={'sepsis', 'bloodGas'},
+                        lead='Vazoaktif infüzyonlar, sıvı–elektrolit, solunum ve renal replasman araçları.',
                         topics=['Yoğun bakım süreci', 'Vazoaktif tedavi', 'Sepsis', 'Sıvı ve elektrolit']),
+    'kan-gazi': dict(key='icu', hub='icu', title='Kan Gazı Analizi', icon=CAT_ICONS.get('bloodGas', 'droplet'),
+                     srcs=[('ICU_CATALOG', 'ICU_ORDER'), ('ANESTHESIA_CATALOG', 'ANESTHESIA_ORDER')], only={'bloodGas'},
+                     lead='Arter kan gazı sonuçlarının adım adım çözümlenmesi.', topics=None),
+    'anestezi-skorlari': dict(key='anes', hub='anesthesia', title='Anestezi Skorları', icon=CAT_ICONS.get('scores', 'list-checks'),
+                              srcs=[('ANESTHESIA_CATALOG', 'ANESTHESIA_ORDER')], only={'scores'},
+                              lead='Anestezi pratiğinde kullanılan skorlar ve indeksler.', topics=None),
+    'yogun-bakim-skorlari': dict(key='icu', hub='icu', title='Yoğun Bakım Skorları', icon=CAT_ICONS.get('sepsis', 'list-checks'),
+                                 srcs=[('ICU_CATALOG', 'ICU_ORDER')], only={'sepsis'},
+                                 lead='Sepsis, organ disfonksiyonu, erken uyarı ve diğer yoğun bakım skorları.', topics=None),
 }
+# Bu kategoriler kendi sayfalarına sahiptir (kategori bağlantısı doğrudan sayfaya gider).
+CAT_PAGE = {'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
+
+def cat_href(c, slug, root=''):
+    return f'{root}{CAT_PAGE[c]}/' if c in CAT_PAGE else f'{root}{slug}/#{SLUG[c]}'
+
 for s in SECTIONS.values():
-    s['items'] = catalog(s['cat'])
+    s['items'], s['groups'] = [], []
+    for cat_name, ord_name in s['srcs']:
+        items = [x for x in catalog(cat_name) if x['cat'] in s.get('only', COL) and x['cat'] not in s.get('skip', ())]
+        s['items'] += items
+        for c in order(ord_name):
+            g = [x for x in items if x['cat'] == c]
+            if g:
+                s['groups'].append((c, g))
     s['ready'] = [x for x in s['items'] if x['calc']]
-    s['groups'] = [(c, [x for x in s['items'] if x['cat'] == c]) for c in order(s['ord'])]
-    s['groups'] = [g for g in s['groups'] if g[1]]
 
 def t(key, default=''):
     return UI.get(key, default)
@@ -100,11 +124,10 @@ def head(title, desc, root, canon, noindex=False):
 
 def nav(root, current=None):
     home = root or './'
-    items = [(f'{root}anestezi/', 'Anestezi', 'anestezi', 'var(--anes)'), (f'{root}yogun-bakim/', 'Yoğun Bakım', 'yogun-bakim', 'var(--icu)'),
-             (f'{home}#hasta', 'Hasta Bilgilendirme', None, None), (f'{home}#yazilar', 'Yazılar', None, None),
-             (f'{home}#hakkinda', 'Hakkında', None, None), (f'{home}#iletisim', 'İletişim', None, None)]
-    lis = '\n'.join(f'      <li><a href="{h}"{" aria-current=\"page\"" if k and k == current else ""}>'
-                    f'{f"<span class=\"dot\" style=\"background:{d}\"></span>" if d else ""}{l}</a></li>' for h, l, k, d in items)
+    items = [(f'{root}anestezi/', 'Hesaplayıcılar', 'calc'), (f'{home}#hasta', 'Hasta Bilgilendirme', None), (f'{home}#yazilar', 'Yazılar', None),
+             (f'{home}#hakkinda', 'Hakkında', None), (f'{home}#iletisim', 'İletişim', None)]
+    cur = 'calc' if current in SECTIONS else None
+    lis = '\n'.join(f'      <li><a href="{h}"{" aria-current=\"page\"" if k and k == cur else ""}>{l}</a></li>' for h, l, k in items)
     return f'''<nav class="nav" aria-label="Ana menü" data-open="false">
   <div class="container">
     <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span>anestezim<b>.com</b></span></a>
@@ -119,10 +142,8 @@ def nav(root, current=None):
 
 def footer(root):
     home = root or './'
-    def col(slug):
-        s = SECTIONS[slug]
-        return '\n'.join(f'<li><a href="{root}{slug}/#{SLUG[c]}">{E(t("category." + c))}</a></li>'
-                         for c, es in s['groups'] if any(x['calc'] for x in es))
+    def col(*slugs):
+        return '\n'.join(f'<li><a href="{root}{sl}/">{E(SECTIONS[sl]["title"])}</a></li>' for sl in slugs)
     return f'''<footer class="site">
   <div class="container">
     <div class="f-grid">
@@ -130,8 +151,8 @@ def footer(root):
         <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span>anestezim<b>.com</b></span></a>
         <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
       </div>
-      <div><h3>Anestezi</h3><ul>{col('anestezi')}</ul></div>
-      <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim')}</ul></div>
+      <div><h3>Anestezi</h3><ul>{col('anestezi', 'anestezi-skorlari')}</ul></div>
+      <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi')}</ul></div>
       <div><h3>Site</h3><ul>
         <li><a href="{home}#hasta">Hasta bilgilendirme</a></li><li><a href="{home}#yazilar">Yazılar</a></li>
         <li><a href="{home}#hakkinda">Hakkında</a></li><li><a href="{home}#iletisim">İletişim</a></li></ul></div>
@@ -155,14 +176,35 @@ def section_page(slug, s):
     root = '../'
     ready = len(s['ready'])
     ncat = sum(1 for _, es in s['groups'] if any(x['calc'] for x in es))
-    side = '\n'.join(f'<li><a href="#{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}"><span class="sd">{icon(CAT_ICONS.get(c, "circle-dot"))}</span>{E(t("category." + c))}<em>{len(es)}</em></a></li>'
-                     for c, es in s['groups'])
+    def main_item(sl, sec):
+        on = sl == slug
+        sub = ''
+        if on and len(s['groups']) > 1:
+            sub = '<ul class="sub" aria-label="Bu bölümdeki kategoriler">' + ''.join(
+                f'<li><a href="#{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(t("category." + c))}<em>{len(es)}</em></a></li>' for c, es in s['groups']) + '</ul>'
+        n = len(sec['ready'])
+        return (f'<li class="{sec["key"]}"><a class="main" href="{"#icerik" if on else root + sl + "/"}"{" aria-current=\"page\"" if on else ""}>'
+                f'<span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{n}</em></a>{sub}</li>')
+    side = '\n'.join(main_item(sl, sec) for sl, sec in SECTIONS.items())
     groups = '\n'.join(f'''<div class="group" id="{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">
         <div class="group-h"><span class="gi">{icon(CAT_ICONS.get(c, "circle-dot"))}</span><h2>{E(t("category." + c))}</h2><span>{len(es)} araç</span></div>
         <div class="tools">{"".join(tool_card(x, root) for x in es)}</div>
       </div>''' for c, es in s['groups'])
-    topics = '\n'.join(f'<article class="card reveal"><h3>{E(x)}</h3><p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p></article>' for x in s['topics'])
+    topics = '\n'.join(f'<article class="card reveal"><h3>{E(x)}</h3><p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p></article>' for x in (s['topics'] or []))
     k = s['key']
+    konular = f'''<section id="konular" class="band">
+  <div class="container">
+    <div class="section-head reveal"><div>
+      <span class="eyebrow" style="--c:var(--{k}-ink)">Konular</span>
+      <h2>{E(s["title"])} başlıkları</h2>
+      <p><span class="ph">[YER TUTUCU: Bölüm giriş metni]</span></p>
+    </div></div>
+    <div class="grid">
+{topics}
+    </div>
+  </div>
+</section>''' if s['topics'] else ''
+    konular_btn = '<a class="btn btn-ghost" href="#konular">Konular</a>' if s['topics'] else ''
     return head(f"{s['title']} — Anestezim", s['lead'], root, slug + '/') + nav(root, slug) + f'''
 <main id="icerik">
 <header class="page-hero {k}">
@@ -176,7 +218,7 @@ def section_page(slug, s):
         <p class="lead">{E(s["lead"])}</p>
         <div class="ph-actions">
           <a class="btn btn-{k}" href="../asistan/#{s["hub"]}">Hesaplayıcıları aç{icon("arrow-right")}</a>
-          <a class="btn btn-ghost" href="#konular">Konular</a>
+          {konular_btn}
         </div>
       </div>
       <div class="ph-stats"><div><b>{ready}</b><span>hazır araç</span></div><div><b>{ncat}</b><span>kategori</span></div></div>
@@ -186,8 +228,8 @@ def section_page(slug, s):
 
 <section aria-labelledby="dizin-baslik" style="--c:var(--{k}-ink)">
   <div class="container directory">
-    <aside class="side" aria-label="Kategoriler">
-      <h2 id="dizin-baslik">Kategoriler</h2>
+    <aside class="side" aria-label="Ana başlıklar">
+      <h2 id="dizin-baslik">Ana başlıklar</h2>
       <ul>
 {side}
       </ul>
@@ -211,18 +253,7 @@ def section_page(slug, s):
   </div>
 </section>
 
-<section id="konular" class="band">
-  <div class="container">
-    <div class="section-head reveal"><div>
-      <span class="eyebrow" style="--c:var(--{k}-ink)">Konular</span>
-      <h2>{E(s["title"])} başlıkları</h2>
-      <p><span class="ph">[YER TUTUCU: Bölüm giriş metni]</span></p>
-    </div></div>
-    <div class="grid">
-{topics}
-    </div>
-  </div>
-</section>
+{konular}
 </main>
 ''' + footer(root)
 
@@ -235,14 +266,19 @@ def home_page():
 
     def area(slug):
         s = SECTIONS[slug]
-        tags = ''.join(f'<li class="tag" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(t("category." + c))}</li>'
-                       for c, es in s['groups'] if any(x['calc'] for x in es))
-        return f'''<a class="area {s["key"]} reveal" href="{slug}/">
+        if len(s['groups']) > 1:
+            tags = ''.join(f'<li class="tag" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(t("category." + c))}</li>'
+                           for c, es in s['groups'] if any(x['calc'] for x in es))
+        else:
+            c = s['groups'][0][0]
+            tags = ''.join(f'<li class="tag" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(t("catalog." + x["id"] + ".title"))}</li>' for x in s['ready'][:3])
+        big = slug in ('anestezi', 'yogun-bakim')
+        return f'''<a class="area {s["key"]}{" big" if big else ""} reveal" href="{slug}/">
         <div class="a-top"><span class="a-ic">{icon(s["icon"])}</span>{icon("arrow-up-right")}</div>
         <h3>{E(s["title"])}</h3>
         <p>{E(s["lead"])}</p>
-        <ul aria-label="Kategoriler">{tags}</ul>
-        <div class="a-foot"><span class="count">{len(s["ready"])}<small>hazır araç</small></span><span class="link-arrow">{E(s["title"])} araçları{icon("arrow-right")}</span></div>
+        <ul aria-label="Öne çıkanlar">{tags}</ul>
+        <div class="a-foot"><span class="count">{len(s["ready"])}<small>hazır araç</small></span><span class="link-arrow">Araçlara git{icon("arrow-right")}</span></div>
       </a>'''
 
     def cat_tile(c):
@@ -250,14 +286,14 @@ def home_page():
         for slug, s in SECTIONS.items():
             n = sum(1 for x in s['ready'] if x['cat'] == c)
             if n:
-                links.append(f'<a class="tag" href="{slug}/#{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(s["title"])} · {n}</a>')
+                links.append(f'<a class="tag" href="{cat_href(c, slug)}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(s["title"])} · {n}</a>')
         return f'''<div class="cat reveal" style="--c:{COL[c][0]};--cs:{COL[c][1]}">
         <span class="c-ic">{icon(CAT_ICONS.get(c, "circle-dot"))}</span>
         <h3>{E(t("category." + c))}</h3>
         <div class="c-links">{"".join(links)}</div>
       </div>'''
 
-    quick = ''.join(f'<a class="tag" href="{slug}/#{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(t("category." + c))}</a>'
+    quick = ''.join(f'<a class="tag" href="{cat_href(c, slug)}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(t("category." + c))}</a>'
                     for slug, c in [('anestezi', 'infusion'), ('yogun-bakim', 'vasoactive'), ('yogun-bakim', 'bloodGas'), ('anestezi', 'airway'), ('yogun-bakim', 'sepsis')])
 
     def sc_row(cid):
@@ -280,7 +316,7 @@ def home_page():
       <div class="quick"><small>Hızlı erişim:</small>{quick}</div>
       <div class="stats">
         <div><b>{len(unique)}</b><span>hesaplayıcı</span></div>
-        <div><b>2</b><span>klinik bölüm</span></div>
+        <div><b>{len(SECTIONS)}</b><span>ana başlık</span></div>
         <div><b>{len(cats_all)}</b><span>kategori</span></div>
         <div><b>2</b><span>arayüz dili (TR, EN)</span></div>
       </div>
@@ -304,13 +340,12 @@ def home_page():
 <section id="alanlar" aria-labelledby="alanlar-h">
   <div class="container">
     <div class="section-head reveal"><div>
-      <span class="eyebrow">İki ana bölüm</span>
+      <span class="eyebrow">Ana başlıklar</span>
       <h2 id="alanlar-h">Nereden başlamak istersiniz?</h2>
-      <p>Araçlar klinik alana göre ayrıldı. Bir bölüm seçin ya da üstteki arama ile doğrudan ulaşın.</p>
+      <p>Araçlar klinik alana göre ayrıldı. Bir başlık seçin ya da arama ile doğrudan ulaşın.</p>
     </div></div>
     <div class="areas">
-      {area("anestezi")}
-      {area("yogun-bakim")}
+      {"".join(area(sl) for sl in SECTIONS)}
     </div>
   </div>
 </section>
@@ -320,7 +355,7 @@ def home_page():
     <div class="section-head reveal"><div>
       <span class="eyebrow" style="--c:var(--icu-ink)">Kategoriler</span>
       <h2 id="kat-h">Kategoriye göre göz atın</h2>
-      <p>Her kategori, ilgili bölümdeki araç listesine götürür.</p>
+      <p>Her kategori, ilgili başlıktaki araç listesine götürür.</p>
     </div></div>
     <div class="cats">
       {"".join(cat_tile(c) for c in cats_all)}
@@ -418,16 +453,17 @@ def search_json():
         for x in s['ready']:
             c, cs = COL[x['cat']]
             if x['calc'] in seen:
-                seen[x['calc']]['sec'] = 'Anestezi · Yoğun Bakım'
+                seen[x['calc']]['sec'] = seen[x['calc']]['sec'] + ' · ' + s['title']
                 continue
             seen[x['calc']] = dict(t=t(f"catalog.{x['id']}.title"), s=t(f"catalog.{x['id']}.subtitle"),
                                    k=t(f"catalog.{x['id']}.keywords"), c=t('category.' + x['cat']), sec=s['title'],
                                    u=f"asistan/#c-{x['calc']}", col=c, soft=cs, ic=icon(x['icon']),
                                    featured=x['calc'] in FEATURED)
-    pages = [dict(t='Anestezi', s='Bölüm sayfası · tüm anestezi araçları', k='anestezi bolum', c='Sayfa', sec='Sayfa', u='anestezi/', col='#0B7268', soft='#DDF7F2', ic=icon('activity'), featured=False),
-             dict(t='Yoğun Bakım', s='Bölüm sayfası · tüm yoğun bakım araçları', k='yogun bakim icu bolum', c='Sayfa', sec='Sayfa', u='yogun-bakim/', col='#5B2FD6', soft='#ECE6FF', ic=icon('bed-double'), featured=False),
-             dict(t='Hasta bilgilendirme', s='Ameliyat öncesi, sırası ve sonrası', k='hasta yakini bilgilendirme ameliyat', c='Sayfa', sec='Sayfa', u='#hasta', col='#0369A1', soft='#E0F0FF', ic=icon('users'), featured=False)]
-    pages[2]['u'] = './#hasta'
+    pages = [dict(t=sec['title'], s=f"Ana başlık · {len(sec['ready'])} araç", k=sec['title'].lower() + ' bolum baslik', c='Sayfa', sec='Sayfa', u=sl + '/',
+                  col='#0B7268' if sec['key'] == 'anes' else '#5B2FD6', soft='#DDF7F2' if sec['key'] == 'anes' else '#ECE6FF', ic=icon(sec['icon']), featured=False)
+             for sl, sec in SECTIONS.items()]
+    pages.append(dict(t='Hasta bilgilendirme', s='Ameliyat öncesi, sırası ve sonrası', k='hasta yakini bilgilendirme ameliyat', c='Sayfa', sec='Sayfa', u='#hasta', col='#0369A1', soft='#E0F0FF', ic=icon('users'), featured=False))
+    pages[-1]['u'] = './#hasta'
     return dict(items=list(seen.values()) + pages)
 
 if __name__ == '__main__':
