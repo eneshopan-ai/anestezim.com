@@ -107,7 +107,7 @@ def nav(root, current=None):
                     f'{f"<span class=\"dot\" style=\"background:{d}\"></span>" if d else ""}{l}</a></li>' for h, l, k, d in items)
     return f'''<nav class="nav" aria-label="Ana menü" data-open="false">
   <div class="container">
-    <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="36" height="36"><span>anestezi<b>m</b></span></a>
+    <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span>anestezim<b>.com</b></span></a>
     <ul id="menu">
 {lis}
     </ul>
@@ -127,7 +127,7 @@ def footer(root):
   <div class="container">
     <div class="f-grid">
       <div>
-        <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="36" height="36"><span>anestezi<b>m</b></span></a>
+        <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span>anestezim<b>.com</b></span></a>
         <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
       </div>
       <div><h3>Anestezi</h3><ul>{col('anestezi')}</ul></div>
