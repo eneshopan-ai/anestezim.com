@@ -132,7 +132,7 @@
       det += '<p class="bz-k">ESAIC/ESRA 2022 · ' + esc(kk.kaynak.yer) + (kk.kaynak.kanitDuzeyi ? ' · Kanıt ' + esc(kk.kaynak.kanitDuzeyi) : '') + '</p></div></details>';
     }
     return '<article class="bz-ilac s-' + i.sinif.toLowerCase() + '"><div class="bz-ilac-b"><div><h3>' + esc(i.ad) + '</h3><p>' + esc(i.sinif) + (dm ? ' · ' + esc(dm) : '') + '</p></div>' + durum +
-      '<button type="button" class="bz-sil" data-sil="' + g.id + '" aria-label="' + esc(i.ad) + ' kaydını sil">Sil</button></div>' +
+      '<button type="button" class="bz-sil" data-sil="' + g.id + '" aria-label="' + esc(i.ad) + ' kaydını kaldır">Kaldır</button></div>' +
       '<div class="bz-meta">' + (s ? '<span class="bz-pill">' + (s.duzey === 'dusuk' ? 'Düşük doz' : 'Yüksek doz') + '</span>' : '') +
       '<span>Son doz ' + esc(kisaTarih(g.sonDoz)) + ' · ' + esc(gecen(g.sonDoz, simdi)) + '</span></div>' + pr + det + '</article>';
   }
@@ -142,7 +142,9 @@
     $('#bz-hero').innerHTML = heroHTML(k, simdi);
     var acik = {};
     [].forEach.call(root.querySelectorAll('#bz-liste details'), function (d, ix) { acik[ix] = d.open; });
-    var html = st.ilaclar.length ? '' : '<p class="bz-bos">Henüz ilaç eklenmedi.</p>';
+    var html = st.ilaclar.length ? '' : '<p class="bz-bos">Henüz ilaç eklenmedi. “İlaç ekle” ile hastanın kullandığı ilaçları ekleyin.</p>';
+    var say = $('#bz-say'); if (say) say.textContent = st.ilaclar.length ? String(st.ilaclar.length) : '';
+    var sf = $('#bz-sifirla-ust'); if (sf) sf.hidden = !st.ilaclar.length;
     st.ilaclar.forEach(function (g, ix) { html += ilacKartiHTML(g, k ? k.ilacKararlari[ix] : null, simdi); });
     if (k && k.kombinasyonKaynagi) html += '<p class="bz-not">Birden çok ilaçta en uzun aralık geçerlidir (' + esc(k.kombinasyonKaynagi.yer) + ', kanıt ' + esc(k.kombinasyonKaynagi.kanitDuzeyi) + ').</p>';
     $('#bz-liste').innerHTML = html;
@@ -188,49 +190,52 @@
 
   function renderEkle() {
     var f = st.form, ilac = A.ILAC[f.ilac], h = '';
-    h += '<div class="bz-chips" role="group" aria-label="İlaç sınıfı">' + A.SINIFLAR.map(function (s) {
-      return '<button type="button" class="bz-chip" data-sinif="' + s.ad + '" aria-pressed="' + (f.sinif === s.ad) + '">' + s.ad + '</button>';
-    }).join('') + '</div>';
+    var adim = function (n, baslik, ic) { return '<section class="bz-adim"><h4><span class="bz-no">' + n + '</span>' + baslik + '</h4>' + ic + '</section>'; };
     var sin = A.SINIFLAR.filter(function (s) { return s.ad === f.sinif; })[0];
-    h += '<div class="bz-ilaclar" role="group" aria-label="İlaç">' + sin.ilaclar.map(function (k) {
-      return '<button type="button" class="bz-ik" data-ilac="' + k + '" aria-pressed="' + (f.ilac === k) + '">' + esc(A.ILAC[k].ad) + '</button>';
-    }).join('') + '</div>';
+    h += adim(1, 'İlaç sınıfı', '<div class="bz-siniflar" role="group" aria-label="İlaç sınıfı">' + A.SINIFLAR.map(function (s) {
+      return '<button type="button" class="bz-sk s-' + s.ad.toLowerCase() + '" data-sinif="' + s.ad + '" aria-pressed="' + (f.sinif === s.ad) + '">' + s.ad + '</button>';
+    }).join('') + '</div>');
+    h += adim(2, esc(sin.ad) + ' ilaçları', '<div class="bz-ilaclar" role="group" aria-label="' + esc(sin.ad) + ' ilaçları">' + sin.ilaclar.map(function (k) {
+      return '<button type="button" class="bz-ik" data-ilac="' + k + '" aria-pressed="' + (f.ilac === k) + '"><i aria-hidden="true"></i>' + esc(A.ILAC[k].ad) + '</button>';
+    }).join('') + '</div>');
+    var dz = '';
 
     if (ilac.doz) {
       var onr = A.onerilenDozlar(f.ilac), birim = f.ilac === 'dmah' ? 'mg enoksaparin' : (f.ilac === 'fraksiyoneHeparin' ? (f.siklik === 'infuzyon' ? 'IU/saat' : 'IU') : 'mg');
       var tek = num(f.doz);
       if (onr.length) {
-        h += '<div class="bz-chips" role="group" aria-label="Önerilen dozlar">' + onr.map(function (o, ix) {
+        dz += '<p class="bz-et">Sık kullanılan dozlar</p><div class="bz-chips" role="group" aria-label="Önerilen dozlar">' + onr.map(function (o, ix) {
           var b = f.ilac === 'fraksiyoneHeparin' ? (o.siklik === 'infuzyon' ? ' IU/sa' : ' IU') : ' mg';
           var t = A.sayi(o.mg) + b + (o.siklik === 'gunde2' ? ' × 2' : (o.siklik === 'gunde3' ? ' × 3' : ''));
           return '<button type="button" class="bz-chip" data-oneri="' + ix + '" aria-pressed="' + (tek === o.mg && f.siklik === o.siklik) + '">' + esc(t) + '</button>';
         }).join('') + '</div>';
       }
-      h += '<div class="field"><label for="bz-doz">Tek doz (' + birim + ')</label><input id="bz-doz" inputmode="decimal" autocomplete="off" value="' + esc(f.doz) + '" placeholder="örn. 5"></div>';
+      dz += '<div class="field"><label for="bz-doz">Tek doz (' + birim + ')</label><input id="bz-doz" inputmode="decimal" autocomplete="off" value="' + esc(f.doz) + '" placeholder="örn. 5"></div>';
       var sk = A.sikliklar(f.ilac);
-      if (sk.length > 1) h += seg('Sıklık', sk.map(function (k) { return [k, A.SIKLIK[k].ad]; }), f.siklik, 'data-siklik');
-      if (f.ilac === 'fraksiyoneHeparin' && f.siklik !== 'infuzyon') h += seg('Uygulama yolu', [['subkutan', 'Subkutan'], ['intravenoz', 'İntravenöz bolus']], f.yol, 'data-yol');
+      if (sk.length > 1) dz += '<p class="bz-et">Sıklık</p>' + seg('Sıklık', sk.map(function (k) { return [k, A.SIKLIK[k].ad]; }), f.siklik, 'data-siklik');
+      if (f.ilac === 'fraksiyoneHeparin' && f.siklik !== 'infuzyon') dz += '<p class="bz-et">Uygulama yolu</p>' + seg('Uygulama yolu', [['subkutan', 'Subkutan'], ['intravenoz', 'İntravenöz bolus']], f.yol, 'data-yol');
       if ((f.ilac === 'dmah' || f.ilac === 'fraksiyoneHeparin') && kilo() == null) {
-        h += '<p class="bz-w">Kilo girilmedi. Kg başına eşik için hasta kartına kiloyu girin; girilmezse güvenli taraf seçilir.</p>';
+        dz += '<p class="bz-w">Kilo girilmedi. Kg başına eşik için hasta kartına kiloyu girin; girilmezse güvenli taraf seçilir.</p>';
       }
       var s = tek > 0 ? A.siniflandir({ ilac: f.ilac, tekDoz: tek, siklik: f.siklik, yol: f.yol, kilo: kilo(), profilaksi: f.profilaksi }) : null;
       if (s) {
-        h += '<div class="bz-sinif"><b class="' + s.duzey + '">' + (s.duzey === 'dusuk' ? 'Düşük doz' : 'Yüksek doz') + '</b> <small>ESAIC/ESRA 2022</small><p>' + esc(s.aciklama) + '</p>' +
+        dz += '<div class="bz-sinif"><b class="' + s.duzey + '">' + (s.duzey === 'dusuk' ? 'Düşük doz' : 'Yüksek doz') + '</b> <small>ESAIC/ESRA 2022</small><p>' + esc(s.aciklama) + '</p>' +
           s.uyarilar.map(function (u) { return '<p class="bz-w">' + esc(u) + '</p>'; }).join('') + '</div>';
-        if (s.belirsiz) h += '<label class="bz-tg"><input type="checkbox" data-profilaksi' + (f.profilaksi ? ' checked' : '') + '><span><b>Profilaksi amacıyla kullanılıyor</b><small>Bu doz kılavuzda hem tedavi hem profilaksi dozu olarak geçiyor.</small></span></label>';
+        if (s.belirsiz) dz += '<label class="bz-tg"><input type="checkbox" data-profilaksi' + (f.profilaksi ? ' checked' : '') + '><span><b>Profilaksi amacıyla kullanılıyor</b><small>Bu doz kılavuzda hem tedavi hem profilaksi dozu olarak geçiyor.</small></span></label>';
       }
     } else {
-      h += '<p class="bz-not">' + (['klopidogrel', 'prasugrel', 'tikagrelor'].indexOf(f.ilac) > -1
+      dz += '<p class="bz-not">' + (['klopidogrel', 'prasugrel', 'tikagrelor'].indexOf(f.ilac) > -1
         ? 'P2Y12 inhibitörlerinde bekleme süresi dozdan bağımsızdır (ESAIC/ESRA 2022, R17).'
         : "VKA'da ölçüt INR'dir; hasta kartında INR durumunu girin (R1).") + '</p>';
     }
 
-    h += '<fieldset class="bz-son"><legend>Son doz</legend><div class="bz-chips">' + [0, 6, 12, 24, 48].map(function (s) {
+    h += adim(3, 'Doz', dz);
+    h += '<section class="bz-adim bz-son"><h4><span class="bz-no">4</span>Son doz zamanı</h4><div class="bz-chips">' + [0, 6, 12, 24, 48].map(function (s) {
       return '<button type="button" class="bz-chip" data-hizli="' + s + '" aria-pressed="' + (f.hizli === s) + '">' + (s === 0 ? 'Şimdi' : s + ' sa önce') + '</button>';
     }).join('') + '</div><div class="field"><label for="bz-tarih">Tarih ve saat</label><input id="bz-tarih" type="datetime-local" value="' + yerelInput(f.sonDoz) + '" max="' + yerelInput(new Date()) + '"></div>' +
-      '<p class="bz-tsaat">' + esc(tarihSaat(f.sonDoz)) + '</p></fieldset>';
+      '<p class="bz-tsaat">' + esc(tarihSaat(f.sonDoz)) + '</p></section>';
     var ok = !ilac.doz || num(f.doz) > 0;
-    h += '<div class="bz-eylem"><button type="button" class="btn btn-anes" data-ekle' + (ok ? '' : ' disabled') + '>İlacı ekle</button></div>';
+    h += '<div class="bz-eylem"><button type="button" class="btn btn-anes" data-ekle' + (ok ? '' : ' disabled') + '>İlacı listeye ekle</button></div>';
     $('#bz-ekle-icerik').innerHTML = h;
   }
 
@@ -265,6 +270,7 @@
     if (b.hasAttribute('data-sifirla')) {
       st.girisim = 'spinal'; st.yas = st.kilo = st.kre = ''; st.cins = null; st.inr = st.trom = 'bilinmiyor'; st.ilaclar = []; st.form = yeniForm();
       ['bz-yas', 'bz-kilo', 'bz-kre'].forEach(function (i) { $('#' + i).value = ''; });
+      $('#bz-ekle').hidden = true;
       renderGirisim(); renderUc(); renderKlerens(); renderEkle(); renderSonuc(); return;
     }
   });

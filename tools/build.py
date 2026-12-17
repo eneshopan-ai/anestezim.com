@@ -592,7 +592,7 @@ def blok_zamanlama_page():
       <div class="bz-col bz-sonuc">
         <div id="bz-hero"></div>
         <section class="card" aria-labelledby="bz-il-h">
-          <div class="bz-bas"><h2 id="bz-il-h">İlaçlar</h2><button type="button" class="btn btn-anes" data-ilac-ekle>İlaç ekle</button></div>
+          <div class="bz-bas"><h2 id="bz-il-h">Kullandığı ilaçlar <span class="bz-say" id="bz-say"></span></h2><div class="bz-bas-btn"><button type="button" class="btn btn-ghost" id="bz-sifirla-ust" data-sifirla hidden>Sıfırla</button><button type="button" class="btn btn-anes" data-ilac-ekle>İlaç ekle</button></div></div>
           <div id="bz-ekle" class="bz-ekle" hidden>
             <div class="bz-bas"><h3>İlaç ekle</h3><button type="button" class="btn btn-ghost" data-kapat>Kapat</button></div>
             <div id="bz-ekle-icerik"></div>

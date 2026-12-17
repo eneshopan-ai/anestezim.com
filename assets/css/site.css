@@ -408,3 +408,32 @@ footer.site .brand .bt small{color:#B9C4D6}
   .side a.main .sd{width:32px;height:32px}
   .side li:nth-child(odd):last-child{grid-column:1/-1}
 }
+
+/* Blok zamanlama: adımlı ilaç ekleme paneli ve ilaç listesi */
+.bz-bas h2 .bz-say{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 8px;margin-left:6px;border-radius:99px;background:var(--anes-soft);color:var(--anes-ink);font:800 .85rem var(--f-sans);vertical-align:middle}
+.bz-bas h2 .bz-say:empty{display:none}
+.bz-bas-btn{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.bz-bas-btn .btn[hidden]{display:none}
+.bz-ekle{padding:var(--s-3);gap:var(--s-3)}
+#bz-ekle-icerik{display:grid;gap:var(--s-3)}
+.bz-adim{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px;min-width:0}
+.bz-adim h4{margin:0;display:flex;align-items:center;gap:10px;font:700 1rem var(--f-sans);color:var(--ink)}
+.bz-no{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--anes-ink);color:#fff;font:800 .8rem var(--f-sans);flex:none}
+.bz-et{margin:0 0 -4px;font:700 .8rem var(--f-sans);letter-spacing:.02em;color:var(--ink-3);text-transform:uppercase}
+.bz-siniflar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:640px){.bz-siniflar{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bz-sk{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 8px;font:700 .95rem var(--f-sans);color:var(--ink);cursor:pointer;text-align:center}
+.bz-sk[aria-pressed="true"]{background:var(--anes-ink);border-color:var(--anes-ink);color:#fff;box-shadow:var(--sh-1)}
+.bz-ilaclar{display:grid;gap:8px}
+.bz-ik{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font:600 .95rem var(--f-sans);color:var(--ink);cursor:pointer}
+.bz-ik i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none;box-sizing:border-box}
+.bz-ik[aria-pressed="true"]{background:var(--anes-soft);border-color:var(--anes-ink);color:var(--ink)}
+.bz-ik[aria-pressed="true"] i{border-color:var(--anes-ink);background:radial-gradient(circle,var(--anes-ink) 0 4px,#fff 5px)}
+.bz-adim .field{margin:0}
+.bz-adim .bz-seg{margin:0}
+.bz-son.bz-adim{border:1px solid var(--line)}
+.bz-eylem .btn{width:100%;justify-content:center}
+@media (min-width:640px){.bz-eylem .btn{width:auto}}
+.bz-ilac-b{flex-wrap:wrap}
+.bz-sil{margin-left:auto;border:1px solid var(--line);background:#fff;padding:6px 12px}
+.bz-bos{padding:14px;border:1px dashed var(--line);border-radius:14px;text-align:center}
