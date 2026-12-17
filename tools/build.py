@@ -52,6 +52,8 @@ SECTIONS = {
                         srcs=[('ICU_CATALOG', 'ICU_ORDER')], skip={'sepsis', 'bloodGas'},
                         lead='Vazoaktif infüzyonlar, sıvı–elektrolit, solunum ve renal replasman araçları.',
                         topics=['Yoğun bakım süreci', 'Vazoaktif tedavi', 'Sepsis', 'Sıvı ve elektrolit']),
+    'blok-zamanlama': dict(key='anes', hub='anesthesia', title='Kan sulandırıcıya göre Spinal veya blok yapalım mı?', icon='clock', srcs=[], direct=True,
+                           lead='Hastanın kullandığı antikoagülan ya da antiagregan ilaca göre EVET/HAYIR ve en erken tarih-saat.', topics=None),
     'rejyonel': dict(key='anes', hub='anesthesia', title='Rejyonel Anestezi', icon='syringe', srcs=[],
                      lead='Antitrombotik ilaç alan hastada blok zamanlaması, lokal anestezik doz hesabı ve LAST protokolü.', topics=None),
     'kan-gazi': dict(key='icu', hub='icu', title='Kan Gazı Analizi', icon=CAT_ICONS.get('bloodGas', 'droplet'),
@@ -73,23 +75,26 @@ UI.update({
     'catalog.lokalDoz.title': 'Lokal anestezik doz hesaplayıcı',
     'catalog.lokalDoz.subtitle': 'Konsantrasyon ve hacimden mg ve mg/kg · kilo ile',
     'catalog.lokalDoz.keywords': 'lokal anestezik bupivakain levobupivakain ropivakain lidokain mepivakain prilokain mg mg/kg blok rejyonel doz',
-    'catalog.blokZamanlama.title': 'Antitrombotik ilaç ve blok zamanlaması',
+    'catalog.blokZamanlama.title': 'Kan sulandırıcıya göre Spinal veya blok yapalım mı?',
     'catalog.blokZamanlama.subtitle': 'Spinal, epidural, kateter ve blok için EVET/HAYIR · en erken tarih ve saat',
     'catalog.blokZamanlama.keywords': 'antikoagülan antiagregan antitrombotik doak apiksaban rivaroksaban dabigatran enoksaparin dmah heparin varfarin aspirin klopidogrel spinal epidural nöroaksiyel kateter blok zamanlama esaic esra rejyonel',
     'catalog.lastProtocol.title': 'LAST protokolü',
     'catalog.lastProtocol.subtitle': 'Lokal anestezik sistemik toksisitesi · lipid emülsiyonu dozları',
     'catalog.lastProtocol.keywords': 'last lokal anestezik sistemik toksisite lipid emülsiyonu asra nöbet kardiyak arrest rejyonel',
 })
-EXTRA = {'anes:Rejyonel Anestezi': [('regional', [
-    dict(id='blokZamanlama', icon='clock', cat='regional', calc='blokZamanlama', href='rejyonel/blok-zamanlama/'),
+EXTRA = {'anes:Kan sulandırıcıya göre Spinal veya blok yapalım mı?': [('regional', [
+    dict(id='blokZamanlama', icon='clock', cat='regional', calc='blokZamanlama', href='blok-zamanlama/')])],
+    'anes:Rejyonel Anestezi': [('regional', [
     dict(id='lokalDoz', icon='syringe', cat='regional', calc='lokalDoz', href='rejyonel/lokal-anestezik-doz/'),
     dict(id='lastProtocol', icon='siren', cat='regional', calc='lastProtocol', href='rejyonel/last-protokolu/'),
 ])]}
-SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'rejyonel', 'yogun-bakim', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari')}
+SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'blok-zamanlama', 'rejyonel', 'yogun-bakim', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari')}
 # Bu kategoriler kendi sayfalarına sahiptir (kategori bağlantısı doğrudan sayfaya gider).
 CAT_PAGE = {'regional': 'rejyonel', 'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
 
 def cat_href(c, slug, root=''):
+    if SECTIONS[slug].get('direct'):
+        return f'{root}{slug}/'
     return f'{root}{CAT_PAGE[c]}/' if c in CAT_PAGE else f'{root}{slug}/#{SLUG[c]}'
 
 for s in SECTIONS.values():
@@ -181,7 +186,7 @@ def footer(root):
         <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span class="bt"><span>Anestezim<b>.com</b></span><small>Dr. Enes Hopan</small></span></a>
         <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
       </div>
-      <div><h3>Anestezi</h3><ul>{col('anestezi', 'rejyonel', 'anestezi-skorlari')}</ul></div>
+      <div><h3>Anestezi</h3><ul>{col('anestezi', 'blok-zamanlama', 'rejyonel', 'anestezi-skorlari')}</ul></div>
       <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi')}</ul></div>
       <div><h3>Site</h3><ul>
         <li><a href="{home}#yazilar">Yazılar</a></li>
@@ -204,6 +209,8 @@ def notice():
 # ------------------------------------------------------------------ Bölüm sayfaları
 def fly(sl, sec, root):
     """Sol listede üzerine gelince/tıklayınca açılan kategori ve araç paneli."""
+    if sec.get('direct'):
+        return ''
     gs = [(c, [x for x in es if x['calc']]) for c, es in sec['groups']]
     gs = [(c, es) for c, es in gs if es]
     one = len(gs) == 1
@@ -483,14 +490,16 @@ REF = {
     'neal2021': ('Neal JM, Neal EJ, Weinberg GL. American Society of Regional Anesthesia and Pain Medicine Local Anesthetic Systemic Toxicity checklist: 2020 version. Reg Anesth Pain Med. 2021;46(1):81.', 'https://rapm.bmj.com/content/46/1/81'),
 }
 
-def tool_page(slug, title, lead, body, script='', wide=False):
-    root = '../../'
-    return head(f'{title} — Anestezim', lead, root, slug + '/') + nav(root, 'rejyonel') + f"""
+def tool_page(slug, title, lead, body, script='', wide=False, direct=False):
+    root = '../' if direct else '../../'
+    crumb = '' if direct else f'<a href="../">Rejyonel Anestezi</a>{icon("chevron-right")}'
+    home_href = '../' if direct else '../../'
+    return head(f'{title} — Anestezim', lead, root, slug + '/') + nav(root, slug.split('/')[0]) + f"""
 <main id="icerik">
 <header class="page-hero anes">
   <div class="mesh" aria-hidden="true"></div>
   <div class="container">
-    <nav class="crumbs" aria-label="Konum"><a href="../../">Ana sayfa</a>{icon("chevron-right")}<a href="../">Rejyonel Anestezi</a>{icon("chevron-right")}<span aria-current="page">{E(title)}</span></nav>
+    <nav class="crumbs" aria-label="Konum"><a href="{home_href}">Ana sayfa</a>{icon("chevron-right")}{crumb}<span aria-current="page">{E(title)}</span></nav>
     <span class="eyebrow">Rejyonel Anestezi</span>
     <h1>{E(title)}</h1>
     <p class="lead">{E(lead)}</p>
@@ -627,8 +636,8 @@ def blok_zamanlama_page():
       <p>Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker T. Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: American Society of Regional Anesthesia and Pain Medicine Evidence-Based Guidelines (fifth edition). Reg Anesth Pain Med. 2026;51(11):1233–1261. <a href="https://doi.org/10.1136/rapm-2024-105766" target="_blank" rel="noopener noreferrer">doi:10.1136/rapm-2024-105766</a></p>
       <p class="muted small">ASRA 5. baskının tam metni doğrulanmadığı için bu aracın kararlarında kullanılmaz.</p>
     </section>"""
-    script = '<script src="../../assets/js/antikoagulan.js"></script><script src="../../assets/js/blok-zamanlama.js"></script>'
-    return tool_page('rejyonel/blok-zamanlama', 'Antitrombotik ilaç ve blok zamanlaması', 'Hastanın kullandığı antikoagülan ya da antiagregan ilaca göre spinal, epidural, kateter çekme, derin ve yüzeyel blok için EVET/HAYIR ve en erken tarih-saat.', body, script, wide=True)
+    script = '<script src="../assets/js/antikoagulan.js"></script><script src="../assets/js/blok-zamanlama.js"></script>'
+    return tool_page('blok-zamanlama', 'Kan sulandırıcıya göre Spinal veya blok yapalım mı?', 'Hastanın kullandığı antikoagülan ya da antiagregan ilaca göre spinal, epidural, kateter çekme, derin ve yüzeyel blok için EVET/HAYIR ve en erken tarih-saat.', body, script, wide=True, direct=True)
 
 def search_json():
     seen = {}
@@ -644,15 +653,16 @@ def search_json():
                                    featured=x['calc'] in FEATURED)
     pages = [dict(t=sec['title'], s=f"Ana başlık · {len(sec['ready'])} araç", k=sec['title'].lower() + ' bolum baslik', c='Sayfa', sec='Sayfa', u=sl + '/',
                   col='#0B7268' if sec['key'] == 'anes' else '#5B2FD6', soft='#DDF7F2' if sec['key'] == 'anes' else '#ECE6FF', ic=icon(sec['icon']), featured=False)
-             for sl, sec in SECTIONS.items()]
+             for sl, sec in SECTIONS.items() if not sec.get('direct')]
  #   pages.append(dict(t='Hasta bilgilendirme', s='Ameliyat öncesi, sırası ve sonrası', k='hasta yakini bilgilendirme ameliyat', c='Sayfa', sec='Sayfa', u='#hasta', col='#0369A1', soft='#E0F0FF', ic=icon('users'), featured=False))
     return dict(items=list(seen.values()) + pages)
 
 if __name__ == '__main__':
     out = {'index.html': home_page(), '404.html': page_404()}
     for slug, s in SECTIONS.items():
-        out[f'{slug}/index.html'] = section_page(slug, s)
-    out['rejyonel/blok-zamanlama/index.html'] = blok_zamanlama_page()
+        if not s.get('direct'):
+            out[f'{slug}/index.html'] = section_page(slug, s)
+    out['blok-zamanlama/index.html'] = blok_zamanlama_page()
     out['rejyonel/lokal-anestezik-doz/index.html'] = local_dose_page()
     out['rejyonel/last-protokolu/index.html'] = last_page()
     for p, txt in out.items():
