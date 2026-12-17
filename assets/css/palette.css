@@ -1,0 +1,30 @@
+/* anestezim.com — site içi arama paleti. Kendi renk değişkenlerini taşır;
+   böylece hem site sayfalarında hem /asistan (uygulamanın kendi teması) içinde aynı görünür. */
+.palette{--line:#E4E9F2;--ink:#0B1324;--ink-2:#3F4B63;--ink-3:#5B6780;--bg:#F8FAFD;--bg-tint:#F1F5FB;
+  --r-pill:999px;--t-sm:.9375rem;--f-sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-family:var(--f-sans);color:var(--ink);line-height:1.5}
+.palette .ic{width:20px;height:20px;flex:none}
+.palette *{box-sizing:border-box}
+.palette{position:fixed;inset:0;z-index:300;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(11,19,36,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.palette.open{display:flex;animation:fade .16s ease}
+@keyframes fade{from{opacity:0}}
+.pal{width:100%;max-width:640px;background:#fff;border-radius:22px;box-shadow:0 40px 80px -20px rgba(11,19,36,.45);overflow:hidden;border:1px solid var(--line)}
+.pal-in{display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line)}
+.pal-in input{flex:1;height:64px;border:0;font:500 1.1rem/1 var(--f-sans);color:var(--ink);background:none}
+.pal-in input:focus{outline:none}
+.pal-in .ic{color:var(--ink-3)}
+.pal-in button{border:1px solid var(--line);background:var(--bg-tint);border-radius:8px;font:700 11px/1 var(--f-sans);color:var(--ink-3);padding:6px 8px;cursor:pointer}
+.pal-list{max-height:min(56vh,480px);overflow:auto;padding:8px;margin:0;list-style:none}
+.pal-list li a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--ink)}
+.pal-list li a[aria-selected="true"],.pal-list li a:hover{background:var(--bg-tint)}
+.pal-list .ti{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--cs);color:var(--c);flex:none}
+.pal-list .ti .ic{width:17px;height:17px}
+.pal-list b{display:block;font-size:var(--t-sm);font-weight:700}
+.pal-list small{display:block;font-size:12px;color:var(--ink-3)}
+.pal-list em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:var(--c);background:var(--cs);padding:4px 8px;border-radius:var(--r-pill);white-space:nowrap}
+.pal-head{font:800 11px/1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);padding:12px 12px 6px}
+.pal-empty{padding:28px;text-align:center;color:var(--ink-2)}
+.pal-foot{display:flex;gap:16px;padding:10px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);background:var(--bg)}
+.pal-foot kbd{font:700 11px/1 var(--f-sans);border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 6px;margin-right:4px}
+@media (max-width:640px){.palette{padding:0}.pal{max-width:none;height:100%;border-radius:0}.pal-list{max-height:calc(100vh - 120px)}.pal-foot{display:none}}
+

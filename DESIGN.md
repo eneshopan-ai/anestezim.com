@@ -1,32 +1,42 @@
-# anestezim.com — Tasarım sistemi
+# anestezim.com — Tasarım sistemi (v2, açık ve renkli tema)
 
 Tüm değerler `assets/css/tokens.css` içindedir; bileşenler yalnızca bu token'ları kullanır.
+/asistan sayfası uygulamanın kendi tema değişkenlerini kullanır; `assets/css/asistan-site.css` açık temada bu değişkenleri aşağıdaki değerlere eşitler, koyu tema uygulamanın kendi ayarıyla çalışır.
 
 ## Renk
-| Token | Açık | Koyu | Kullanım |
-|---|---|---|---|
-| `--c-brand` | #0E7C86 | #2CC2CC | Bağlantı, ana buton, vurgu |
-| `--c-navy` | #0B2533 | #04161D | Monitör paneli |
-| `--c-ink / -2 / -3` | #0B1B22 / #3C5560 / #6F858E | #E8F1F3 / #A6BCC3 / #6E8790 | Başlık, gövde, ikincil metin |
-| `--c-ecg / --c-spo2 / --c-etco2` | #22C55E / #22D3EE / #FACC15 | aynı | Yalnızca dekoratif dalga formları |
-| `--c-warn` / `--c-warn-soft` | #B45309 / #FEF3C7 | #FBBF24 / #3A2A06 | Yer tutucu işaretleri |
-| `--c-danger` | #B91C1C | aynı | Tıbbi uyarı kutusu |
+| Token | Değer | Kullanım |
+|---|---|---|
+| `--bg` / `--bg-tint` / `--surface` | #F8FAFD / #F1F5FB / #FFFFFF | Zemin, ikincil zemin, kart |
+| `--line` / `--line-strong` | #E4E9F2 / #CFD7E6 | Ayraç ve kenarlık |
+| `--ink` / `--ink-2` / `--ink-3` | #0B1324 / #3F4B63 / #5B6780 | Başlık, gövde, ikincil metin (hepsi zeminde ≥ 4.5:1) |
+| `--anes` / `--anes-ink` / `--anes-soft` | #0FA89A / #0B7268 / #DDF7F2 | Anestezi bölümü (metin için yalnızca `-ink`) |
+| `--icu` / `--icu-ink` / `--icu-soft` | #7C4DFF / #5B2FD6 / #ECE6FF | Yoğun Bakım bölümü |
+| `--sun`, `--sky`, `--rose` (+ `-soft`) | #FF8A3D, #2F8CFF, #F0457A | Dekoratif vurgu, degrade hale |
+| `--warn-ink` / `--warn-soft` | #9A4B00 / #FFF4E0 | Yer tutucu işaretleri |
+| `--danger` / `--danger-soft` | #D42A4E / #FFE6EC | Tıbbi uyarı |
 
-Monitör renkleri, klinikte alışılan EKG-yeşil / SpO₂-camgöbeği / EtCO₂-sarı düzenine görsel bir gönderme olarak seçildi; sitede gerçek veri gösterilmez.
+Kategori renkleri (`tools/build.py` → `COL`) metin/zemin çifti olarak tanımlıdır ve her çift WCAG AA (≥ 4.5:1) sağlar; axe-core ile doğrulandı.
 
 ## Tipografi
-Sistem yazı tipleri (ek yükleme yok). Ölçek: `--t-xs` 13px → `--t-3xl` akışkan 40–72px.
+Başlık: **Plus Jakarta Sans** 600–800; gövde: **Inter** 400–800 (Google Fonts, `display=swap`, sistem yazı tipine düşer).
+Ölçek `--t-xs` 13px → `--t-3xl` akışkan 42–76px. Büyük başlıklarda harf aralığı −0.032em.
 
-## Boşluk, köşe, hareket
-4px tabanlı `--s-1…--s-9`; köşe `--r-sm 10`, `--r-md 16`, `--r-lg 24`, `--r-pill`; geçişler `--d-fast .18s`, `--d-med .32s`. `prefers-reduced-motion` açıkken tüm animasyonlar kapanır.
+## Boşluk, köşe, gölge, hareket
+4px tabanlı `--s-1…--s-9`; köşe `--r-sm 10`, `--r-md 14`, `--r-lg 20`, `--r-xl 28`, `--r-pill`; gölge `--sh-1…3`; geçiş `--d-fast .16s`, `--d-med .3s`. `prefers-reduced-motion` açıkken animasyonlar kapanır.
 
 ## Bileşenler
-- **Nav**: yapışkan, buzlu cam; 860px altında açılır menü (`aria-expanded`).
-- **Buton**: `.btn-primary`, `.btn-ghost`.
-- **Rozet**: `.badge` (isteğe bağlı nabız noktası).
-- **Kart**: `.card` (bağlantı ise `a.card`, üzerine gelince yükselir), ikon kutusu `.ico`.
-- **Uyarı**: `.notice` — tıbbi sorumluluk reddi için.
-- **Yer tutucu**: `.ph` — yayından önce gerçek içerikle değiştirilmesi gereken her metin. Yayın öncesi kontrol: `grep -n 'class="ph"' *.html` boş dönmeli; sonra `.draft-banner` satırını silin.
+- **Nav**: yapışkan, buzlu cam; bölüm renk noktaları; arama düğmesi (⌘K); 1080px altında açılır menü.
+- **Arama paleti** (`palette.css`, `search.js`): `role=dialog`, `listbox` + `aria-activedescendant`, ↑↓/Enter/Esc; boşken "Hızlı erişim" listesi.
+- **Hero**: pastel degrade hale (`.mesh`), büyük başlık, arama alanı, hızlı erişim etiketleri, istatistikler, gerçek katalogdan örnek kartlar (`.showcase`).
+- **Bölüm kartı** `.area.anes/.icu`, **kategori karosu** `.cat`, **araç kartı** `.tool` (hazır değilse `.tool.soon` "Yakında").
+- **Araç dizini** `.directory`: yapışkan kategori menüsü (kaydırma takibi), Türkçe karakter duyarsız filtre, boş durum `.empty`.
+- **Buton** `.btn-dark/anes/icu/ghost`, **etiket** `.tag`, **rozet** `.pill`, **uyarı** `.notice`, **alt bilgi** koyu bant.
+- **Yer tutucu** `.ph`: yayından önce gerçek içerikle değiştirilecek her metin.
+
+## Tasarım incelemesi (v1 → v2)
+- design-critique: v1 koyu "monitör" estetiği klinik ama soğuktu; araçlar tek uzun listedeydi, arama yoktu. → Açık, renkli tema; bölüm renkleri; kategori ve arama odaklı bilgi mimarisi.
+- ux-copy: CTA'lar belirginleştirildi ("Anestezi araçları"), terimler birleştirildi ("Anestezi" her yerde aynı), sayılar tutarlı (53 benzersiz hesaplayıcı), boş durum metni çözüm önerir.
+- accessibility-review: axe-core (WCAG 2.1 AA) ile tüm sayfalarda 0 ihlal; iki kategori rengi koyulaştırıldı; klavye ile arama paleti açılır/kapanır, odak geri döner; "İçeriğe geç" bağlantısı.
 
 ## İçerik kuralı
-Tıbbi bilgi, kaynakça ve kişisel bilgiler yalnızca hekim tarafından, kaynak belirtilerek girilir.
+Tıbbi bilgi, kaynakça ve kişisel bilgiler yalnızca hekim tarafından, kaynak belirtilerek girilir. İkonlar: Lucide (ISC lisansı).

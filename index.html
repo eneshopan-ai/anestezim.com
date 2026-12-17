@@ -5,243 +5,237 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>/* Telefonda "Masaüstü siteyi iste" seçildiğinde geniş düzeni göster */(function(){var n=navigator,m=document.querySelector('meta[name="viewport"]');if(m&&!/Mobi|Android|iPhone|iPad|iPod/.test(n.userAgent)&&n.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600)m.setAttribute('content','width=1200, viewport-fit=cover')})()</script>
 <title>Anestezim — Anestezi ve Yoğun Bakım</title>
-<meta name="description" content="Anestezi ve yoğun bakım üzerine hasta bilgilendirme, mesleki yazılar ve kaynaklar.">
-<meta name="theme-color" content="#0E7C86">
+<meta name="description" content="Anestezi ve yoğun bakım için hesaplayıcılar, skorlar, hasta bilgilendirme ve mesleki yazılar.">
+<meta name="theme-color" content="#F8FAFD">
 <link rel="canonical" href="https://anestezim.com/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Anestezim — Anestezi ve Yoğun Bakım">
-<meta property="og:description" content="Anestezi ve yoğun bakım üzerine hasta bilgilendirme, mesleki yazılar ve kaynaklar.">
-<meta property="og:url" content="https://anestezim.com/">
-<meta property="og:locale" content="tr_TR">
+<meta property="og:type" content="website"><meta property="og:title" content="Anestezim — Anestezi ve Yoğun Bakım"><meta property="og:description" content="Anestezi ve yoğun bakım için hesaplayıcılar, skorlar, hasta bilgilendirme ve mesleki yazılar."><meta property="og:locale" content="tr_TR">
 <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/palette.css">
 <script>document.documentElement.className='js'</script>
 <script src="assets/js/site.js" defer></script>
+<script src="assets/js/search.js" data-root="" defer></script>
 </head>
 <body>
+<!-- Bu dosya tools/build.py ile üretilir; elle düzenlemeyin. -->
 <a class="skip" href="#icerik">İçeriğe geç</a>
 <div class="draft-banner" role="note">Taslak sürüm · Sarı işaretli alanlar yayından önce gerçek içerikle değiştirilecek.</div>
-
 <nav class="nav" aria-label="Ana menü" data-open="false">
   <div class="container">
-    <a class="brand" href="#"><img src="assets/img/logo.svg" alt="" width="34" height="34"><span>anestezi<b>m</b></span></a>
+    <a class="brand" href="./"><img src="assets/img/logo.svg" alt="" width="36" height="36"><span>anestezi<b>m</b></span></a>
     <ul id="menu">
-      <li><a href="anestezi/">Anestezi</a></li>
-      <li><a href="yogun-bakim/">Yoğun Bakım</a></li>
-      <li><a href="#hasta">Hasta Bilgilendirme</a></li>
-      <li><a href="#yazilar">Yazılar</a></li>
-      <li><a href="#hakkinda">Hakkında</a></li>
-      <li><a href="#iletisim">İletişim</a></li>
+      <li><a href="anestezi/"><span class="dot" style="background:var(--anes)"></span>Anestezi</a></li>
+      <li><a href="yogun-bakim/"><span class="dot" style="background:var(--icu)"></span>Yoğun Bakım</a></li>
+      <li><a href="./#hasta">Hasta Bilgilendirme</a></li>
+      <li><a href="./#yazilar">Yazılar</a></li>
+      <li><a href="./#hakkinda">Hakkında</a></li>
+      <li><a href="./#iletisim">İletişim</a></li>
     </ul>
-    <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
+    <button class="search-btn" type="button" data-search-open aria-label="Sitede ara"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg><span class="lbl">Ara</span><kbd>⌘K</kbd></button>
+    <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /></svg></button>
   </div>
 </nav>
 
 <main id="icerik">
-<!-- HERO -->
 <header class="hero">
-  <div class="container">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="container hero-grid">
     <div class="reveal">
-      <span class="badge"><span class="dot" aria-hidden="true"></span>Anesteziyoloji ve Reanimasyon</span>
-      <h1>Ameliyathaneden yoğun bakıma, <em>anlaşılır anestezi.</em></h1>
-      <p class="lead">Anestezi ve yoğun bakım süreçlerini hastalar ve yakınları için sade bir dille anlatan, meslektaşlar için güncel yazılar paylaşan bir platform.</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="anestezi/">Anestezi
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-primary" href="yogun-bakim/">Yoğun Bakım
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-ghost" href="#hasta">Hasta bilgilendirme</a>
+      <span class="pill"><i>53</i>hesaplayıcı tek yerde</span>
+      <h1>Ameliyathaneden yoğun bakıma, <span class="grad">hızlı ve net hesaplar.</span></h1>
+      <p class="lead">Anestezi ve yoğun bakım için doz hesaplayıcıları, klinik skorlar ve kan gazı araçları; hastalar ve yakınları için sade bilgilendirme.</p>
+      <button class="hero-search" type="button" data-search-open aria-label="Hesaplayıcı ara"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg><span>İlaç, skor veya hesaplayıcı ara…</span><kbd>⌘K</kbd></button>
+      <div class="quick"><small>Hızlı erişim:</small><a class="tag" href="anestezi/#infuzyon" style="--c:#0B7268;--cs:#DDF7F2">İnfüzyon dozları</a><a class="tag" href="yogun-bakim/#vazoaktif" style="--c:#5B2FD6;--cs:#ECE6FF">Vazoaktif infüzyonlar</a><a class="tag" href="yogun-bakim/#kan-gazi" style="--c:#1D4ED8;--cs:#DFE9FF">Kan gazı analizi</a><a class="tag" href="anestezi/#havayolu" style="--c:#047857;--cs:#D8F7E8">Havayolu ve solunum</a><a class="tag" href="yogun-bakim/#yogun-bakim-skorlari" style="--c:#A21CAF;--cs:#FBE6FF">Sepsis ve yoğun bakım skorları</a></div>
+      <div class="stats">
+        <div><b>53</b><span>hesaplayıcı</span></div>
+        <div><b>2</b><span>klinik bölüm</span></div>
+        <div><b>10</b><span>kategori</span></div>
+        <div><b>2</b><span>arayüz dili (TR, EN)</span></div>
       </div>
     </div>
-
-    <figure class="monitor reveal" aria-label="Dekoratif hasta monitörü çizimi">
-      <header><span>MONİTÖR</span><span>yalnızca görsel</span></header>
-      <div class="trace">
-        <svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path stroke="var(--c-ecg)" d="M0 40h40l6-4 6 4h20l5 6 6-40 6 50 5-16h30l8-8 10 8h40l6-4 6 4h20l5 6 6-40 6 50 5-16h30l8-8 10 8h40l6-4 6 4h20"/></svg>
-        <div class="val" style="color:var(--c-ecg)">EKG<b>--</b></div>
+    <div class="showcase reveal" aria-hidden="true">
+      <div class="sc-card sc-main">
+        <header><span class="sc-ic" style="--c:#5B2FD6;--cs:#ECE6FF"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.479 19.374-.971.939a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5a5.2 5.2 0 0 1-.219 1.49" /> <path d="M15 15h6" /> <path d="M18 12v6" /></svg></span><div><b>Vazoaktif infüzyonlar</b><small>Yoğun Bakım</small></div></header>
+        <div class="sc-row"><span class="sc-ic" style="--c:#5B2FD6;--cs:#ECE6FF"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.479 19.374-.971.939a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5a5.2 5.2 0 0 1-.219 1.49" /> <path d="M15 15h6" /> <path d="M18 12v6" /></svg></span><span>Noradrenalin infüzyonu<small>mL/sa ↔ mcg/kg/dk</small></span></div><div class="sc-row"><span class="sc-ic" style="--c:#5B2FD6;--cs:#ECE6FF"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" /></svg></span><span>Vazopressin infüzyonu<small>mL/sa ↔ Ü/dk</small></span></div><div class="sc-row"><span class="sc-ic" style="--c:#5B2FD6;--cs:#ECE6FF"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg></span><span>Dobutamin infüzyonu<small>mL/sa ↔ mcg/kg/dk</small></span></div>
       </div>
-      <div class="trace">
-        <svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path stroke="var(--c-spo2)" d="M0 45c20 0 25-35 45-35s20 25 32 22 14 13 23 13c20 0 25-35 45-35s20 25 32 22 14 13 23 13c20 0 25-35 45-35s20 25 32 22 14 13 23 13c20 0 25-35 45-35"/></svg>
-        <div class="val" style="color:var(--c-spo2)">SpO₂<b>--</b></div>
+      <div class="sc-card sc-float">
+        <span class="tag" style="--c:#0B7268;--cs:#DDF7F2">Anestezi</span>
+        <b>Propofol infüzyonu (TİVA)</b>
+        <p>Anestezi idamesi · mcg/kg/dk → mL/sa</p>
+        <svg class="wave" viewBox="0 0 240 42" preserveAspectRatio="none"><path stroke="#0FA89A" d="M0 30h30l5-4 5 4h18l4 6 5-30 5 36 4-12h26l6-6 8 6h30l5-4 5 4h18l4 6 5-30 5 36 4-12h22"/></svg>
       </div>
-      <div class="trace">
-        <svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path stroke="var(--c-etco2)" d="M0 50h20l6-34h50l6 34h30l6-34h50l6 34h30l6-34h50l6 34h30l6-34h50l6 34h22"/></svg>
-        <div class="val" style="color:var(--c-etco2)">EtCO₂<b>--</b></div>
-      </div>
-      <small>Dalga formları dekoratiftir; gerçek hasta verisi değildir.</small>
-    </figure>
+      <div class="sc-card sc-badge"><i></i>Hasta verisi cihazdan çıkmaz</div>
+    </div>
   </div>
 </header>
 
-<!-- ANESTEZİ -->
-<section id="anestezi">
+<section id="alanlar" aria-labelledby="alanlar-h">
   <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Anestezi</span>
-      <h2>Ameliyathanede anestezi</h2>
-      <p><span class="ph">[YER TUTUCU: Anestezi bölümü giriş metni]</span></p>
+    <div class="section-head reveal"><div>
+      <span class="eyebrow">İki ana bölüm</span>
+      <h2 id="alanlar-h">Nereden başlamak istersiniz?</h2>
+      <p>Araçlar klinik alana göre ayrıldı. Bir bölüm seçin ya da üstteki arama ile doğrudan ulaşın.</p>
+    </div></div>
+    <div class="areas">
+      <a class="area anes reveal" href="anestezi/">
+        <div class="a-top"><span class="a-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /></svg></div>
+        <h3>Anestezi</h3>
+        <p>Ameliyathanede doz hesaplayıcıları, havayolu değerlendirmesi, acil durum araçları ve skorlar.</p>
+        <ul aria-label="Kategoriler"><li class="tag" style="--c:#0B7268;--cs:#DDF7F2">İnfüzyon dozları</li><li class="tag" style="--c:#BE123C;--cs:#FFE4EA">Acil durumlar</li><li class="tag" style="--c:#9A4B00;--cs:#FEF0D7">Nöromüsküler blok</li><li class="tag" style="--c:#0369A1;--cs:#E0F0FF">Sıvı ve kan</li><li class="tag" style="--c:#047857;--cs:#D8F7E8">Havayolu ve solunum</li><li class="tag" style="--c:#4338CA;--cs:#E3E7FF">Skorlar ve indeksler</li></ul>
+        <div class="a-foot"><span class="count">19<small>hazır araç</small></span><span class="link-arrow">Anestezi araçları<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></span></div>
+      </a>
+      <a class="area icu reveal" href="yogun-bakim/">
+        <div class="a-top"><span class="a-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /> <path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /> <path d="M12 4v6" /> <path d="M2 18h20" /></svg></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /></svg></div>
+        <h3>Yoğun Bakım</h3>
+        <p>Vazoaktif infüzyonlar, sepsis ve yoğun bakım skorları, kan gazı ve sıvı–elektrolit araçları.</p>
+        <ul aria-label="Kategoriler"><li class="tag" style="--c:#5B2FD6;--cs:#ECE6FF">Vazoaktif infüzyonlar</li><li class="tag" style="--c:#1D4ED8;--cs:#DFE9FF">Kan gazı analizi</li><li class="tag" style="--c:#0E7490;--cs:#D6F5FA">Sıvı ve elektrolit</li><li class="tag" style="--c:#A21CAF;--cs:#FBE6FF">Sepsis ve yoğun bakım skorları</li></ul>
+        <div class="a-foot"><span class="count">35<small>hazır araç</small></span><span class="link-arrow">Yoğun Bakım araçları<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></span></div>
+      </a>
     </div>
-    <div class="grid">
-      <article class="card hover reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M8 7h8l-1 6H9z"/><path d="M9 13v3a3 3 0 0 0 6 0v-3"/><path d="M12 19v2"/></svg></div>
-        <h3>Genel Anestezi</h3>
-        <p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p>
-      </article>
-      <article class="card hover reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M8 6h8M8 10h8M8 14h8M8 18h8"/></svg></div>
-        <h3>Rejyonel Anestezi</h3>
-        <p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p>
-      </article>
-      <article class="card hover reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6a5 5 0 0 0-8.8-3.2 5 5 0 0 0-8.8 3.2c0 5.4 8.8 11 8.8 11s8.8-5.6 8.8-11z"/></svg></div>
-        <h3>Ağrı Yönetimi</h3>
-        <p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p>
-      </article>
-    </div>
-    <a class="split-link" href="anestezi/">Anestezi sayfası ve hesaplayıcılar →</a>
   </div>
 </section>
 
-<!-- YOĞUN BAKIM -->
-<section id="yogun-bakim" class="alt">
+<section class="band" aria-labelledby="kat-h">
   <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Yoğun Bakım</span>
-      <h2>Kritik hasta bakımı</h2>
-      <p><span class="ph">[YER TUTUCU: Yoğun bakım bölümü giriş metni]</span></p>
+    <div class="section-head reveal"><div>
+      <span class="eyebrow" style="--c:var(--icu-ink)">Kategoriler</span>
+      <h2 id="kat-h">Kategoriye göre göz atın</h2>
+      <p>Her kategori, ilgili bölümdeki araç listesine götürür.</p>
+    </div></div>
+    <div class="cats">
+      <div class="cat reveal" style="--c:#0B7268;--cs:#DDF7F2">
+        <span class="c-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 2 4 4" /> <path d="m17 7 3-3" /> <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5" /> <path d="m9 11 4 4" /> <path d="m5 19-3 3" /> <path d="m14 4 6 6" /></svg></span>
+        <h3>İnfüzyon dozları</h3>
+        <div class="c-links"><a class="tag" href="anestezi/#infuzyon" style="--c:#0B7268;--cs:#DDF7F2">Anestezi · 4</a></div>
+      </div><div class="cat reveal" style="--c:#BE123C;--cs:#FFE4EA">
+        <span class="c-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-6a5 5 0 1 1 10 0v6" /> <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z" /> <path d="M21 12h1" /> <path d="M18.5 4.5 18 5" /> <path d="M2 12h1" /> <path d="M12 2v1" /> <path d="m4.929 4.929.707.707" /> <path d="M12 12v6" /></svg></span>
+        <h3>Acil durumlar</h3>
+        <div class="c-links"><a class="tag" href="anestezi/#acil" style="--c:#BE123C;--cs:#FFE4EA">Anestezi · 4</a></div>
+      </div><div class="cat reveal" style="--c:#9A4B00;--cs:#FEF0D7">
+        <span class="c-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg></span>
+        <h3>Nöromüsküler blok</h3>
+        <div class="c-links"><a class="tag" href="anestezi/#noromuskuler" style="--c:#9A4B00;--cs:#FEF0D7">Anestezi · 1</a></div>
+      </div><div class="cat reveal" style="--c:#5B2FD6;--cs:#ECE6FF">
+        <span class="c-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.479 19.374-.971.939a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5a5.2 5.2 0 0 1-.219 1.49" /> <path d="M15 15h6" /> <path d="M18 12v6" /></svg></span>
+        <h3>Vazoaktif infüzyonlar</h3>
+        <div class="c-links"><a class="tag" href="yogun-bakim/#vazoaktif" style="--c:#5B2FD6;--cs:#ECE6FF">Yoğun Bakım · 9</a></div>
+      </div><div class="cat reveal" style="--c:#0369A1;--cs:#E0F0FF">
+        <span class="c-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /> <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></svg></span>
+        <h3>Sıvı ve kan</h3>
+        <div class="c-links"><a class="tag" href="anestezi/#sivi-kan" style="--c:#0369A1;--cs:#E0F0FF">Anestezi · 2</a></div>
+      </div><div class="cat reveal" style="--c:#047857;--cs:#D8F7E8">
+        <span class="c-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v7"/><path d="M12 11c-1.2.2-2.3 1-3 2.2"/><path d="M12 11c1.2.2 2.3 1 3 2.2"/><path d="M8.6 7.2C5.8 7.9 4 11.6 4 15.6 4 17.9 5 19 6.8 19c1.9 0 2.8-1.3 2.8-3.5V9.4c0-1.5-.4-2.4-1-2.2z"/><path d="M15.4 7.2C18.2 7.9 20 11.6 20 15.6c0 2.3-1 3.4-2.8 3.4-1.9 0-2.8-1.3-2.8-3.5V9.4c0-1.5.4-2.4 1-2.2z"/></svg></span>
+        <h3>Havayolu ve solunum</h3>
+        <div class="c-links"><a class="tag" href="anestezi/#havayolu" style="--c:#047857;--cs:#D8F7E8">Anestezi · 3</a></div>
+      </div><div class="cat reveal" style="--c:#A21CAF;--cs:#FBE6FF">
+        <span class="c-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v4" /> <path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="M14 9h-4" /> <path d="M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2" /> <path d="M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16" /></svg></span>
+        <h3>Sepsis ve yoğun bakım skorları</h3>
+        <div class="c-links"><a class="tag" href="yogun-bakim/#yogun-bakim-skorlari" style="--c:#A21CAF;--cs:#FBE6FF">Yoğun Bakım · 16</a></div>
+      </div><div class="cat reveal" style="--c:#4338CA;--cs:#E3E7FF">
+        <span class="c-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5h10" /> <path d="M11 12h10" /> <path d="M11 19h10" /> <path d="M4 4h1v5" /> <path d="M4 9h2" /> <path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" /></svg></span>
+        <h3>Skorlar ve indeksler</h3>
+        <div class="c-links"><a class="tag" href="anestezi/#skorlar" style="--c:#4338CA;--cs:#E3E7FF">Anestezi · 5</a></div>
+      </div><div class="cat reveal" style="--c:#0E7490;--cs:#D6F5FA">
+        <span class="c-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" /></svg></span>
+        <h3>Sıvı ve elektrolit</h3>
+        <div class="c-links"><a class="tag" href="yogun-bakim/#sivi-elektrolit" style="--c:#0E7490;--cs:#D6F5FA">Yoğun Bakım · 9</a></div>
+      </div><div class="cat reveal" style="--c:#1D4ED8;--cs:#DFE9FF">
+        <span class="c-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v7"/><path d="M12 11c-1.2.2-2.3 1-3 2.2"/><path d="M12 11c1.2.2 2.3 1 3 2.2"/><path d="M8.6 7.2C5.8 7.9 4 11.6 4 15.6 4 17.9 5 19 6.8 19c1.9 0 2.8-1.3 2.8-3.5V9.4c0-1.5-.4-2.4-1-2.2z"/><path d="M15.4 7.2C18.2 7.9 20 11.6 20 15.6c0 2.3-1 3.4-2.8 3.4-1.9 0-2.8-1.3-2.8-3.5V9.4c0-1.5.4-2.4 1-2.2z"/></svg></span>
+        <h3>Kan gazı analizi</h3>
+        <div class="c-links"><a class="tag" href="yogun-bakim/#kan-gazi" style="--c:#1D4ED8;--cs:#DFE9FF">Yoğun Bakım · 1</a></div>
+      </div>
     </div>
-    <div class="grid">
-      <article class="card hover reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M6 12h3l2-4 2 7 2-3h3"/><path d="M8 21h8M12 17v4"/></svg></div>
-        <h3>Yoğun Bakım Süreci</h3>
-        <p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p>
-      </article>
-      <article class="card hover reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.6-3.7.6.6 0 0 0 .8 0A5.5 5.5 0 0 1 22 9.5c0 2.3-1.5 4-3 5.5l-5.5 5.3a2 2 0 0 1-3 0L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.2 13h6.3l.5-1 2 4.5 2-7 1.5 3.5h5.3"/></svg></div>
-        <h3>Vazoaktif Tedavi</h3>
-        <p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p>
-      </article>
-      <article class="card hover reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2v17.5a2.5 2.5 0 0 1-5 0V2"/><path d="M8.5 2h7M14.5 16h-5"/></svg></div>
-        <h3>Sepsis, Sıvı ve Elektrolit</h3>
-        <p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p>
-      </article>
-    </div>
-    <a class="split-link" href="yogun-bakim/">Yoğun bakım sayfası ve hesaplayıcılar →</a>
   </div>
 </section>
 
-<!-- HASTA BİLGİLENDİRME -->
-<section id="hasta">
+<section id="hasta" aria-labelledby="hasta-h">
   <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Hasta ve yakınları için</span>
-      <h2>Ameliyat öncesi, sırası ve sonrası</h2>
-      <p>Her başlık, kaynakları belirtilerek hekim tarafından yazılacak bilgilendirme sayfasına bağlanacak.</p>
-    </div>
-    <div class="grid">
-      <article class="card reveal">
-        <span class="eyebrow">01</span>
-        <h3>Ameliyattan önce</h3>
-        <p><span class="ph">[YER TUTUCU: Anestezi öncesi değerlendirme ve hazırlık metni]</span></p>
-      </article>
-      <article class="card reveal">
-        <span class="eyebrow">02</span>
-        <h3>Anestezi sırasında</h3>
-        <p><span class="ph">[YER TUTUCU: Ameliyathanede neler olur]</span></p>
-      </article>
-      <article class="card reveal">
-        <span class="eyebrow">03</span>
-        <h3>Uyanma ve derlenme</h3>
-        <p><span class="ph">[YER TUTUCU: Derlenme ünitesi süreci]</span></p>
-      </article>
-      <article class="card reveal">
-        <span class="eyebrow">04</span>
-        <h3>Yoğun bakımda yakınınız</h3>
-        <p><span class="ph">[YER TUTUCU: Ziyaret, bilgilendirme ve süreç]</span></p>
-      </article>
+    <div class="section-head reveal"><div>
+      <span class="eyebrow" style="--c:#0369A1">Hasta ve yakınları için</span>
+      <h2 id="hasta-h">Ameliyat öncesi, sırası ve sonrası</h2>
+      <p>Her adım, kaynakları belirtilerek hekim tarafından yazılacak bir bilgilendirme sayfasına bağlanacak.</p>
+    </div></div>
+    <div class="journey">
+      <div class="step reveal"><h3>Ameliyattan önce</h3><p><span class="ph">[YER TUTUCU: Anestezi öncesi değerlendirme ve hazırlık]</span></p></div>
+      <div class="step reveal" style="--c:#0369A1"><h3>Anestezi sırasında</h3><p><span class="ph">[YER TUTUCU: Ameliyathanede neler olur]</span></p></div>
+      <div class="step reveal" style="--c:#4338CA"><h3>Uyanma ve derlenme</h3><p><span class="ph">[YER TUTUCU: Derlenme ünitesi süreci]</span></p></div>
+      <div class="step reveal" style="--c:var(--icu-ink)"><h3>Yoğun bakımda yakınınız</h3><p><span class="ph">[YER TUTUCU: Ziyaret ve bilgilendirme]</span></p></div>
     </div>
     <aside class="notice reveal" role="note">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--c-danger)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <span class="n-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg></span>
       <div><strong>Bu sitedeki bilgiler genel bilgilendirme amaçlıdır.</strong>
       <p>Muayene, tanı ve tedavinin yerini tutmaz. Kendi durumunuz için hekiminize danışın. Acil durumlarda 112'yi arayın.</p></div>
     </aside>
   </div>
 </section>
 
-<!-- YAZILAR -->
-<section id="yazilar" class="alt">
+<section id="yazilar" class="band" aria-labelledby="yazi-h">
   <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Yazılar</span>
-      <h2>Meslektaşlar için notlar ve derlemeler</h2>
-      <p>Her yazı, kaynakçasıyla birlikte yayımlanacak.</p>
-    </div>
+    <div class="section-head reveal"><div>
+      <span class="eyebrow" style="--c:#A8380A">Yazılar</span>
+      <h2 id="yazi-h">Meslektaşlar için notlar ve derlemeler</h2>
+      <p>Her yazı kaynakçasıyla birlikte yayımlanacak.</p>
+    </div></div>
     <div class="grid">
-      <a class="card reveal" href="#">
-        <span class="badge">Anestezi</span>
-        <h3 style="margin-top:var(--s-4)"><span class="ph">[YER TUTUCU: Yazı başlığı]</span></h3>
-        <p><span class="ph">[YER TUTUCU: Özet]</span></p>
-        <div class="meta"><span>Tarih</span>·<span>Okuma süresi</span></div>
-      </a>
-      <a class="card reveal" href="#">
-        <span class="badge">Yoğun Bakım</span>
-        <h3 style="margin-top:var(--s-4)"><span class="ph">[YER TUTUCU: Yazı başlığı]</span></h3>
-        <p><span class="ph">[YER TUTUCU: Özet]</span></p>
-        <div class="meta"><span>Tarih</span>·<span>Okuma süresi</span></div>
-      </a>
-      <a class="card reveal" href="#">
-        <span class="badge">Farmakoloji</span>
-        <h3 style="margin-top:var(--s-4)"><span class="ph">[YER TUTUCU: Yazı başlığı]</span></h3>
-        <p><span class="ph">[YER TUTUCU: Özet]</span></p>
-        <div class="meta"><span>Tarih</span>·<span>Okuma süresi</span></div>
-      </a>
+      <article class="card post reveal"><div class="thumb" style="--thumb:linear-gradient(135deg,#BFF1E8,#DCEBFF)"></div><div class="body"><span class="tag" style="--c:var(--anes-ink);--cs:var(--anes-soft)">Anestezi</span><h3 style="margin-top:12px"><span class="ph">[YER TUTUCU: Yazı başlığı]</span></h3><p><span class="ph">[YER TUTUCU: Özet]</span></p><div class="meta"><span>Tarih</span>·<span>Okuma süresi</span></div></div></article>
+      <article class="card post reveal"><div class="thumb" style="--thumb:linear-gradient(135deg,#E3D9FF,#FFE3EC)"></div><div class="body"><span class="tag" style="--c:var(--icu-ink);--cs:var(--icu-soft)">Yoğun Bakım</span><h3 style="margin-top:12px"><span class="ph">[YER TUTUCU: Yazı başlığı]</span></h3><p><span class="ph">[YER TUTUCU: Özet]</span></p><div class="meta"><span>Tarih</span>·<span>Okuma süresi</span></div></div></article>
+      <article class="card post reveal"><div class="thumb" style="--thumb:linear-gradient(135deg,#FFE3D0,#FFF4C7)"></div><div class="body"><span class="tag" style="--c:#A8380A;--cs:#FFEADB">Farmakoloji</span><h3 style="margin-top:12px"><span class="ph">[YER TUTUCU: Yazı başlığı]</span></h3><p><span class="ph">[YER TUTUCU: Özet]</span></p><div class="meta"><span>Tarih</span>·<span>Okuma süresi</span></div></div></article>
     </div>
   </div>
 </section>
 
-<!-- HAKKINDA -->
-<section id="hakkinda">
+<section id="hakkinda" aria-labelledby="hak-h">
   <div class="container about">
     <div class="avatar reveal">[YER TUTUCU: Fotoğraf]</div>
     <div class="reveal">
       <span class="eyebrow">Hakkında</span>
-      <h2><span class="ph">[YER TUTUCU: Unvan ve ad soyad]</span></h2>
+      <h2 id="hak-h"><span class="ph">[YER TUTUCU: Unvan ve ad soyad]</span></h2>
       <p><span class="ph">[YER TUTUCU: Kısa biyografi: eğitim, kurum, ilgi alanları]</span></p>
       <p><span class="ph">[YER TUTUCU: Yayınlar / akademik profil bağlantıları]</span></p>
     </div>
   </div>
 </section>
 
-<!-- İLETİŞİM -->
-<section id="iletisim" class="alt">
+<section id="iletisim" aria-labelledby="il-h" style="padding-top:0">
   <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">İletişim</span>
-      <h2>Bize ulaşın</h2>
-      <p>Bu kanal tıbbi danışmanlık için değildir; soru ve iş birliği önerileri içindir.</p>
-    </div>
-    <div class="contact">
-      <div class="card reveal">
-        <h3>E-posta</h3>
-        <p><span class="ph">[YER TUTUCU: iletisim@anestezim.com]</span></p>
+    <div class="cta-band reveal">
+      <div>
+        <h2 id="il-h">Soru ve iş birliği için yazın</h2>
+        <p>Bu kanal tıbbi danışmanlık için değildir; öneri, düzeltme ve iş birliği talepleri içindir.</p>
       </div>
-      <div class="card reveal">
-        <h3>Sosyal medya</h3>
-        <p><span class="ph">[YER TUTUCU: Hesap bağlantıları]</span></p>
+      <div class="contact">
+        <div class="c-item"><small>E-posta</small><span class="ph">[YER TUTUCU: iletisim@anestezim.com]</span></div>
+        <div class="c-item"><small>Sosyal medya</small><span class="ph">[YER TUTUCU: Hesap bağlantıları]</span></div>
       </div>
     </div>
   </div>
 </section>
 </main>
-
-<footer>
+<footer class="site">
   <div class="container">
-    <span>© <span id="yil">2026</span> anestezim.com</span>
-    <p>İçerikler genel bilgilendirme amaçlıdır; hekim muayenesinin yerini tutmaz.</p>
+    <div class="f-grid">
+      <div>
+        <a class="brand" href="./"><img src="assets/img/logo.svg" alt="" width="36" height="36"><span>anestezi<b>m</b></span></a>
+        <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
+      </div>
+      <div><h3>Anestezi</h3><ul><li><a href="anestezi/#infuzyon">İnfüzyon dozları</a></li>
+<li><a href="anestezi/#acil">Acil durumlar</a></li>
+<li><a href="anestezi/#noromuskuler">Nöromüsküler blok</a></li>
+<li><a href="anestezi/#sivi-kan">Sıvı ve kan</a></li>
+<li><a href="anestezi/#havayolu">Havayolu ve solunum</a></li>
+<li><a href="anestezi/#skorlar">Skorlar ve indeksler</a></li></ul></div>
+      <div><h3>Yoğun Bakım</h3><ul><li><a href="yogun-bakim/#vazoaktif">Vazoaktif infüzyonlar</a></li>
+<li><a href="yogun-bakim/#kan-gazi">Kan gazı analizi</a></li>
+<li><a href="yogun-bakim/#sivi-elektrolit">Sıvı ve elektrolit</a></li>
+<li><a href="yogun-bakim/#yogun-bakim-skorlari">Sepsis ve yoğun bakım skorları</a></li></ul></div>
+      <div><h3>Site</h3><ul>
+        <li><a href="./#hasta">Hasta bilgilendirme</a></li><li><a href="./#yazilar">Yazılar</a></li>
+        <li><a href="./#hakkinda">Hakkında</a></li><li><a href="./#iletisim">İletişim</a></li></ul></div>
+    </div>
+    <div class="f-bottom"><span>© <span data-year>2026</span> anestezim.com</span><span>İkonlar: Lucide (ISC lisansı)</span></div>
   </div>
 </footer>
 </body>

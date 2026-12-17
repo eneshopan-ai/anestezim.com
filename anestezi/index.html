@@ -5,151 +5,157 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>/* Telefonda "Masaüstü siteyi iste" seçildiğinde geniş düzeni göster */(function(){var n=navigator,m=document.querySelector('meta[name="viewport"]');if(m&&!/Mobi|Android|iPhone|iPad|iPod/.test(n.userAgent)&&n.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600)m.setAttribute('content','width=1200, viewport-fit=cover')})()</script>
 <title>Anestezi — Anestezim</title>
-<meta name="description" content="Ameliyathanede anestezi uygulamaları, hasta bilgilendirme ve doz hesaplayıcıları.">
-<meta name="theme-color" content="#0E7C86">
+<meta name="description" content="Ameliyathanede doz hesaplayıcıları, havayolu değerlendirmesi, acil durum araçları ve skorlar.">
+<meta name="theme-color" content="#F8FAFD">
 <link rel="canonical" href="https://anestezim.com/anestezi/">
+<meta property="og:type" content="website"><meta property="og:title" content="Anestezi — Anestezim"><meta property="og:description" content="Ameliyathanede doz hesaplayıcıları, havayolu değerlendirmesi, acil durum araçları ve skorlar."><meta property="og:locale" content="tr_TR">
 <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/palette.css">
 <script>document.documentElement.className='js'</script>
 <script src="../assets/js/site.js" defer></script>
+<script src="../assets/js/search.js" data-root="../" defer></script>
 </head>
 <body>
-<!-- Bu dosya tools/katalog.py ile üretilir; araç listesi asistan kataloğundan gelir. -->
+<!-- Bu dosya tools/build.py ile üretilir; elle düzenlemeyin. -->
 <a class="skip" href="#icerik">İçeriğe geç</a>
 <div class="draft-banner" role="note">Taslak sürüm · Sarı işaretli alanlar yayından önce gerçek içerikle değiştirilecek.</div>
-
 <nav class="nav" aria-label="Ana menü" data-open="false">
   <div class="container">
-    <a class="brand" href="../"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>anestezi<b>m</b></span></a>
+    <a class="brand" href="../"><img src="../assets/img/logo.svg" alt="" width="36" height="36"><span>anestezi<b>m</b></span></a>
     <ul id="menu">
-      <li><a href="../anestezi/" aria-current="page">Anestezi</a></li>
-      <li><a href="../yogun-bakim/">Yoğun Bakım</a></li>
+      <li><a href="../anestezi/" aria-current="page"><span class="dot" style="background:var(--anes)"></span>Anestezi</a></li>
+      <li><a href="../yogun-bakim/"><span class="dot" style="background:var(--icu)"></span>Yoğun Bakım</a></li>
       <li><a href="../#hasta">Hasta Bilgilendirme</a></li>
       <li><a href="../#yazilar">Yazılar</a></li>
       <li><a href="../#hakkinda">Hakkında</a></li>
       <li><a href="../#iletisim">İletişim</a></li>
     </ul>
-    <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
+    <button class="search-btn" type="button" data-search-open aria-label="Sitede ara"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg><span class="lbl">Ara</span><kbd>⌘K</kbd></button>
+    <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /></svg></button>
   </div>
 </nav>
 
 <main id="icerik">
-<header class="page-hero">
-  <div class="container reveal">
-    <nav class="crumbs" aria-label="Konum"><a href="../">Ana sayfa</a> / <span>Anestezi</span></nav>
-    <span class="eyebrow">Anesteziyoloji</span>
-    <h1>Anestezi</h1>
-    <p class="lead">Ameliyathanede anestezi uygulamaları, hasta bilgilendirme ve doz hesaplayıcıları.</p>
-    <div class="cta">
-      <a class="btn btn-primary" href="../asistan/#anesthesia">Anestezi hesaplayıcılarını aç
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <a class="btn btn-ghost" href="#araclar">Araç listesi</a>
+<header class="page-hero anes">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="container">
+    <nav class="crumbs" aria-label="Konum"><a href="../">Ana sayfa</a><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg><span aria-current="page">Anestezi</span></nav>
+    <div class="ph-grid">
+      <div>
+        <span class="eyebrow">Bölüm</span>
+        <h1>Anestezi</h1>
+        <p class="lead">Ameliyathanede doz hesaplayıcıları, havayolu değerlendirmesi, acil durum araçları ve skorlar.</p>
+        <div class="ph-actions">
+          <a class="btn btn-anes" href="../asistan/#anesthesia">Hesaplayıcıları aç<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a>
+          <a class="btn btn-ghost" href="#konular">Konular</a>
+        </div>
+      </div>
+      <div class="ph-stats"><div><b>19</b><span>hazır araç</span></div><div><b>6</b><span>kategori</span></div></div>
     </div>
   </div>
 </header>
 
-<section>
-  <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Konular</span>
-      <h2>Anestezi başlıkları</h2>
-      <p><span class="ph">[YER TUTUCU: Bölüm giriş metni]</span></p>
-    </div>
-    <div class="grid">
-      <article class="card reveal">
-        <h3>Genel anestezi</h3>
-        <p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p>
-      </article>
-      <article class="card reveal">
-        <h3>Rejyonel anestezi</h3>
-        <p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p>
-      </article>
-      <article class="card reveal">
-        <h3>Ağrı yönetimi</h3>
-        <p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p>
-      </article>
-      <article class="card reveal">
-        <h3>Havayolu yönetimi</h3>
-        <p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p>
-      </article>
+<section aria-labelledby="dizin-baslik" style="--c:var(--anes-ink)">
+  <div class="container directory">
+    <aside class="side" aria-label="Kategoriler">
+      <h2 id="dizin-baslik">Kategoriler</h2>
+      <ul>
+<li><a href="#infuzyon" style="--c:#0B7268;--cs:#DDF7F2"><span class="sd"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 2 4 4" /> <path d="m17 7 3-3" /> <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5" /> <path d="m9 11 4 4" /> <path d="m5 19-3 3" /> <path d="m14 4 6 6" /></svg></span>İnfüzyon dozları<em>4</em></a></li>
+<li><a href="#acil" style="--c:#BE123C;--cs:#FFE4EA"><span class="sd"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-6a5 5 0 1 1 10 0v6" /> <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z" /> <path d="M21 12h1" /> <path d="M18.5 4.5 18 5" /> <path d="M2 12h1" /> <path d="M12 2v1" /> <path d="m4.929 4.929.707.707" /> <path d="M12 12v6" /></svg></span>Acil durumlar<em>4</em></a></li>
+<li><a href="#noromuskuler" style="--c:#9A4B00;--cs:#FEF0D7"><span class="sd"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg></span>Nöromüsküler blok<em>1</em></a></li>
+<li><a href="#sivi-kan" style="--c:#0369A1;--cs:#E0F0FF"><span class="sd"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /> <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></svg></span>Sıvı ve kan<em>2</em></a></li>
+<li><a href="#havayolu" style="--c:#047857;--cs:#D8F7E8"><span class="sd"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v7"/><path d="M12 11c-1.2.2-2.3 1-3 2.2"/><path d="M12 11c1.2.2 2.3 1 3 2.2"/><path d="M8.6 7.2C5.8 7.9 4 11.6 4 15.6 4 17.9 5 19 6.8 19c1.9 0 2.8-1.3 2.8-3.5V9.4c0-1.5-.4-2.4-1-2.2z"/><path d="M15.4 7.2C18.2 7.9 20 11.6 20 15.6c0 2.3-1 3.4-2.8 3.4-1.9 0-2.8-1.3-2.8-3.5V9.4c0-1.5.4-2.4 1-2.2z"/></svg></span>Havayolu ve solunum<em>5</em></a></li>
+<li><a href="#skorlar" style="--c:#4338CA;--cs:#E3E7FF"><span class="sd"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5h10" /> <path d="M11 12h10" /> <path d="M11 19h10" /> <path d="M4 4h1v5" /> <path d="M4 9h2" /> <path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" /></svg></span>Skorlar ve indeksler<em>6</em></a></li>
+      </ul>
+    </aside>
+    <div>
+      <div class="filter">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg>
+        <label class="sr-only" for="q">Anestezi araçlarında ara</label>
+        <input id="q" type="search" placeholder="Anestezi araçlarında ara: ilaç, skor, kısaltma…" autocomplete="off" spellcheck="false">
+        <button class="clear" type="button" aria-label="Aramayı temizle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
+      </div>
+<div class="group" id="infuzyon" style="--c:#0B7268;--cs:#DDF7F2">
+        <div class="group-h"><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 2 4 4" /> <path d="m17 7 3-3" /> <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5" /> <path d="m9 11 4 4" /> <path d="m5 19-3 3" /> <path d="m14 4 6 6" /></svg></span><h2>İnfüzyon dozları</h2><span>4 araç</span></div>
+        <div class="tools"><a class="tool" href="../asistan/#c-pentothalInfusion" style="--c:#0B7268;--cs:#DDF7F2" data-q="Pentotal infüzyon dozu Tiyopental sodyum · mg/kg/sa → mL/sa pentotal tiyopental thiopental barbitürat infüzyon koma İnfüzyon dozları"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" /></svg></span><span><b>Pentotal infüzyon dozu</b><small>Tiyopental sodyum · mg/kg/sa → mL/sa</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="tool" href="../asistan/#c-propofolInfusion" style="--c:#0B7268;--cs:#DDF7F2" data-q="Propofol infüzyonu (TİVA) Anestezi idamesi · mcg/kg/dk → mL/sa propofol tiva idame diprivan pris İnfüzyon dozları"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /> <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></svg></span><span><b>Propofol infüzyonu (TİVA)</b><small>Anestezi idamesi · mcg/kg/dk → mL/sa</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="tool" href="../asistan/#c-remifentanilInfusion" style="--c:#0B7268;--cs:#DDF7F2" data-q="Remifentanil infüzyonu Anestezi analjezisi · mcg/kg/dk → mL/sa remifentanil ultiva opioid analjezi İnfüzyon dozları"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2" /></svg></span><span><b>Remifentanil infüzyonu</b><small>Anestezi analjezisi · mcg/kg/dk → mL/sa</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="tool" href="../asistan/#c-ketamineInfusion" style="--c:#0B7268;--cs:#DDF7F2" data-q="Ketamin infüzyonu Anestezi idamesi · mg/kg/sa → mL/sa ketamin ketalar nmda disosiyatif İnfüzyon dozları"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V5" /> <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /> <path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5" /> <path d="M17.997 5.125a4 4 0 0 1 2.526 5.77" /> <path d="M18 18a4 4 0 0 0 2-7.464" /> <path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517" /> <path d="M6 18a4 4 0 0 1-2-7.464" /> <path d="M6.003 5.125a4 4 0 0 0-2.526 5.77" /></svg></span><span><b>Ketamin infüzyonu</b><small>Anestezi idamesi · mg/kg/sa → mL/sa</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a></div>
+      </div>
+<div class="group" id="acil" style="--c:#BE123C;--cs:#FFE4EA">
+        <div class="group-h"><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-6a5 5 0 1 1 10 0v6" /> <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z" /> <path d="M21 12h1" /> <path d="M18.5 4.5 18 5" /> <path d="M2 12h1" /> <path d="M12 2v1" /> <path d="m4.929 4.929.707.707" /> <path d="M12 12v6" /></svg></span><h2>Acil durumlar</h2><span>4 araç</span></div>
+        <div class="tools"><a class="tool" href="../asistan/#c-localAnestheticMax" style="--c:#BE123C;--cs:#FFE4EA" data-q="Lokal anestezik maksimum doz Lidokain, bupivakain, ropivakain · mg ve mL lokal anestezik lidokain bupivakain ropivakain maksimum doz toksisite Acil durumlar"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 2 4 4" /> <path d="m17 7 3-3" /> <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5" /> <path d="m9 11 4 4" /> <path d="m5 19-3 3" /> <path d="m14 4 6 6" /></svg></span><span><b>Lokal anestezik maksimum doz</b><small>Lidokain, bupivakain, ropivakain · mg ve mL</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="tool" href="../asistan/#c-lastLipid" style="--c:#BE123C;--cs:#FFE4EA" data-q="LAST — lipid emülsiyonu dozu Lokal anestezik toksisitesi · %20 lipid last lipid emülsiyon intralipid lokal anestezik toksisite lipid rescue Acil durumlar"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" /></svg></span><span><b>LAST — lipid emülsiyonu dozu</b><small>Lokal anestezik toksisitesi · %20 lipid</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="tool" href="../asistan/#c-malignantHyperthermia" style="--c:#BE123C;--cs:#FFE4EA" data-q="Malign hipertermi — dantrolen Dantrolen dozu, flakon ve çözücü hesabı malign hipertermi dantrolen mh dantrium Acil durumlar"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></svg></span><span><b>Malign hipertermi — dantrolen</b><small>Dantrolen dozu, flakon ve çözücü hesabı</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="tool" href="../asistan/#c-pediatricEmergency" style="--c:#BE123C;--cs:#FFE4EA" data-q="Pediatrik acil ilaç dozları Kiloya göre arrest ve aritmi ilaçları, şok enerjisi pediatrik çocuk acil pals adrenalin amiyodaron atropin adenozin defibrilasyon Acil durumlar"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" /> <path d="M15 12h.01" /> <path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" /> <path d="M9 12h.01" /></svg></span><span><b>Pediatrik acil ilaç dozları</b><small>Kiloya göre arrest ve aritmi ilaçları, şok enerjisi</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a></div>
+      </div>
+<div class="group" id="noromuskuler" style="--c:#9A4B00;--cs:#FEF0D7">
+        <div class="group-h"><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg></span><h2>Nöromüsküler blok</h2><span>1 araç</span></div>
+        <div class="tools"><a class="tool" href="../asistan/#c-sugammadexReversal" style="--c:#9A4B00;--cs:#FEF0D7" data-q="Sugammadeks — geri döndürme Blok derinliğine göre mg/kg → mg ve mL sugammadeks sugammadex bridion rokuronyum vekuronyum nöromüsküler blok reversal ptc t2 geri döndürme Nöromüsküler blok"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 2 4 4" /> <path d="m17 7 3-3" /> <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5" /> <path d="m9 11 4 4" /> <path d="m5 19-3 3" /> <path d="m14 4 6 6" /></svg></span><span><b>Sugammadeks — geri döndürme</b><small>Blok derinliğine göre mg/kg → mg ve mL</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a></div>
+      </div>
+<div class="group" id="sivi-kan" style="--c:#0369A1;--cs:#E0F0FF">
+        <div class="group-h"><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /> <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></svg></span><h2>Sıvı ve kan</h2><span>2 araç</span></div>
+        <div class="tools"><a class="tool" href="../asistan/#c-maintenanceFluid" style="--c:#0369A1;--cs:#E0F0FF" data-q="İdame sıvı ve açık kaybı 4-2-1 kuralı, açlık defisiti ve cerrahi alan kaybı sıvı 4-2-1 defisit Sıvı ve kan"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z" /></svg></span><span><b>İdame sıvı ve açık kaybı</b><small>4-2-1 kuralı, açlık defisiti ve cerrahi alan kaybı</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="tool" href="../asistan/#c-allowableBloodLoss" style="--c:#0369A1;--cs:#E0F0FF" data-q="İzin verilen kan kaybı Tahmini kan hacmi ve transfüzyon eşiği kan kaybı transfüzyon hematokrit Sıvı ve kan"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" /></svg></span><span><b>İzin verilen kan kaybı</b><small>Tahmini kan hacmi ve transfüzyon eşiği</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a></div>
+      </div>
+<div class="group" id="havayolu" style="--c:#047857;--cs:#D8F7E8">
+        <div class="group-h"><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v7"/><path d="M12 11c-1.2.2-2.3 1-3 2.2"/><path d="M12 11c1.2.2 2.3 1 3 2.2"/><path d="M8.6 7.2C5.8 7.9 4 11.6 4 15.6 4 17.9 5 19 6.8 19c1.9 0 2.8-1.3 2.8-3.5V9.4c0-1.5-.4-2.4-1-2.2z"/><path d="M15.4 7.2C18.2 7.9 20 11.6 20 15.6c0 2.3-1 3.4-2.8 3.4-1.9 0-2.8-1.3-2.8-3.5V9.4c0-1.5.4-2.4 1-2.2z"/></svg></span><h2>Havayolu ve solunum</h2><span>5 araç</span></div>
+        <div class="tools"><a class="tool" href="../asistan/#c-mallampatiScore" style="--c:#047857;--cs:#D8F7E8" data-q="Mallampati sınıflaması Modifiye (Samsoon-Young) sınıf I–IV mallampati orofarinks samsoon zor entubasyon Havayolu ve solunum"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12a50.5 50.5 0 0020 0 1 1 0 00-1-1" /> <path d="M2.457 11.159a1 1 0 00-.307 1.369 11.59 11.59 0 0019.7 0 1 1 0 00-.308-1.368c-2.426-1.568-3.65-2.284-5.479-3.644a2.6 2.6 0 00-3.373.208 1 1 0 01-1.38 0 2.62 2.62 0 00-3.373-.208c-1.83 1.36-3.053 2.076-5.48 3.643" /></svg></span><span><b>Mallampati sınıflaması</b><small>Modifiye (Samsoon-Young) sınıf I–IV</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="tool" href="../asistan/#c-cormackLehaneScore" style="--c:#047857;--cs:#D8F7E8" data-q="Cormack-Lehane derecesi Laringoskopik görüntü derecesi cormack lehane laringoskopi gorunum Havayolu ve solunum"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></svg></span><span><b>Cormack-Lehane derecesi</b><small>Laringoskopik görüntü derecesi</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="tool" href="../asistan/#c-airwayMeasurements" style="--c:#047857;--cs:#D8F7E8" data-q="Havayolu ölçümleri Tiromental, sternomental, interinsizör, ÜDIT tiromental sternomental interinsizor patil udit Havayolu ve solunum"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" /> <path d="m14.5 12.5 2-2" /> <path d="m11.5 9.5 2-2" /> <path d="m8.5 6.5 2-2" /> <path d="m17.5 15.5 2-2" /></svg></span><span><b>Havayolu ölçümleri</b><small>Tiromental, sternomental, interinsizör, ÜDIT</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><div class="tool soon" style="--c:#047857;--cs:#D8F7E8" data-q="Tüp ve laringoskop boyutu Yaşa göre pediatrik havayolu tüp entübasyon pediatrik Havayolu ve solunum" aria-disabled="true"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v7"/><path d="M12 11c-1.2.2-2.3 1-3 2.2"/><path d="M12 11c1.2.2 2.3 1 3 2.2"/><path d="M8.6 7.2C5.8 7.9 4 11.6 4 15.6 4 17.9 5 19 6.8 19c1.9 0 2.8-1.3 2.8-3.5V9.4c0-1.5-.4-2.4-1-2.2z"/><path d="M15.4 7.2C18.2 7.9 20 11.6 20 15.6c0 2.3-1 3.4-2.8 3.4-1.9 0-2.8-1.3-2.8-3.5V9.4c0-1.5.4-2.4 1-2.2z"/></svg></span><span><b>Tüp ve laringoskop boyutu</b><small>Yaşa göre pediatrik havayolu</small></span><span class="soon-b">Yakında</span></div><div class="tool soon" style="--c:#047857;--cs:#D8F7E8" data-q="Tidal volüm hesabı İdeal ağırlığa göre 6–8 mL/kg tidal ventilasyon Havayolu ve solunum" aria-disabled="true"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 19.6A2 2 0 1 0 14 16H2" /> <path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" /> <path d="M9.8 4.4A2 2 0 1 1 11 8H2" /></svg></span><span><b>Tidal volüm hesabı</b><small>İdeal ağırlığa göre 6–8 mL/kg</small></span><span class="soon-b">Yakında</span></div></div>
+      </div>
+<div class="group" id="skorlar" style="--c:#4338CA;--cs:#E3E7FF">
+        <div class="group-h"><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5h10" /> <path d="M11 12h10" /> <path d="M11 19h10" /> <path d="M4 4h1v5" /> <path d="M4 9h2" /> <path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" /></svg></span><h2>Skorlar ve indeksler</h2><span>6 araç</span></div>
+        <div class="tools"><a class="tool" href="../asistan/#c-wilsonScore" style="--c:#4338CA;--cs:#E3E7FF" data-q="Wilson risk skoru 5 parametre · 0–10 puan wilson risk skor zor laringoskopi Skorlar ve indeksler"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5h10" /> <path d="M11 12h10" /> <path d="M11 19h10" /> <path d="M4 4h1v5" /> <path d="M4 9h2" /> <path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" /></svg></span><span><b>Wilson risk skoru</b><small>5 parametre · 0–10 puan</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="tool" href="../asistan/#c-elGanzouriScore" style="--c:#4338CA;--cs:#E3E7FF" data-q="El-Ganzouri (SARI) 7 parametre · 0–12 puan elganzouri sari basitlestirilmis havayolu risk indeksi Skorlar ve indeksler"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M7 16h8" /> <path d="M7 11h12" /> <path d="M7 6h3" /></svg></span><span><b>El-Ganzouri (SARI)</b><small>7 parametre · 0–12 puan</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="tool" href="../asistan/#c-lemonScore" style="--c:#4338CA;--cs:#E3E7FF" data-q="LEMON değerlendirmesi Acil havayolu tarama listesi lemon acil havayolu 3-3-2 Skorlar ve indeksler"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></svg></span><span><b>LEMON değerlendirmesi</b><small>Acil havayolu tarama listesi</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="tool" href="../asistan/#c-macochaScore" style="--c:#4338CA;--cs:#E3E7FF" data-q="MACOCHA skoru Yoğun bakımda zor entübasyon macocha yogun bakim entubasyon Skorlar ve indeksler"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /> <path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /> <path d="M12 4v6" /> <path d="M2 18h20" /></svg></span><span><b>MACOCHA skoru</b><small>Yoğun bakımda zor entübasyon</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="tool" href="../asistan/#c-flaccScore" style="--c:#4338CA;--cs:#E3E7FF" data-q="FLACC Çocukta davranışsal ağrı · 0–10 flacc ağrı çocuk pediatri postoperatif davranışsal yüz bacak ağlama Skorlar ve indeksler"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" /> <path d="M15 12h.01" /> <path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" /> <path d="M9 12h.01" /></svg></span><span><b>FLACC</b><small>Çocukta davranışsal ağrı · 0–10</small></span><svg class="ic go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><div class="tool soon" style="--c:#4338CA;--cs:#E3E7FF" data-q="Apfel bulantı riski PONV profilaksi kararı apfel ponv bulantı Skorlar ve indeksler" aria-disabled="true"><span class="ti"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5h10" /> <path d="M11 12h10" /> <path d="M11 19h10" /> <path d="M4 4h1v5" /> <path d="M4 9h2" /> <path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" /></svg></span><span><b>Apfel bulantı riski</b><small>PONV profilaksi kararı</small></span><span class="soon-b">Yakında</span></div></div>
+      </div>
+      <div class="empty" role="status">
+        <div class="e-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg></div>
+        <h3>“<span data-q-echo></span>” için araç bulunamadı</h3>
+        <p>Farklı bir ilaç adı, skor veya kısaltma deneyin.</p>
+        <button class="btn btn-ghost" type="button" data-clear-filter>Aramayı temizle</button>
+      </div>
+      <aside class="notice reveal" role="note">
+      <span class="n-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="M12 8v4" /> <path d="M12 16h.01" /></svg></span>
+      <div><strong>Hesaplayıcılar karar destek amaçlıdır.</strong>
+      <p>Onaylı bir tıbbi cihaz değildir ve klinik değerlendirmenin yerini almaz. Doz ve tedavi kararları hastanın durumu, kurum protokolleri ve güncel kılavuzlar gözetilerek hekim tarafından verilir. Her hesaplayıcının kaynakçası kendi bilgi ekranındadır.</p></div>
+    </aside>
     </div>
   </div>
 </section>
 
-<section id="araclar" class="alt">
+<section id="konular" class="band">
   <div class="container">
-    <div class="section-head reveal">
-      <span class="eyebrow">Hesaplayıcılar</span>
-      <h2>Anestezi hesaplayıcıları</h2>
-      <p>Hazır 19 araç. Her biri doğrudan açılır; kaynakçası hesaplayıcının bilgi ekranındadır.</p>
+    <div class="section-head reveal"><div>
+      <span class="eyebrow" style="--c:var(--anes-ink)">Konular</span>
+      <h2>Anestezi başlıkları</h2>
+      <p><span class="ph">[YER TUTUCU: Bölüm giriş metni]</span></p>
+    </div></div>
+    <div class="grid">
+<article class="card reveal"><h3>Genel anestezi</h3><p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p></article>
+<article class="card reveal"><h3>Rejyonel anestezi</h3><p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p></article>
+<article class="card reveal"><h3>Ağrı yönetimi</h3><p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p></article>
+<article class="card reveal"><h3>Havayolu yönetimi</h3><p><span class="ph">[YER TUTUCU: Kısa açıklama]</span></p></article>
     </div>
-    <div class="tool-groups">
-    <div class="tool-group reveal">
-      <h3>İnfüzyon dozları <small>4</small></h3>
-      <ul class="tool-list">
-        <li><a href="../asistan/#c-pentothalInfusion">Pentotal infüzyon dozu</a></li>
-        <li><a href="../asistan/#c-propofolInfusion">Propofol infüzyonu (TİVA)</a></li>
-        <li><a href="../asistan/#c-remifentanilInfusion">Remifentanil infüzyonu</a></li>
-        <li><a href="../asistan/#c-ketamineInfusion">Ketamin infüzyonu</a></li>
-      </ul>
-    </div>
-    <div class="tool-group reveal">
-      <h3>Acil durumlar <small>4</small></h3>
-      <ul class="tool-list">
-        <li><a href="../asistan/#c-localAnestheticMax">Lokal anestezik maksimum doz</a></li>
-        <li><a href="../asistan/#c-lastLipid">LAST — lipid emülsiyonu dozu</a></li>
-        <li><a href="../asistan/#c-malignantHyperthermia">Malign hipertermi — dantrolen</a></li>
-        <li><a href="../asistan/#c-pediatricEmergency">Pediatrik acil ilaç dozları</a></li>
-      </ul>
-    </div>
-    <div class="tool-group reveal">
-      <h3>Nöromüsküler blok <small>1</small></h3>
-      <ul class="tool-list">
-        <li><a href="../asistan/#c-sugammadexReversal">Sugammadeks — geri döndürme</a></li>
-      </ul>
-    </div>
-    <div class="tool-group reveal">
-      <h3>Sıvı ve kan <small>2</small></h3>
-      <ul class="tool-list">
-        <li><a href="../asistan/#c-maintenanceFluid">İdame sıvı ve açık kaybı</a></li>
-        <li><a href="../asistan/#c-allowableBloodLoss">İzin verilen kan kaybı</a></li>
-      </ul>
-    </div>
-    <div class="tool-group reveal">
-      <h3>Havayolu ve solunum <small>3</small></h3>
-      <ul class="tool-list">
-        <li><a href="../asistan/#c-mallampatiScore">Mallampati sınıflaması</a></li>
-        <li><a href="../asistan/#c-cormackLehaneScore">Cormack-Lehane derecesi</a></li>
-        <li><a href="../asistan/#c-airwayMeasurements">Havayolu ölçümleri</a></li>
-      </ul>
-    </div>
-    <div class="tool-group reveal">
-      <h3>Skorlar ve indeksler <small>5</small></h3>
-      <ul class="tool-list">
-        <li><a href="../asistan/#c-wilsonScore">Wilson risk skoru</a></li>
-        <li><a href="../asistan/#c-elGanzouriScore">El-Ganzouri (SARI)</a></li>
-        <li><a href="../asistan/#c-lemonScore">LEMON değerlendirmesi</a></li>
-        <li><a href="../asistan/#c-macochaScore">MACOCHA skoru</a></li>
-        <li><a href="../asistan/#c-flaccScore">FLACC</a></li>
-      </ul>
-    </div>
-    </div>
-    <aside class="notice reveal" role="note">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--c-danger)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-      <div><strong>Hesaplayıcılar karar destek amaçlıdır.</strong>
-      <p>Onaylı bir tıbbi cihaz değildir ve klinik değerlendirmenin yerini almaz. Doz ve tedavi kararları hastanın durumu, kurum protokolleri ve güncel kılavuzlar gözetilerek hekim tarafından verilir.</p></div>
-    </aside>
   </div>
 </section>
 </main>
-
-<footer>
+<footer class="site">
   <div class="container">
-    <span>© <span id="yil">2026</span> anestezim.com</span>
-    <p>İçerikler genel bilgilendirme amaçlıdır; hekim muayenesinin yerini tutmaz.</p>
+    <div class="f-grid">
+      <div>
+        <a class="brand" href="../"><img src="../assets/img/logo.svg" alt="" width="36" height="36"><span>anestezi<b>m</b></span></a>
+        <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
+      </div>
+      <div><h3>Anestezi</h3><ul><li><a href="../anestezi/#infuzyon">İnfüzyon dozları</a></li>
+<li><a href="../anestezi/#acil">Acil durumlar</a></li>
+<li><a href="../anestezi/#noromuskuler">Nöromüsküler blok</a></li>
+<li><a href="../anestezi/#sivi-kan">Sıvı ve kan</a></li>
+<li><a href="../anestezi/#havayolu">Havayolu ve solunum</a></li>
+<li><a href="../anestezi/#skorlar">Skorlar ve indeksler</a></li></ul></div>
+      <div><h3>Yoğun Bakım</h3><ul><li><a href="../yogun-bakim/#vazoaktif">Vazoaktif infüzyonlar</a></li>
+<li><a href="../yogun-bakim/#kan-gazi">Kan gazı analizi</a></li>
+<li><a href="../yogun-bakim/#sivi-elektrolit">Sıvı ve elektrolit</a></li>
+<li><a href="../yogun-bakim/#yogun-bakim-skorlari">Sepsis ve yoğun bakım skorları</a></li></ul></div>
+      <div><h3>Site</h3><ul>
+        <li><a href="../#hasta">Hasta bilgilendirme</a></li><li><a href="../#yazilar">Yazılar</a></li>
+        <li><a href="../#hakkinda">Hakkında</a></li><li><a href="../#iletisim">İletişim</a></li></ul></div>
+    </div>
+    <div class="f-bottom"><span>© <span data-year>2026</span> anestezim.com</span><span>İkonlar: Lucide (ISC lisansı)</span></div>
   </div>
 </footer>
 </body>

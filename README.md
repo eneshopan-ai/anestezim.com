@@ -4,13 +4,18 @@ Anestezi ve yoğun bakım temalı statik site (saf HTML + CSS + az miktarda JS, 
 
 ## Yapı
 ```
-index.html            Ana sayfa
-anestezi/             Anestezi sayfası (tools/katalog.py ile üretilir)
-yogun-bakim/          Yoğun Bakım sayfası (tools/katalog.py ile üretilir)
-404.html              Bulunamadı sayfası
+index.html            Ana sayfa                     ┐
+anestezi/             Anestezi araç dizini          │ tools/build.py
+yogun-bakim/          Yoğun Bakım araç dizini       │ ile üretilir
+404.html              Bulunamadı sayfası            │
+assets/data/araclar.json  Site içi arama dizini     ┘
 assets/css/tokens.css Tasarım token'ları (DESIGN.md)
 assets/css/site.css   Bileşen stilleri
-assets/js/site.js     Mobil menü, kaydırma animasyonu
+assets/css/palette.css Arama paleti (site + /asistan)
+assets/css/asistan-site.css  /asistan için site çerçevesi
+assets/js/site.js     Mobil menü, araç filtresi, kategori takibi, animasyon
+assets/js/search.js   ⌘K / Ctrl K / "/" arama paleti
+assets/js/asistan-site.js  /asistan menü, sekme ve başlık eşlemesi
 assets/img/logo.svg   Logo
 asistan/              Anestezi Asistanı web uygulaması (derleme yok)
 _headers              Cloudflare Pages güvenlik/önbellek başlıkları
@@ -40,4 +45,4 @@ Uygulamanın tüm dosyaları bu depoda, `asistan/` klasöründedir; geliştirme 
 - İsteğe bağlı hesap girişi için yeni alan adları (ör. `anestezim.com`, `*.pages.dev`, `eneshopan-ai.github.io`) Firebase Console → Authentication → Settings → Authorized domains listesine eklenmelidir.
 
 ## Anestezi ve Yoğun Bakım sayfaları
-`anestezi/` ve `yogun-bakim/` sayfalarındaki hesaplayıcı listeleri Asistan kataloğundan (`asistan/js/data.js`, `asistan/i18n/tr.json`) üretilir ve her araç doğrudan Asistan'daki ekrana bağlanır. Asistan'a araç eklenince: `python3 tools/katalog.py`
+`anestezi/` ve `yogun-bakim/` sayfalarındaki hesaplayıcı listeleri Asistan kataloğundan (`asistan/js/data.js`, `asistan/i18n/tr.json`) üretilir ve her araç doğrudan Asistan'daki ekrana bağlanır. Sayfaları elle düzenlemeyin; metin veya düzen değişikliği `tools/build.py` içinde yapılır. Asistan'a araç eklenince ya da şablon değişince: `python3 tools/build.py`
