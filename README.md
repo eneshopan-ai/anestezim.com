@@ -20,7 +20,7 @@ assets/js/asistan-site.js  /asistan menü, sekme ve başlık eşlemesi
 assets/img/logo.svg   Logo
 asistan/              Anestezi Asistanı web uygulaması (derleme yok)
 _headers              Cloudflare Pages güvenlik/önbellek başlıkları
-robots.txt            Taslakta arama motorlarına kapalı
+robots.txt            Arama motorlarına açık; sitemap.xml ve sayfa başlıkları/açıklamaları (SEO) tools/build.py ile üretilir
 ```
 
 ## Yerelde açma
@@ -36,7 +36,7 @@ Alan adını aldıktan sonra Pages projesi → Custom domains → `anestezim.com
 
 ## Yayın öncesi kontrol listesi
 - [ ] Tüm `[YER TUTUCU]` alanları gerçek içerikle dolduruldu (`grep -n 'class="ph"' *.html`)
-- [ ] `robots.txt` içindeki `Disallow: /` silindi
+- [x] `robots.txt` içindeki `Disallow: /` silindi
 
 ## Anestezi Asistanı (/asistan)
 Uygulamanın tüm dosyaları bu depoda, `asistan/` klasöründedir; geliştirme artık burada yapılır. İlk kopya `eneshopan-ai/AnesteziAsistan-` deposunun `e2268f8` sürümünden değiştirilmeden alındı.

@@ -1,4 +1,4 @@
-# Taslak aşamasında arama motorlarına kapalı. Yayına alırken "Disallow: /" satırını silin.
 User-agent: *
-Disallow: /
+Allow: /
+
 Sitemap: https://anestezim.com/sitemap.xml
