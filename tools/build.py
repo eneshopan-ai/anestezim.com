@@ -48,7 +48,7 @@ SECTIONS = {
                      srcs=[('ANESTHESIA_CATALOG', 'ANESTHESIA_ORDER')], skip={'scores', 'bloodGas'},
                      lead='Ameliyathanede doz hesaplayıcıları, havayolu değerlendirmesi ve acil durum araçları.',
                      topics=['Genel anestezi', 'Rejyonel anestezi', 'Ağrı yönetimi', 'Havayolu yönetimi']),
-    'yogun-bakim': dict(key='icu', hub='icu', title='Yoğun Bakım', icon='bed-double', parent='anestezi',
+    'yogun-bakim': dict(key='icu', hub='icu', title='Yoğun Bakım', icon='bed-double',
                         srcs=[('ICU_CATALOG', 'ICU_ORDER')], skip={'sepsis', 'bloodGas'},
                         lead='Vazoaktif infüzyonlar, sıvı–elektrolit, solunum ve renal replasman araçları.',
                         topics=['Yoğun bakım süreci', 'Vazoaktif tedavi', 'Sepsis', 'Sıvı ve elektrolit']),
@@ -88,7 +88,7 @@ EXTRA = {'anes:Kan sulandırıcıya göre Spinal veya blok yapalım mı?': [('re
     dict(id='lokalDoz', icon='syringe', cat='regional', calc='lokalDoz', href='rejyonel/lokal-anestezik-doz/'),
     dict(id='lastProtocol', icon='siren', cat='regional', calc='lastProtocol', href='rejyonel/last-protokolu/'),
 ])]}
-SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'blok-zamanlama', 'rejyonel', 'yogun-bakim', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari')}
+SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'yogun-bakim', 'blok-zamanlama', 'rejyonel', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari')}
 # Bu kategoriler kendi sayfalarına sahiptir (kategori bağlantısı doğrudan sayfaya gider).
 CAT_PAGE = {'regional': 'rejyonel', 'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
 
@@ -200,8 +200,8 @@ def footer(root):
         <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span class="bt"><span>Anestezim<b>.com</b></span><small>Dr. Enes Hopan</small></span></a>
         <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
       </div>
-      <div><h3>{E(SECTIONS['anestezi']['title'])}</h3><ul>{col('anestezi', 'yogun-bakim', 'blok-zamanlama', 'rejyonel')}</ul></div>
-      <div><h3>Skorlar ve kan gazı</h3><ul>{col('anestezi-skorlari', 'yogun-bakim-skorlari', 'kan-gazi')}</ul></div>
+      <div><h3>{E(SECTIONS['anestezi']['title'])}</h3><ul>{col('anestezi', 'blok-zamanlama', 'rejyonel', 'anestezi-skorlari')}</ul></div>
+      <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi')}</ul></div>
       <div><h3>Site</h3><ul>
         <li><a href="{root}kilavuzlar/">Kılavuzlar</a></li>
         <li><a href="{home}#yazilar">Yazılar</a></li>
