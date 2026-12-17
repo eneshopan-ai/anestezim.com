@@ -516,3 +516,9 @@ html,body,a,button,summary,label,input,select,[role="button"]{touch-action:manip
 /* Arama kısayol ipucu: dokunmatik cihazlarda gizli; JS platforma göre ⌘K / Ctrl K yazar */
 kbd[data-kbd][hidden]{display:none !important}
 @media (hover:none),(pointer:coarse){kbd[data-kbd]{display:none !important}}
+/* Sol liste: iOS uygulaması (dış bağlantı) */
+.side li.app-li{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.side li.app-li .sd{background:none;overflow:hidden}.side li.app-li .sd img{width:36px;height:36px;border-radius:9px;display:block}
+.side li.app-li .nm small{display:block;font-size:12px;font-weight:600;color:var(--ink-3)}
+.side li.app-li > a > .ic{margin-left:auto;width:16px;height:16px;color:var(--ink-3);flex:none}
+@media (max-width:960px){.side li.app-li{margin-top:0;padding-top:0;border-top:0}.side li.app-li .nm small{display:none}}
