@@ -103,7 +103,14 @@ def top_sections():
 # ardından python3 tools/build.py çalıştırın. Alanlar: baslik, dosya (kilavuzlar/pdf/ içindeki ad), kaynak (kuruluş/dergi),
 # yil, konu (gruplama başlığı, örn. "Anesteziyoloji", "Yoğun Bakım"), aciklama (isteğe bağlı).
 KILAVUZLAR = [
-    # dict(baslik='…', dosya='ornek.pdf', kaynak='…', yil=2024, konu='Anesteziyoloji', aciklama='…'),
+    dict(
+        baslik='Morbid Obezitede Anestezi İlaç Dozları ve Seçim Kılavuzu',
+        dosya='morbid-obezite-anestezi-ilac-dozlari.pdf',
+        kaynak='SOBA UK · Bariatrik Farmakokinetik',
+        yil=2023,
+        konu='Anesteziyoloji',
+        aciklama='TBW, IBW, LBW ve AdjBW ağırlık ölçekleri, indüksiyon/idame/adjuvan ilaç dozları, preoksijenasyon ve ventilasyon ilkeleri.',
+    ),
 ]
 
 def cat_href(c, slug, root=''):
