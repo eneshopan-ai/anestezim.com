@@ -59,7 +59,7 @@
         /* Panel, dokunulan kartın satırının hemen altında, tam genişlikte açılır */
         var kids=[].slice.call(ul.children),i=kids.indexOf(li),end=kids[Math.min(i%2===0?i+1:i,kids.length-1)];
         var row=document.createElement('li');row.className='fly-row '+(li.className||'').replace(/\b(open|lone)\b/g,'').trim();
-        row.innerHTML=f.outerHTML;end.parentNode.insertBefore(row,end.nextSibling);
+        row.innerHTML=f.outerHTML;row.firstChild.removeAttribute('style');end.parentNode.insertBefore(row,end.nextSibling);
         row.scrollIntoView({block:'nearest',behavior:'smooth'});
       }
     });
@@ -67,13 +67,31 @@
   /* Masaüstü: alt kısımdaki başlıkların paneli ekranın altından taşmasın, yukarı hizalansın */
   var place=function(li){
     var f=li.querySelector(':scope > .fly');if(!f||mob())return;
-    f.style.top='';var vh=window.innerHeight,r=li.getBoundingClientRect(),h=Math.min(f.scrollHeight,f.offsetHeight||f.scrollHeight);
-    var over=r.top-8+h-(vh-16);if(over>0)f.style.top=(-8-Math.min(over,Math.max(0,r.top-80)))+'px';
+    f.style.top='';f.style.maxHeight='';
+    /* Görünür alan: pencere ile paneli kırpan üst öğenin (ör. overflow:hidden hero) kesişimi */
+    var lo=80,hi=window.innerHeight-16,p=li.parentElement;
+    for(;p&&p!==document.body;p=p.parentElement){var o=getComputedStyle(p).overflow;if(o!=='visible'){var pr=p.getBoundingClientRect();lo=Math.max(lo,pr.top+8);hi=Math.min(hi,pr.bottom-8);break}}
+    var r=li.getBoundingClientRect(),h=f.scrollHeight,top=-8,over=r.top+top+h-hi;
+    if(over>0)top-=Math.min(over,Math.max(0,r.top+top-lo));
+    f.style.top=top+'px';f.style.maxHeight=Math.max(160,hi-(r.top+top))+'px';
   };
+  /* Masaüstü fare: panel gecikmeli kapanır; imleç çapraz giderken başka başlığın üzerinden geçse de
+     panel hemen değişmez, panele ulaşılırsa zamanlayıcı iptal edilir */
+  var cur=null,tm=0;
+  var show=function(li){if(cur&&cur!==li)cur.classList.remove('hov');cur=li;li.classList.add('hov');requestAnimationFrame(function(){place(li)})};
+  var hide=function(){if(cur)cur.classList.remove('hov');cur=null};
   items.forEach(function(li){
-    li.addEventListener('mouseenter',function(){requestAnimationFrame(function(){place(li)})});
+    li.addEventListener('mouseenter',function(){
+      if(narrow())return;clearTimeout(tm);
+      if(cur===li)return;
+      if(cur)tm=setTimeout(function(){show(li)},200);else show(li);
+    });
+    li.addEventListener('mouseleave',function(){
+      if(narrow())return;clearTimeout(tm);
+      tm=setTimeout(hide,250);
+    });
     li.addEventListener('focusin',function(){requestAnimationFrame(function(){place(li)})});
   });
   document.addEventListener('click',function(e){if(!side.contains(e.target))closeAll()});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();if(document.activeElement)document.activeElement.blur()}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();clearTimeout(tm);hide();if(document.activeElement)document.activeElement.blur()}});
 })();
