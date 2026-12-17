@@ -25,7 +25,9 @@ Başlık: **Plus Jakarta Sans** 600–800; gövde: **Inter** 400–800 (Google F
 4px tabanlı `--s-1…--s-9`; köşe `--r-sm 10`, `--r-md 14`, `--r-lg 20`, `--r-xl 28`, `--r-pill`; gölge `--sh-1…3`; geçiş `--d-fast .16s`, `--d-med .3s`. `prefers-reduced-motion` açıkken animasyonlar kapanır.
 
 ## Bileşenler
-- **Nav**: yapışkan, buzlu cam; bölüm renk noktaları; arama düğmesi (⌘K); 1080px altında açılır menü.
+- **Nav**: yapışkan, buzlu cam; bölüm renk noktaları; arama düğmesi (kısayol ipucu platforma göre: Mac'te ⌘K, Windows/Linux'ta Ctrl K; dokunmatik cihazlarda gizli); ilk öğe Kılavuzlar; 1080px altında açılır menü.
+- **Sol liste**: en üstte Anesteziyoloji; Yoğun Bakım bunun alt başlığıdır (`SECTIONS[...]['parent']`), ayrı satır olarak değil Anesteziyoloji panelinde ve sayfasında listelenir.
+- **Kılavuzlar** (`/kilavuzlar/`): PDF'ler `kilavuzlar/pdf/` içine konur ve `tools/build.py` → `KILAVUZLAR` listesine eklenir; boşken "yakında" durumu gösterilir.
 - **Arama paleti** (`palette.css`, `search.js`): `role=dialog`, `listbox` + `aria-activedescendant`, ↑↓/Enter/Esc; boşken "Hızlı erişim" listesi.
 - **Hero**: pastel degrade hale (`.mesh`), büyük başlık, arama alanı, hızlı erişim etiketleri, istatistikler, gerçek katalogdan örnek kartlar (`.showcase`).
 - **Bölüm kartı** `.area.anes/.icu`, **kategori karosu** `.cat`, **araç kartı** `.tool` (hazır değilse `.tool.soon` "Yakında").

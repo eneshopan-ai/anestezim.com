@@ -481,3 +481,38 @@ html,body,a,button,summary,label,input,select,[role="button"]{touch-action:manip
 .bz-lab dt.ok{color:#047857}.bz-lab dt.yok{color:#BE123C}
 .bz-lab small{display:block;margin-top:8px;color:var(--ink-3)}
 @media (max-width:480px){.bz-lab dl{grid-template-columns:1fr;gap:2px}.bz-lab dt{margin-top:6px}}
+
+/* Alt başlık (ör. Anesteziyoloji → Yoğun Bakım): sol liste paneli ve bölüm sayfası alt listesi */
+.fly-kid{--c:var(--anes-ink);--cs:var(--anes-soft);margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.fly-kid.icu{--c:var(--icu-ink);--cs:var(--icu-soft)}
+.fly-kid-h{display:block;font:800 11px/1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px 4px}
+.fly-kid .fly-all .fk-t{display:flex;align-items:center;gap:8px}
+.fly-kid .fly-all em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;opacity:.8}
+.side .sub li.kid{--c:var(--anes-ink);--cs:var(--anes-soft)}
+.side .sub li.kid.icu{--c:var(--icu-ink);--cs:var(--icu-soft)}
+.side .sub li.kid a{color:var(--c);font-weight:700}
+.side .sub li.kid .kd{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--cs);color:var(--c);flex:none}
+.side .sub li.kid .kd .ic{width:14px;height:14px}
+
+/* Kılavuzlar */
+.kilavuzlar{padding-block:var(--s-7)}
+.g-empty{text-align:center;max-width:620px;margin:0 auto;padding:var(--s-8) var(--s-5);border:1px dashed var(--line-strong);border-radius:var(--r-xl);background:#fff}
+.g-empty .e-ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;margin:0 auto var(--s-4);background:var(--anes-soft);color:var(--anes-ink)}
+.g-empty .e-ic .ic{width:26px;height:26px}
+.g-empty h2{font-size:var(--t-xl);margin:0 0 var(--s-2)}
+.g-empty p{color:var(--ink-2);margin:0 auto var(--s-5);max-width:48ch}
+.g-group + .g-group{margin-top:var(--s-7)}
+.g-group h2{font-size:var(--t-lg);margin:0 0 var(--s-4)}
+.guides{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.guide{display:flex;align-items:flex-start;gap:14px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);color:var(--ink);text-decoration:none;box-shadow:var(--sh-1);transition:box-shadow var(--d-fast),border-color var(--d-fast),transform var(--d-fast)}
+.guide:hover{border-color:var(--line-strong);box-shadow:var(--sh-2);transform:translateY(-1px)}
+.guide .g-ic{width:44px;height:52px;border-radius:10px;display:grid;place-items:center;align-content:center;gap:2px;background:var(--danger-soft);color:var(--danger);flex:none}
+.guide .g-ic .ic{width:20px;height:20px}.guide .g-ic small{font:800 9px/1 var(--f-sans);letter-spacing:.06em}
+.guide .g-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.guide b{font-weight:700;line-height:1.3}.guide small{color:var(--ink-3);font-size:.8125rem}.guide .g-tx > span{color:var(--ink-2);font-size:.875rem}
+.guide .go{width:18px;height:18px;margin-left:auto;color:var(--ink-3);flex:none}
+@media (max-width:480px){.guides{grid-template-columns:1fr}}
+
+/* Arama kısayol ipucu: dokunmatik cihazlarda gizli; JS platforma göre ⌘K / Ctrl K yazar */
+kbd[data-kbd][hidden]{display:none !important}
+@media (hover:none),(pointer:coarse){kbd[data-kbd]{display:none !important}}

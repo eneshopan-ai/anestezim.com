@@ -15,9 +15,9 @@
     else if(h.indexOf('c-')===0){var id=h.slice(2),a=has(AA.ANESTHESIA_CATALOG,id),i=has(AA.ICU_CATALOG,id);k=a&&i?(last==='icu'?'icu':'anesthesia'):i?'icu':a?'anesthesia':last;}
     else if(h!=='home')k=last;
     last=k;
-    var T={anesthesia:['Anestezi','../anestezi/'],icu:['Yoğun Bakım','../yogun-bakim/']}[k];
+    var T={anesthesia:['Anesteziyoloji','../anestezi/'],icu:['Yoğun Bakım','../yogun-bakim/']}[k];
     var t=document.getElementById('sx-title'),c=document.getElementById('sx-crumb');
-    if(t)t.textContent=T?T[0]:'Anestezi ve Yoğun Bakım';
+    if(t)t.textContent=T?T[0]:'Anesteziyoloji ve Yoğun Bakım';
     if(c)c.innerHTML=T?'<a href="'+T[1]+'">'+T[0]+'</a><span aria-hidden="true">›</span>Hesaplayıcılar':'Hesaplayıcılar';
     document.querySelectorAll('.sx-menu a[data-sec]').forEach(function(a){if(a.getAttribute('data-sec')===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     document.body.classList.toggle('sx-inner',h!=='home');

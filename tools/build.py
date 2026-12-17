@@ -44,11 +44,11 @@ FEATURED = {'propofolInfusion', 'remifentanilInfusion', 'sugammadexReversal', 'l
 # Sol menüdeki ana başlıklar. Her biri kendi sayfasıdır; araçlar kategoriye göre dağıtılır.
 # key: renk teması (anes = turkuaz, icu = mor); srcs: (katalog, sıralama); cats: dahil edilen kategoriler (None = hepsi).
 SECTIONS = {
-    'anestezi': dict(key='anes', hub='anesthesia', title='Anestezi', icon='activity',
+    'anestezi': dict(key='anes', hub='anesthesia', title='Anesteziyoloji', icon='activity',
                      srcs=[('ANESTHESIA_CATALOG', 'ANESTHESIA_ORDER')], skip={'scores', 'bloodGas'},
                      lead='Ameliyathanede doz hesaplayıcıları, havayolu değerlendirmesi ve acil durum araçları.',
                      topics=['Genel anestezi', 'Rejyonel anestezi', 'Ağrı yönetimi', 'Havayolu yönetimi']),
-    'yogun-bakim': dict(key='icu', hub='icu', title='Yoğun Bakım', icon='bed-double',
+    'yogun-bakim': dict(key='icu', hub='icu', title='Yoğun Bakım', icon='bed-double', parent='anestezi',
                         srcs=[('ICU_CATALOG', 'ICU_ORDER')], skip={'sepsis', 'bloodGas'},
                         lead='Vazoaktif infüzyonlar, sıvı–elektrolit, solunum ve renal replasman araçları.',
                         topics=['Yoğun bakım süreci', 'Vazoaktif tedavi', 'Sepsis', 'Sıvı ve elektrolit']),
@@ -91,6 +91,20 @@ EXTRA = {'anes:Kan sulandırıcıya göre Spinal veya blok yapalım mı?': [('re
 SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'blok-zamanlama', 'rejyonel', 'yogun-bakim', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari')}
 # Bu kategoriler kendi sayfalarına sahiptir (kategori bağlantısı doğrudan sayfaya gider).
 CAT_PAGE = {'regional': 'rejyonel', 'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
+
+# Alt başlıklar (parent): sol listede ayrı satır olarak görünmez; üst başlığın panelinde ve sayfasında listelenir.
+def kids(sl):
+    return [k for k, v in SECTIONS.items() if v.get('parent') == sl]
+
+def top_sections():
+    return [(sl, sec) for sl, sec in SECTIONS.items() if not sec.get('parent')]
+
+# Kılavuzlar (/kilavuzlar/): PDF eklemek için dosyayı kilavuzlar/pdf/ klasörüne koyup buraya bir satır ekleyin,
+# ardından python3 tools/build.py çalıştırın. Alanlar: baslik, dosya (kilavuzlar/pdf/ içindeki ad), kaynak (kuruluş/dergi),
+# yil, konu (gruplama başlığı, örn. "Anesteziyoloji", "Yoğun Bakım"), aciklama (isteğe bağlı).
+KILAVUZLAR = [
+    # dict(baslik='…', dosya='ornek.pdf', kaynak='…', yil=2024, konu='Anesteziyoloji', aciklama='…'),
+]
 
 def cat_href(c, slug, root=''):
     if SECTIONS[slug].get('direct'):
@@ -159,9 +173,9 @@ def head(title, desc, root, canon, noindex=False):
 
 def nav(root, current=None):
     home = root or './'
-    items = [(f'{root}anestezi/', 'Hesaplayıcılar', 'calc'), (f'{home}#yazilar', 'Yazılar', None),
+    items = [(f'{root}kilavuzlar/', 'Kılavuzlar', 'kilavuzlar'), (f'{root}anestezi/', 'Hesaplayıcılar', 'calc'), (f'{home}#yazilar', 'Yazılar', None),
              (f'{home}#hakkinda', 'Hakkında', None), (f'{home}#iletisim', 'İletişim', None)]
-    cur = 'calc' if current in SECTIONS else None
+    cur = 'calc' if current in SECTIONS else current
     lis = '\n'.join(f'      <li><a href="{h}"{" aria-current=\"page\"" if k and k == cur else ""}>{l}</a></li>' for h, l, k in items)
     return f'''<nav class="nav" aria-label="Ana menü" data-open="false">
   <div class="container">
@@ -169,7 +183,7 @@ def nav(root, current=None):
     <ul id="menu">
 {lis}
     </ul>
-    <button class="search-btn" type="button" data-search-open aria-label="Sitede ara">{icon("search")}<span class="lbl">Ara</span><kbd>⌘K</kbd></button>
+    <button class="search-btn" type="button" data-search-open aria-label="Sitede ara">{icon("search")}<span class="lbl">Ara</span><kbd data-kbd hidden>Ctrl K</kbd></button>
     <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç">{icon("list")}</button>
   </div>
 </nav>
@@ -186,9 +200,10 @@ def footer(root):
         <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span class="bt"><span>Anestezim<b>.com</b></span><small>Dr. Enes Hopan</small></span></a>
         <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
       </div>
-      <div><h3>Anestezi</h3><ul>{col('anestezi', 'blok-zamanlama', 'rejyonel', 'anestezi-skorlari')}</ul></div>
-      <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi')}</ul></div>
+      <div><h3>{E(SECTIONS['anestezi']['title'])}</h3><ul>{col('anestezi', 'yogun-bakim', 'blok-zamanlama', 'rejyonel')}</ul></div>
+      <div><h3>Skorlar ve kan gazı</h3><ul>{col('anestezi-skorlari', 'yogun-bakim-skorlari', 'kan-gazi')}</ul></div>
       <div><h3>Site</h3><ul>
+        <li><a href="{root}kilavuzlar/">Kılavuzlar</a></li>
         <li><a href="{home}#yazilar">Yazılar</a></li>
         <li><a href="{home}#hakkinda">Hakkında</a></li><li><a href="{home}#iletisim">İletişim</a></li></ul></div>
     </div>
@@ -213,12 +228,37 @@ def main_href(sl, sec, root):
         return tool_href(sec['ready'][0], root)
     return f'{root}{sl}/'
 
+def row_count(sl):
+    """Sol listedeki sayı: başlığın ve alt başlıklarının benzersiz hazır araçları."""
+    return len({x['calc'] for k in [sl] + kids(sl) for x in SECTIONS[k]['ready']})
+
+def fly_details(sec, root):
+    gs = [(c, [x for x in es if x['calc']]) for c, es in sec['groups']]
+    gs = [(c, es) for c, es in gs if es]
+    return ''.join(
+        f'<details style="--c:{COL[c][0]};--cs:{COL[c][1]}"><summary><span class="gi">{icon(CAT_ICONS.get(c, "circle-dot"))}</span>{E(t("category." + c))}<em>{len(es)}</em>{icon("chevron-down", "ic chev")}</summary>'
+        f'<ul>{"".join("<li><a href=\"" + tool_href(x, root) + "\">" + E(t("catalog." + x["id"] + ".title")) + "</a></li>" for x in es)}</ul></details>'
+        for c, es in gs)
+
+def fly_kids(sl, root, current=None):
+    """Üst başlığın panelinin altındaki alt başlık blokları (ör. Anesteziyoloji → Yoğun Bakım)."""
+    out = ''
+    for k in kids(sl):
+        ks = SECTIONS[k]
+        out += (f'<div class="fly-kid {ks["key"]}"><span class="fly-kid-h">Alt başlık</span>'
+                f'<a class="fly-all" href="{root}{k}/"{" aria-current=\"page\"" if k == current else ""}><span class="fk-t">{icon(ks["icon"])}{E(ks["title"])}</span><em>{len(ks["ready"])} araç</em>{icon("arrow-right")}</a>'
+                f'{fly_details(ks, root)}</div>')
+    return out
+
 def fly(sl, sec, root):
     """Sol listede üzerine gelince/tıklayınca açılan kategori ve araç paneli."""
     if sec.get('direct'):
         return ''
     gs = [(c, [x for x in es if x['calc']]) for c, es in sec['groups']]
     gs = [(c, es) for c, es in gs if es]
+    if kids(sl):
+        return (f'<div class="fly" role="group" aria-label="{E(sec["title"])} araçları"><a class="fly-all" href="{root}{sl}/">{E(sec["title"])} sayfasına git{icon("arrow-right")}</a>'
+                f'{fly_details(sec, root)}{fly_kids(sl, root)}</div>')
     if sum(len(es) for _, es in gs) <= 1:
         return ''  # tek araç: açılır panel yok, bağlantı doğrudan araca/sayfaya gider
     one = len(gs) == 1  # tek kategori: araçlar doğrudan listelenir
@@ -237,16 +277,24 @@ def section_page(slug, s):
     root = '../'
     ready = len(s['ready'])
     ncat = sum(1 for _, es in s['groups'] if any(x['calc'] for x in es))
+    def cats(sec):
+        return ''.join(f'<li><a href="#{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(t("category." + c))}<em>{len(es)}</em></a></li>' for c, es in sec['groups'])
+    def kid_link(k, href):
+        ks = SECTIONS[k]
+        return (f'<li class="kid {ks["key"]}"><a href="{href}"{" aria-current=\"page\" class=\"on\"" if k == slug else ""}>'
+                f'<span class="kd">{icon(ks["icon"])}</span>{E(ks["title"])}<em>{len(ks["ready"])}</em></a></li>')
     def main_item(sl, sec):
         on = sl == slug
         sub = ''
-        if on and len(s['groups']) > 1:
-            sub = '<ul class="sub" aria-label="Bu bölümdeki kategoriler">' + ''.join(
-                f'<li><a href="#{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(t("category." + c))}<em>{len(es)}</em></a></li>' for c, es in s['groups']) + '</ul>'
-        n = len(sec['ready'])
+        if on and (len(s['groups']) > 1 or kids(sl)):
+            sub = ('<ul class="sub" aria-label="Bu bölümdeki kategoriler ve alt başlıklar">' + (cats(s) if len(s['groups']) > 1 else '')
+                   + ''.join(kid_link(k, f'{root}{k}/') for k in kids(sl)) + '</ul>')
+        elif s.get('parent') == sl:
+            sub = ('<ul class="sub" aria-label="Alt başlıklar">' + ''.join(kid_link(k, '#icerik' if k == slug else f'{root}{k}/') for k in kids(sl))
+                   + (cats(s) if len(s['groups']) > 1 else '') + '</ul>')
         return (f'<li class="{sec["key"]}"><a class="main" href="{"#icerik" if on else main_href(sl, sec, root)}"{" aria-current=\"page\"" if on else ""}>'
-                f'<span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{n}</em></a>{sub}{"" if on else fly(sl, sec, root)}</li>')
-    side = '\n'.join(main_item(sl, sec) for sl, sec in SECTIONS.items())
+                f'<span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{row_count(sl)}</em></a>{sub}{"" if on else fly(sl, sec, root)}</li>')
+    side = '\n'.join(main_item(sl, sec) for sl, sec in top_sections())
     groups = '\n'.join(f'''<div class="group" id="{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">
         <div class="group-h"><span class="gi">{icon(CAT_ICONS.get(c, "circle-dot"))}</span><h2>{E(t("category." + c))}</h2><span>{len(es)} araç</span></div>
         <div class="tools">{"".join(tool_card(x, root) for x in es)}</div>
@@ -271,10 +319,10 @@ def section_page(slug, s):
 <header class="page-hero {k}">
   <div class="mesh" aria-hidden="true"></div>
   <div class="container">
-    <nav class="crumbs" aria-label="Konum"><a href="../">Ana sayfa</a>{icon("chevron-right")}<span aria-current="page">{E(s["title"])}</span></nav>
+    <nav class="crumbs" aria-label="Konum"><a href="../">Ana sayfa</a>{icon("chevron-right")}{f'<a href="../{s["parent"]}/">{E(SECTIONS[s["parent"]]["title"])}</a>' + icon("chevron-right") if s.get("parent") else ""}<span aria-current="page">{E(s["title"])}</span></nav>
     <div class="ph-grid">
       <div>
-        <span class="eyebrow">Bölüm</span>
+        <span class="eyebrow">{E(SECTIONS[s["parent"]]["title"]) + " · alt başlık" if s.get("parent") else "Bölüm"}</span>
         <h1>{E(s["title"])}</h1>
         <p class="lead">{E(s["lead"])}</p>
         <div class="ph-actions">
@@ -365,7 +413,7 @@ def home_page():
 
     vc, vcs = COL['vasoactive']
     ic, ics = COL['infusion']
-    side_items = ''.join(f'<li class="{sec["key"]}"><a class="main" href="{main_href(sl, sec, root)}"><span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{len(sec["ready"])}</em></a>{fly(sl, sec, root)}</li>' for sl, sec in SECTIONS.items())
+    side_items = ''.join(f'<li class="{sec["key"]}"><a class="main" href="{main_href(sl, sec, root)}"><span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{row_count(sl)}</em></a>{fly(sl, sec, root)}</li>' for sl, sec in top_sections())
     home_side = f'<aside class="side" aria-label="Ana başlıklar"><h2>Ana başlıklar</h2><ul>{side_items}</ul></aside>'
     return head('Anestezim — Anestezi ve Yoğun Bakım', 'Anestezi ve yoğun bakım için hesaplayıcılar, skorlar, hasta bilgilendirme ve mesleki yazılar.', root, '') + nav(root) + f'''
 <main id="icerik">
@@ -378,11 +426,11 @@ def home_page():
       <span class="pill"><i>{len(unique)}</i>hesaplayıcı tek yerde</span>
       <h1>Ameliyathaneden yoğun bakıma, <span class="grad">hızlı ve net hesaplar.</span></h1>
       <p class="lead">Anestezi ve yoğun bakım için doz hesaplayıcıları, klinik skorlar ve kan gazı araçları.</p>
-      <button class="hero-search" type="button" data-search-open aria-label="Hesaplayıcı ara">{icon("search")}<span>İlaç, skor veya hesaplayıcı ara…</span><kbd>⌘K</kbd></button>
+      <button class="hero-search" type="button" data-search-open aria-label="Hesaplayıcı ara">{icon("search")}<span>İlaç, skor veya hesaplayıcı ara…</span><kbd data-kbd hidden>Ctrl K</kbd></button>
       <div class="quick"><small>Hızlı erişim:</small>{quick}</div>
       <div class="stats">
         <div><b>{len(unique)}</b><span>hesaplayıcı</span></div>
-        <div><b>{len(SECTIONS)}</b><span>ana başlık</span></div>
+        <div><b>{len(top_sections())}</b><span>ana başlık</span></div>
         <div><b>{len(cats_all)}</b><span>kategori</span></div>
         <div><b>2</b><span>arayüz dili (TR, EN)</span></div>
       </div>
@@ -393,7 +441,7 @@ def home_page():
         {sc_row("norepinephrine")}{sc_row("vasopressin")}{sc_row("dobutamine")}
       </div>
       <div class="sc-card sc-float">
-        <span class="tag" style="--c:{ic};--cs:{ics}">Anestezi</span>
+        <span class="tag" style="--c:{ic};--cs:{ics}">{E(A["title"])}</span>
         <b>{E(t("catalog.propofol.title"))}</b>
         <p>{E(t("catalog.propofol.subtitle"))}</p>
         <svg class="wave" viewBox="0 0 240 42" preserveAspectRatio="none"><path stroke="#0FA89A" d="M0 30h30l5-4 5 4h18l4 6 5-30 5 36 4-12h26l6-6 8 6h30l5-4 5 4h18l4 6 5-30 5 36 4-12h22"/></svg>
@@ -435,7 +483,7 @@ def home_page():
       <p>Her yazı kaynakçasıyla birlikte yayımlanacak.</p>
     </div></div>
     <div class="grid">
-      <article class="card post reveal"><div class="thumb" style="--thumb:linear-gradient(135deg,#BFF1E8,#DCEBFF)"></div><div class="body"><span class="tag" style="--c:var(--anes-ink);--cs:var(--anes-soft)">Anestezi</span><h3 style="margin-top:12px"><span class="ph">[YER TUTUCU: Yazı başlığı]</span></h3><p><span class="ph">[YER TUTUCU: Özet]</span></p><div class="meta"><span>Tarih</span>·<span>Okuma süresi</span></div></div></article>
+      <article class="card post reveal"><div class="thumb" style="--thumb:linear-gradient(135deg,#BFF1E8,#DCEBFF)"></div><div class="body"><span class="tag" style="--c:var(--anes-ink);--cs:var(--anes-soft)">{E(A["title"])}</span><h3 style="margin-top:12px"><span class="ph">[YER TUTUCU: Yazı başlığı]</span></h3><p><span class="ph">[YER TUTUCU: Özet]</span></p><div class="meta"><span>Tarih</span>·<span>Okuma süresi</span></div></div></article>
       <article class="card post reveal"><div class="thumb" style="--thumb:linear-gradient(135deg,#E3D9FF,#FFE3EC)"></div><div class="body"><span class="tag" style="--c:var(--icu-ink);--cs:var(--icu-soft)">Yoğun Bakım</span><h3 style="margin-top:12px"><span class="ph">[YER TUTUCU: Yazı başlığı]</span></h3><p><span class="ph">[YER TUTUCU: Özet]</span></p><div class="meta"><span>Tarih</span>·<span>Okuma süresi</span></div></div></article>
       <article class="card post reveal"><div class="thumb" style="--thumb:linear-gradient(135deg,#FFE3D0,#FFF4C7)"></div><div class="body"><span class="tag" style="--c:#A8380A;--cs:#FFEADB">Farmakoloji</span><h3 style="margin-top:12px"><span class="ph">[YER TUTUCU: Yazı başlığı]</span></h3><p><span class="ph">[YER TUTUCU: Özet]</span></p><div class="meta"><span>Tarih</span>·<span>Okuma süresi</span></div></div></article>
     </div>
@@ -659,6 +707,54 @@ def blok_zamanlama_page():
     script = '<script src="../assets/js/antikoagulan.js"></script><script src="../assets/js/blok-zamanlama.js"></script>'
     return tool_page('blok-zamanlama', 'Kan sulandırıcıya göre Spinal veya blok yapalım mı?', 'Hastanın kullandığı antikoagülan ya da antiagregan ilaca göre spinal, epidural, kateter çekme, derin ve yüzeyel blok için EVET/HAYIR ve en erken tarih-saat.', body, script, wide=True, direct=True)
 
+# ---------------------------------------------------------------- Kılavuzlar
+def kilavuz_page():
+    root = '../'
+    def size(f):
+        fp = ROOT / 'kilavuzlar/pdf' / f
+        if not fp.exists():
+            return ''
+        b = fp.stat().st_size
+        return f'{b / 1048576:.1f} MB'.replace('.', ',') if b >= 1048576 else f'{max(1, round(b / 1024))} KB'
+    konular = []
+    for k in KILAVUZLAR:
+        if k.get('konu', 'Diğer') not in konular:
+            konular.append(k.get('konu', 'Diğer'))
+    def card(k):
+        meta = ' · '.join(E(str(v)) for v in (k.get('kaynak'), k.get('yil'), size(k['dosya'])) if v)
+        return (f'<a class="guide" href="pdf/{E(k["dosya"])}" target="_blank" rel="noopener" data-q="{E(" ".join(str(v) for v in k.values()))}">'
+                f'<span class="g-ic">{icon("file-text")}<small>PDF</small></span>'
+                f'<span class="g-tx"><b>{E(k["baslik"])}</b>{f"<small>{meta}</small>" if meta else ""}{f"<span>{E(k['aciklama'])}</span>" if k.get("aciklama") else ""}</span>'
+                f'{icon("arrow-up-right", "ic go")}</a>')
+    if KILAVUZLAR:
+        body = ''.join(f'<div class="g-group"><h2>{E(kn)}</h2><div class="guides">{"".join(card(k) for k in KILAVUZLAR if k.get("konu", "Diğer") == kn)}</div></div>' for kn in konular)
+    else:
+        body = f'''<div class="g-empty">
+        <span class="e-ic">{icon("book-open")}</span>
+        <h2>Kılavuzlar yakında eklenecek</h2>
+        <p>Anesteziyoloji ve yoğun bakım kılavuzları PDF olarak bu sayfada, konu başlıklarına göre listelenecek.</p>
+        <a class="btn btn-ghost" href="../anestezi/">Hesaplayıcılara göz atın{icon("arrow-right")}</a>
+      </div>'''
+    lead = 'Anesteziyoloji ve yoğun bakım kılavuzları, PDF olarak tek yerde.'
+    return head('Kılavuzlar — Anestezim', lead, root, 'kilavuzlar/') + nav(root, 'kilavuzlar') + f'''
+<main id="icerik">
+<header class="page-hero anes">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="container">
+    <nav class="crumbs" aria-label="Konum"><a href="../">Ana sayfa</a>{icon("chevron-right")}<span aria-current="page">Kılavuzlar</span></nav>
+    <span class="eyebrow">Kaynaklar</span>
+    <h1>Kılavuzlar</h1>
+    <p class="lead">{E(lead)}</p>
+  </div>
+</header>
+<section aria-label="Kılavuz listesi">
+  <div class="container kilavuzlar">
+      {body}
+  </div>
+</section>
+</main>
+''' + footer(root)
+
 def search_json():
     seen = {}
     for slug, s in SECTIONS.items():
@@ -671,9 +767,11 @@ def search_json():
                                    k=t(f"catalog.{x['id']}.keywords"), c=t('category.' + x['cat']), sec=s['title'],
                                    u=x.get('href') or f"asistan/#c-{x['calc']}", col=c, soft=cs, ic=icon(x['icon']),
                                    featured=x['calc'] in FEATURED)
-    pages = [dict(t=sec['title'], s=f"Ana başlık · {len(sec['ready'])} araç", k=sec['title'].lower() + ' bolum baslik', c='Sayfa', sec='Sayfa', u=sl + '/',
+    pages = [dict(t=sec['title'], s=(f"{SECTIONS[sec['parent']]['title']} alt başlığı" if sec.get('parent') else 'Ana başlık') + f" · {len(sec['ready'])} araç", k=sec['title'].lower() + ' bolum baslik', c='Sayfa', sec='Sayfa', u=sl + '/',
                   col='#0B7268' if sec['key'] == 'anes' else '#5B2FD6', soft='#DDF7F2' if sec['key'] == 'anes' else '#ECE6FF', ic=icon(sec['icon']), featured=False)
              for sl, sec in SECTIONS.items() if not sec.get('direct')]
+    pages.append(dict(t='Kılavuzlar', s=f"PDF kılavuzlar · {len(KILAVUZLAR)} belge" if KILAVUZLAR else 'PDF kılavuzlar · yakında', k='kilavuz kilavuzlar guideline pdf rehber protokol',
+                      c='Sayfa', sec='Sayfa', u='kilavuzlar/', col='#0B7268', soft='#DDF7F2', ic=icon('book-open'), featured=False))
  #   pages.append(dict(t='Hasta bilgilendirme', s='Ameliyat öncesi, sırası ve sonrası', k='hasta yakini bilgilendirme ameliyat', c='Sayfa', sec='Sayfa', u='#hasta', col='#0369A1', soft='#E0F0FF', ic=icon('users'), featured=False))
     return dict(items=list(seen.values()) + pages)
 
@@ -683,6 +781,7 @@ if __name__ == '__main__':
         if not s.get('direct'):
             out[f'{slug}/index.html'] = section_page(slug, s)
     out['blok-zamanlama/index.html'] = blok_zamanlama_page()
+    out['kilavuzlar/index.html'] = kilavuz_page()
     out['rejyonel/lokal-anestezik-doz/index.html'] = local_dose_page()
     out['rejyonel/last-protokolu/index.html'] = last_page()
     for p, txt in out.items():
