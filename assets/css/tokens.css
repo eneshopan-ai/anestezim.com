@@ -1,0 +1,35 @@
+/* anestezim.com — tasarım token'ları (bkz. DESIGN.md) */
+:root{
+  /* Nötr */
+  --c-bg:#F5F7F8; --c-bg-2:#EAF0F2; --c-surface:#FFFFFF; --c-line:rgba(10,30,40,.10);
+  --c-ink:#0B1B22; --c-ink-2:#3C5560; --c-ink-3:#6F858E;
+  /* Marka: klinik petrol / derin lacivert */
+  --c-brand:#0E7C86; --c-brand-strong:#0A5D66; --c-brand-soft:#D7EEF0; --c-navy:#0B2533;
+  /* Monitör vurguları (yalnızca dekoratif dalga formları) */
+  --c-ecg:#22C55E; --c-spo2:#22D3EE; --c-etco2:#FACC15; --c-nibp:#F472B6;
+  /* Semantik */
+  --c-warn:#B45309; --c-warn-soft:#FEF3C7; --c-danger:#B91C1C;
+  /* Tipografi */
+  --f-sans:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --f-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --t-xs:.8125rem; --t-sm:.9375rem; --t-md:1.0625rem; --t-lg:1.25rem; --t-xl:1.625rem;
+  --t-2xl:clamp(1.75rem,3.2vw,2.5rem); --t-3xl:clamp(2.5rem,6vw,4.5rem);
+  /* Boşluk (4px tabanlı) */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:72px; --s-9:112px;
+  /* Köşe, gölge, hareket */
+  --r-sm:10px; --r-md:16px; --r-lg:24px; --r-pill:999px;
+  --sh-1:0 1px 2px rgba(11,27,34,.05),0 6px 20px rgba(11,27,34,.06);
+  --sh-2:0 2px 4px rgba(11,27,34,.06),0 18px 48px rgba(11,27,34,.12);
+  --ease:cubic-bezier(.2,.7,.2,1); --d-fast:.18s; --d-med:.32s;
+  --w-max:1160px;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --c-bg:#071317; --c-bg-2:#0C1D23; --c-surface:#0F242B; --c-line:rgba(255,255,255,.08);
+  --c-ink:#E8F1F3; --c-ink-2:#A6BCC3; --c-ink-3:#6E8790;
+  --c-brand:#2CC2CC; --c-brand-strong:#5FD8DF; --c-brand-soft:#0F3A40; --c-navy:#04161D;
+  --c-warn:#FBBF24; --c-warn-soft:#3A2A06;
+  --sh-1:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);
+  --sh-2:0 2px 4px rgba(0,0,0,.35),0 20px 56px rgba(0,0,0,.45);
+}}
