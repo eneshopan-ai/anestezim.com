@@ -465,3 +465,5 @@ html,body,a,button,summary,label,input,select,[role="button"]{touch-action:manip
   .page-hero + section{padding-top:var(--s-4)}
   .page-hero + section .directory{gap:var(--s-3)}
 }
+.fly.flat ul{margin:2px 0 0;padding:0;border-left:0}
+.fly.flat ul a{font-size:.95rem;font-weight:700;color:var(--ink);padding:10px 12px}

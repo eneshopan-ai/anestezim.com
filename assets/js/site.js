@@ -64,6 +64,16 @@
       }
     });
   });
+  /* Masaüstü: alt kısımdaki başlıkların paneli ekranın altından taşmasın, yukarı hizalansın */
+  var place=function(li){
+    var f=li.querySelector(':scope > .fly');if(!f||mob())return;
+    f.style.top='';var vh=window.innerHeight,r=li.getBoundingClientRect(),h=Math.min(f.scrollHeight,f.offsetHeight||f.scrollHeight);
+    var over=r.top-8+h-(vh-16);if(over>0)f.style.top=(-8-Math.min(over,Math.max(0,r.top-80)))+'px';
+  };
+  items.forEach(function(li){
+    li.addEventListener('mouseenter',function(){requestAnimationFrame(function(){place(li)})});
+    li.addEventListener('focusin',function(){requestAnimationFrame(function(){place(li)})});
+  });
   document.addEventListener('click',function(e){if(!side.contains(e.target))closeAll()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();if(document.activeElement)document.activeElement.blur()}});
 })();
