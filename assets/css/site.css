@@ -452,3 +452,13 @@ footer.site .brand .bt small{color:#B9C4D6}
 /* Çift dokunmayla yakınlaştırmayı kapat (sıkıştırarak zoom açık kalır) */
 html,body,a,button,summary,label,input,select,[role="button"]{touch-action:manipulation}
 .cta-band .c-item a{color:#fff;font-weight:700;font-size:1.05rem;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+
+/* Bölüm sayfaları, mobil: üst blok çok kompakt; içerik ilk ekranda görünsün */
+@media (max-width:780px){
+  .page-hero{padding:14px 0 12px}
+  .page-hero .crumbs{margin:0;font-size:12.5px}
+  .page-hero .eyebrow,.page-hero .lead,.page-hero .ph-actions,.page-hero .ph-stats{display:none}
+  .page-hero h1{font-size:1.5rem;line-height:1.1;margin:6px 0 0}
+  .page-hero + section{padding-top:var(--s-4)}
+  .page-hero + section .directory{gap:var(--s-3)}
+}
