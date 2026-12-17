@@ -52,6 +52,8 @@ SECTIONS = {
                         srcs=[('ICU_CATALOG', 'ICU_ORDER')], skip={'sepsis', 'bloodGas'},
                         lead='Vazoaktif infüzyonlar, sıvı–elektrolit, solunum ve renal replasman araçları.',
                         topics=['Yoğun bakım süreci', 'Vazoaktif tedavi', 'Sepsis', 'Sıvı ve elektrolit']),
+    'rejyonel': dict(key='anes', hub='anesthesia', title='Rejyonel Anestezi', icon='syringe', srcs=[],
+                     lead='Antitrombotik ilaç alan hastada blok zamanlaması, lokal anestezik doz hesabı ve LAST protokolü.', topics=None),
     'kan-gazi': dict(key='icu', hub='icu', title='Kan Gazı Analizi', icon=CAT_ICONS.get('bloodGas', 'droplet'),
                      srcs=[('ICU_CATALOG', 'ICU_ORDER'), ('ANESTHESIA_CATALOG', 'ANESTHESIA_ORDER')], only={'bloodGas'},
                      lead='Arter kan gazı sonuçlarının adım adım çözümlenmesi.', topics=None),
@@ -78,13 +80,14 @@ UI.update({
     'catalog.lastProtocol.subtitle': 'Lokal anestezik sistemik toksisitesi · lipid emülsiyonu dozları',
     'catalog.lastProtocol.keywords': 'last lokal anestezik sistemik toksisite lipid emülsiyonu asra nöbet kardiyak arrest rejyonel',
 })
-EXTRA = {'anes:Anestezi': [('regional', [
-    dict(id='blokZamanlama', icon='clock', cat='regional', calc='blokZamanlama', href='anestezi/blok-zamanlama/'),
-    dict(id='lokalDoz', icon='syringe', cat='regional', calc='lokalDoz', href='anestezi/lokal-anestezik-doz/'),
-    dict(id='lastProtocol', icon='siren', cat='regional', calc='lastProtocol', href='anestezi/last-protokolu/'),
+EXTRA = {'anes:Rejyonel Anestezi': [('regional', [
+    dict(id='blokZamanlama', icon='clock', cat='regional', calc='blokZamanlama', href='rejyonel/blok-zamanlama/'),
+    dict(id='lokalDoz', icon='syringe', cat='regional', calc='lokalDoz', href='rejyonel/lokal-anestezik-doz/'),
+    dict(id='lastProtocol', icon='siren', cat='regional', calc='lastProtocol', href='rejyonel/last-protokolu/'),
 ])]}
+SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'rejyonel', 'yogun-bakim', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari')}
 # Bu kategoriler kendi sayfalarına sahiptir (kategori bağlantısı doğrudan sayfaya gider).
-CAT_PAGE = {'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
+CAT_PAGE = {'regional': 'rejyonel', 'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
 
 def cat_href(c, slug, root=''):
     return f'{root}{CAT_PAGE[c]}/' if c in CAT_PAGE else f'{root}{slug}/#{SLUG[c]}'
@@ -178,7 +181,7 @@ def footer(root):
         <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span>anestezim<b>.com</b></span></a>
         <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
       </div>
-      <div><h3>Anestezi</h3><ul>{col('anestezi', 'anestezi-skorlari')}</ul></div>
+      <div><h3>Anestezi</h3><ul>{col('anestezi', 'rejyonel', 'anestezi-skorlari')}</ul></div>
       <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi')}</ul></div>
       <div><h3>Site</h3><ul>
         <li><a href="{home}#yazilar">Yazılar</a></li>
@@ -255,7 +258,7 @@ def section_page(slug, s):
         <h1>{E(s["title"])}</h1>
         <p class="lead">{E(s["lead"])}</p>
         <div class="ph-actions">
-          <a class="btn btn-{k}" href="../asistan/#{s["hub"]}">Hesaplayıcıları aç{icon("arrow-right")}</a>
+          <a class="btn btn-{k}" href="{"#" + SLUG[s["groups"][0][0]] if not s["srcs"] else "../asistan/#" + s["hub"]}">{"Araçlara git" if not s["srcs"] else "Hesaplayıcıları aç"}{icon("arrow-right")}</a>
           {konular_btn}
         </div>
       </div>
@@ -481,13 +484,13 @@ REF = {
 
 def tool_page(slug, title, lead, body, script='', wide=False):
     root = '../../'
-    return head(f'{title} — Anestezim', lead, root, slug + '/') + nav(root, 'anestezi') + f"""
+    return head(f'{title} — Anestezim', lead, root, slug + '/') + nav(root, 'rejyonel') + f"""
 <main id="icerik">
 <header class="page-hero anes">
   <div class="mesh" aria-hidden="true"></div>
   <div class="container">
-    <nav class="crumbs" aria-label="Konum"><a href="../../">Ana sayfa</a>{icon("chevron-right")}<a href="../">Anestezi</a>{icon("chevron-right")}<span aria-current="page">{E(title)}</span></nav>
-    <span class="eyebrow">Rejyonel anestezi</span>
+    <nav class="crumbs" aria-label="Konum"><a href="../../">Ana sayfa</a>{icon("chevron-right")}<a href="../">Rejyonel Anestezi</a>{icon("chevron-right")}<span aria-current="page">{E(title)}</span></nav>
+    <span class="eyebrow">Rejyonel Anestezi</span>
     <h1>{E(title)}</h1>
     <p class="lead">{E(lead)}</p>
   </div>
@@ -530,7 +533,7 @@ def local_dose_page():
       <p><a class="btn btn-ghost" href="../last-protokolu/">LAST protokolü{icon("arrow-right")}</a></p>
     </section>"""
     script = '<script src="../../assets/js/regional.js" defer></script>'
-    return tool_page('anestezi/lokal-anestezik-doz', 'Lokal anestezik doz hesaplayıcı', 'Konsantrasyon ve hacimden toplam miligram ve mg/kg, yalnızca kilo ile.', body, script)
+    return tool_page('rejyonel/lokal-anestezik-doz', 'Lokal anestezik doz hesaplayıcı', 'Konsantrasyon ve hacimden toplam miligram ve mg/kg, yalnızca kilo ile.', body, script)
 
 def last_page():
     steps = ['Enjeksiyonu durdur, yardım çağır.', 'Lipid emülsiyonunu (%20) ve LAST kitini iste.',
@@ -570,7 +573,7 @@ def last_page():
       <p class="muted small">Yönetim adımları ve lipid dozları ASRA LAST kontrol listesinin 2020 sürümüne (kaynak 3) dayanır; resmi kontrol listesi ASRA tarafından eğitim ve klinik kullanım için ücretsiz yayımlanmaktadır.</p>
       <p><a class="btn btn-ghost" href="../lokal-anestezik-doz/">Lokal anestezik doz hesaplayıcı{icon("arrow-right")}</a></p>
     </div>"""
-    return tool_page('anestezi/last-protokolu', 'LAST protokolü', 'Lokal anestezik sistemik toksisitesi: tanı, lipid emülsiyonu dozları, resüsitasyon değişiklikleri.', body)
+    return tool_page('rejyonel/last-protokolu', 'LAST protokolü', 'Lokal anestezik sistemik toksisitesi: tanı, lipid emülsiyonu dozları, resüsitasyon değişiklikleri.', body)
 
 
 def blok_zamanlama_page():
@@ -624,7 +627,7 @@ def blok_zamanlama_page():
       <p class="muted small">ASRA 5. baskının tam metni doğrulanmadığı için bu aracın kararlarında kullanılmaz.</p>
     </section>"""
     script = '<script src="../../assets/js/antikoagulan.js"></script><script src="../../assets/js/blok-zamanlama.js"></script>'
-    return tool_page('anestezi/blok-zamanlama', 'Antitrombotik ilaç ve blok zamanlaması', 'Hastanın kullandığı antikoagülan ya da antiagregan ilaca göre spinal, epidural, kateter çekme, derin ve yüzeyel blok için EVET/HAYIR ve en erken tarih-saat.', body, script, wide=True)
+    return tool_page('rejyonel/blok-zamanlama', 'Antitrombotik ilaç ve blok zamanlaması', 'Hastanın kullandığı antikoagülan ya da antiagregan ilaca göre spinal, epidural, kateter çekme, derin ve yüzeyel blok için EVET/HAYIR ve en erken tarih-saat.', body, script, wide=True)
 
 def search_json():
     seen = {}
@@ -648,9 +651,9 @@ if __name__ == '__main__':
     out = {'index.html': home_page(), '404.html': page_404()}
     for slug, s in SECTIONS.items():
         out[f'{slug}/index.html'] = section_page(slug, s)
-    out['anestezi/blok-zamanlama/index.html'] = blok_zamanlama_page()
-    out['anestezi/lokal-anestezik-doz/index.html'] = local_dose_page()
-    out['anestezi/last-protokolu/index.html'] = last_page()
+    out['rejyonel/blok-zamanlama/index.html'] = blok_zamanlama_page()
+    out['rejyonel/lokal-anestezik-doz/index.html'] = local_dose_page()
+    out['rejyonel/last-protokolu/index.html'] = last_page()
     for p, txt in out.items():
         f = ROOT / p
         f.parent.mkdir(parents=True, exist_ok=True)
