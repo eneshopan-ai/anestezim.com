@@ -288,9 +288,10 @@ footer.site a:hover{color:#fff;text-decoration:underline}
 /* Sol liste: açılır kategori ve araç paneli */
 .side li{position:relative}
 .fly{display:none;position:absolute;left:calc(100% - 4px);top:-8px;width:340px;max-height:calc(100vh - var(--nav-h) - 40px);overflow:auto;z-index:30;padding:14px;margin-left:12px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh-3)}
-.fly::before{content:"";position:absolute;left:-18px;top:0;bottom:0;width:18px}
-.side li:hover > .fly,.side li:focus-within > .fly,.side li.open > .fly{display:block}
-.side li.open > a.main,.side li:hover > a.main{background:#fff;box-shadow:var(--sh-1)}
+/* Başlık ile panel arasındaki boşluğu kapatan görünmez köprü (panel overflow:auto olduğundan köprü li üzerinde) */
+.side li.hov::after{content:"";position:absolute;top:-8px;bottom:-8px;left:100%;width:24px;z-index:29}
+html:not(.js) .side li:hover > .fly,.side li.hov > .fly,.side li:focus-within > .fly,.side li.open > .fly{display:block}
+.side li.open > a.main,html:not(.js) .side li:hover > a.main,.side li.hov > a.main{background:#fff;box-shadow:var(--sh-1)}
 .fly-all{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:var(--cs);color:var(--c) !important;font-weight:700;font-size:.9rem;text-decoration:none}
 .fly-all .ic{width:16px;height:16px}
 .fly details{border-radius:12px}
@@ -312,10 +313,9 @@ footer.site a:hover{color:#fff;text-decoration:underline}
   .side li:not(.fly-row) > .fly{display:none !important}
   .side li.fly-row{position:static}
   .side li.fly-row .fly{display:block;position:static;width:auto;max-height:none;margin:0;box-shadow:var(--sh-2)}
-  .side li.fly-row .fly::before{display:none}
+  .side li.hov::after{display:none}
   .side-fly-m{display:block;margin-top:8px}
   .side-fly-m .fly{display:block;position:static;width:auto;max-height:none;margin:0;box-shadow:var(--sh-2)}
-  .side-fly-m .fly::before{display:none}
   .side-fly-m:empty{display:none}
 }
 .side-fly-m{--c:var(--anes-ink);--cs:var(--anes-soft)}.side-fly-m.icu{--c:var(--icu-ink);--cs:var(--icu-soft)}
