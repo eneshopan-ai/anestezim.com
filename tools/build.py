@@ -124,7 +124,7 @@ def head(title, desc, root, canon, noindex=False):
 
 def nav(root, current=None):
     home = root or './'
-    items = [(f'{root}anestezi/', 'Hesaplayıcılar', 'calc'), (f'{home}#hasta', 'Hasta Bilgilendirme', None), (f'{home}#yazilar', 'Yazılar', None),
+    items = [(f'{root}anestezi/', 'Hesaplayıcılar', 'calc'), (f'{home}#yazilar', 'Yazılar', None),
              (f'{home}#hakkinda', 'Hakkında', None), (f'{home}#iletisim', 'İletişim', None)]
     cur = 'calc' if current in SECTIONS else None
     lis = '\n'.join(f'      <li><a href="{h}"{" aria-current=\"page\"" if k and k == cur else ""}>{l}</a></li>' for h, l, k in items)
@@ -154,7 +154,7 @@ def footer(root):
       <div><h3>Anestezi</h3><ul>{col('anestezi', 'anestezi-skorlari')}</ul></div>
       <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi')}</ul></div>
       <div><h3>Site</h3><ul>
-        <li><a href="{home}#hasta">Hasta bilgilendirme</a></li><li><a href="{home}#yazilar">Yazılar</a></li>
+        <li><a href="{home}#yazilar">Yazılar</a></li>
         <li><a href="{home}#hakkinda">Hakkında</a></li><li><a href="{home}#iletisim">İletişim</a></li></ul></div>
     </div>
     <div class="f-bottom"><span>© <span data-year>2026</span> anestezim.com</span><span>İkonlar: Lucide (ISC lisansı)</span></div>
@@ -315,7 +315,7 @@ def home_page():
     <div class="reveal">
       <span class="pill"><i>{len(unique)}</i>hesaplayıcı tek yerde</span>
       <h1>Ameliyathaneden yoğun bakıma, <span class="grad">hızlı ve net hesaplar.</span></h1>
-      <p class="lead">Anestezi ve yoğun bakım için doz hesaplayıcıları, klinik skorlar ve kan gazı araçları; hastalar ve yakınları için sade bilgilendirme.</p>
+      <p class="lead">Anestezi ve yoğun bakım için doz hesaplayıcıları, klinik skorlar ve kan gazı araçları.</p>
       <button class="hero-search" type="button" data-search-open aria-label="Hesaplayıcı ara">{icon("search")}<span>İlaç, skor veya hesaplayıcı ara…</span><kbd>⌘K</kbd></button>
       <div class="quick"><small>Hızlı erişim:</small>{quick}</div>
       <div class="stats">
@@ -355,19 +355,8 @@ def home_page():
   </div>
 </section>
 
-<section id="hasta" aria-labelledby="hasta-h">
+<section aria-label="Bilgilendirme notu">
   <div class="container">
-    <div class="section-head reveal"><div>
-      <span class="eyebrow" style="--c:#0369A1">Hasta ve yakınları için</span>
-      <h2 id="hasta-h">Ameliyat öncesi, sırası ve sonrası</h2>
-      <p>Her adım, kaynakları belirtilerek hekim tarafından yazılacak bir bilgilendirme sayfasına bağlanacak.</p>
-    </div></div>
-    <div class="journey">
-      <div class="step reveal"><h3>Ameliyattan önce</h3><p><span class="ph">[YER TUTUCU: Anestezi öncesi değerlendirme ve hazırlık]</span></p></div>
-      <div class="step reveal" style="--c:#0369A1"><h3>Anestezi sırasında</h3><p><span class="ph">[YER TUTUCU: Ameliyathanede neler olur]</span></p></div>
-      <div class="step reveal" style="--c:#4338CA"><h3>Uyanma ve derlenme</h3><p><span class="ph">[YER TUTUCU: Derlenme ünitesi süreci]</span></p></div>
-      <div class="step reveal" style="--c:var(--icu-ink)"><h3>Yoğun bakımda yakınınız</h3><p><span class="ph">[YER TUTUCU: Ziyaret ve bilgilendirme]</span></p></div>
-    </div>
     <aside class="notice reveal" role="note">
       <span class="n-ic">{icon("triangle-alert")}</span>
       <div><strong>Bu sitedeki bilgiler genel bilgilendirme amaçlıdır.</strong>
@@ -454,8 +443,7 @@ def search_json():
     pages = [dict(t=sec['title'], s=f"Ana başlık · {len(sec['ready'])} araç", k=sec['title'].lower() + ' bolum baslik', c='Sayfa', sec='Sayfa', u=sl + '/',
                   col='#0B7268' if sec['key'] == 'anes' else '#5B2FD6', soft='#DDF7F2' if sec['key'] == 'anes' else '#ECE6FF', ic=icon(sec['icon']), featured=False)
              for sl, sec in SECTIONS.items()]
-    pages.append(dict(t='Hasta bilgilendirme', s='Ameliyat öncesi, sırası ve sonrası', k='hasta yakini bilgilendirme ameliyat', c='Sayfa', sec='Sayfa', u='#hasta', col='#0369A1', soft='#E0F0FF', ic=icon('users'), featured=False))
-    pages[-1]['u'] = './#hasta'
+ #   pages.append(dict(t='Hasta bilgilendirme', s='Ameliyat öncesi, sırası ve sonrası', k='hasta yakini bilgilendirme ameliyat', c='Sayfa', sec='Sayfa', u='#hasta', col='#0369A1', soft='#E0F0FF', ic=icon('users'), featured=False))
     return dict(items=list(seen.values()) + pages)
 
 if __name__ == '__main__':

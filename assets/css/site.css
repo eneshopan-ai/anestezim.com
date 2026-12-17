@@ -278,3 +278,5 @@ footer.site a:hover{color:#fff;text-decoration:underline}
 
 /* Ana sayfa: sol ana başlık listesi */
 .home-dir{align-items:start}.home-dir .side{top:calc(var(--nav-h) + 24px)}.home-dir > .hero-grid{min-width:0;grid-template-columns:1fr}.home-dir .showcase{display:none}@media (min-width:1640px){.home-dir > .hero-grid{grid-template-columns:1.1fr .9fr}.home-dir .showcase{display:block}}
+
+.hero .container.home-dir{max-width:none;padding-left:clamp(16px,2vw,32px);padding-right:clamp(16px,3vw,48px)}.home-dir{grid-template-columns:260px 1fr}@media (max-width:960px){.home-dir{grid-template-columns:1fr}}.home-dir > .hero-grid{max-width:1180px}
