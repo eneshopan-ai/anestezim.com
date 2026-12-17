@@ -33,11 +33,11 @@ COL = {
     'infusion': ('#0B7268', '#DDF7F2'), 'emergency': ('#BE123C', '#FFE4EA'), 'neuromuscular': ('#9A4B00', '#FEF0D7'),
     'vasoactive': ('#5B2FD6', '#ECE6FF'), 'fluids': ('#0369A1', '#E0F0FF'), 'airway': ('#047857', '#D8F7E8'),
     'renal': ('#A8380A', '#FFEADB'), 'sepsis': ('#A21CAF', '#FBE6FF'), 'scores': ('#4338CA', '#E3E7FF'),
-    'electrolyte': ('#0E7490', '#D6F5FA'), 'bloodGas': ('#1D4ED8', '#DFE9FF'),
+    'electrolyte': ('#0E7490', '#D6F5FA'), 'bloodGas': ('#1D4ED8', '#DFE9FF'), 'regional': ('#0A6E8A', '#DBF2F8'),
 }
 SLUG = {'infusion': 'infuzyon', 'emergency': 'acil', 'neuromuscular': 'noromuskuler', 'vasoactive': 'vazoaktif',
         'fluids': 'sivi-kan', 'airway': 'havayolu', 'renal': 'renal', 'sepsis': 'yogun-bakim-skorlari',
-        'scores': 'skorlar', 'electrolyte': 'sivi-elektrolit', 'bloodGas': 'kan-gazi'}
+        'scores': 'skorlar', 'electrolyte': 'sivi-elektrolit', 'bloodGas': 'kan-gazi', 'regional': 'rejyonel'}
 FEATURED = {'propofolInfusion', 'remifentanilInfusion', 'sugammadexReversal', 'localAnestheticMax',
             'norepinephrineInfusion', 'bloodGasAnalysis', 'sofaScore', 'hyponatremiaCorrection'}
 
@@ -62,6 +62,23 @@ SECTIONS = {
                                  srcs=[('ICU_CATALOG', 'ICU_ORDER')], only={'sepsis'},
                                  lead='Sepsis, organ disfonksiyonu, erken uyarı ve diğer yoğun bakım skorları.', topics=None),
 }
+
+# Rejyonel anestezi araçları: eneshopan-ai/claude-i-in (Blok Atlası) deposundan taşındı.
+# Bunlar asistan kataloğunda değil, kendi statik sayfalarındadır (tools/regional.py üretir). calc alanı yalnızca "hazır" işaretidir.
+CAT_ICONS['regional'] = 'syringe'
+UI.update({
+    'category.regional': 'Rejyonel anestezi',
+    'catalog.lokalDoz.title': 'Lokal anestezik doz hesaplayıcı',
+    'catalog.lokalDoz.subtitle': 'Konsantrasyon ve hacimden mg ve mg/kg · kilo ile',
+    'catalog.lokalDoz.keywords': 'lokal anestezik bupivakain levobupivakain ropivakain lidokain mepivakain prilokain mg mg/kg blok rejyonel doz',
+    'catalog.lastProtocol.title': 'LAST protokolü',
+    'catalog.lastProtocol.subtitle': 'Lokal anestezik sistemik toksisitesi · lipid emülsiyonu dozları',
+    'catalog.lastProtocol.keywords': 'last lokal anestezik sistemik toksisite lipid emülsiyonu asra nöbet kardiyak arrest rejyonel',
+})
+EXTRA = {'anes:Anestezi': [('regional', [
+    dict(id='lokalDoz', icon='syringe', cat='regional', calc='lokalDoz', href='anestezi/lokal-anestezik-doz/'),
+    dict(id='lastProtocol', icon='siren', cat='regional', calc='lastProtocol', href='anestezi/last-protokolu/'),
+])]}
 # Bu kategoriler kendi sayfalarına sahiptir (kategori bağlantısı doğrudan sayfaya gider).
 CAT_PAGE = {'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
 
@@ -77,10 +94,16 @@ for s in SECTIONS.values():
             g = [x for x in items if x['cat'] == c]
             if g:
                 s['groups'].append((c, g))
+    for c, extra in EXTRA.get(s['key'] + ':' + s['title'], []):
+        s['items'] += extra
+        s['groups'].append((c, extra))
     s['ready'] = [x for x in s['items'] if x['calc']]
 
 def t(key, default=''):
     return UI.get(key, default)
+
+def tool_href(x, root):
+    return root + (x['href'] if x.get('href') else 'asistan/#c-' + x['calc'])
 
 def tool_card(x, root):
     c, cs = COL[x['cat']]
@@ -88,7 +111,7 @@ def tool_card(x, root):
     q = E(' '.join([title, sub, t(f"catalog.{x['id']}.keywords"), t('category.' + x['cat'])]))
     inner = f'<span class="ti">{icon(x["icon"])}</span><span><b>{E(title)}</b><small>{E(sub)}</small></span>'
     if x['calc']:
-        return f'<a class="tool" href="{root}asistan/#c-{x["calc"]}" style="--c:{c};--cs:{cs}" data-q="{q}">{inner}{icon("arrow-right", "ic go")}</a>'
+        return f'<a class="tool" href="{tool_href(x, root)}" style="--c:{c};--cs:{cs}" data-q="{q}">{inner}{icon("arrow-right", "ic go")}</a>'
     return f'<div class="tool soon" style="--c:{c};--cs:{cs}" data-q="{q}" aria-disabled="true">{inner}<span class="soon-b">{E(t("common.comingSoon", "Yakında"))}</span></div>'
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
@@ -179,7 +202,7 @@ def fly(sl, sec, root):
     one = len(gs) == 1
     det = ''.join(
         f'<details{" open" if one else ""} style="--c:{COL[c][0]};--cs:{COL[c][1]}"><summary><span class="gi">{icon(CAT_ICONS.get(c, "circle-dot"))}</span>{E(t("category." + c))}<em>{len(es)}</em>{icon("chevron-down", "ic chev")}</summary>'
-        f'<ul>{"".join(f"<li><a href=\"{root}asistan/#c-{x[chr(99)+chr(97)+chr(108)+chr(99)]}\">{E(t(chr(99)+chr(97)+chr(116)+chr(97)+chr(108)+chr(111)+chr(103)+chr(46)+x[chr(105)+chr(100)]+chr(46)+chr(116)+chr(105)+chr(116)+chr(108)+chr(101)))}</a></li>" for x in es)}</ul></details>'
+        f'<ul>{"".join("<li><a href=\"" + tool_href(x, root) + "\">" + E(t("catalog." + x["id"] + ".title")) + "</a></li>" for x in es)}</ul></details>'
         for c, es in gs)
     return (f'<div class="fly" role="group" aria-label="{E(sec["title"])} araçları"><a class="fly-all" href="{root}{sl}/">{E(sec["title"])} sayfasına git{icon("arrow-right")}</a>{det}</div>')
 
@@ -441,6 +464,110 @@ def page_404():
 </main>
 ''' + footer(root)
 
+
+# ---------------------------------------------------------------- Rejyonel araç sayfaları
+# İçerik, metinler, dozlar ve kaynaklar eneshopan-ai/claude-i-in/blok-atlasi (Tools.tsx, references.ts) dosyalarından
+# değiştirilmeden alınmıştır. Burada yeni tıbbi içerik yazılmaz.
+REF = {
+    'rosenberg2004': ('Rosenberg PH, Veering BT, Urmey WF. Maximum recommended doses of local anesthetics: a multifactorial concept. Reg Anesth Pain Med. 2004;29(6):564–575.', 'https://doi.org/10.1016/j.rapm.2004.08.003'),
+    'neal2018': ('Neal JM, Barrington MJ, Fettiplace MR, et al. The Third American Society of Regional Anesthesia and Pain Medicine Practice Advisory on Local Anesthetic Systemic Toxicity: executive summary 2017. Reg Anesth Pain Med. 2018;43(2):113–123.', 'https://rapm.bmj.com/content/43/2/113'),
+    'barrington2013': ('Barrington MJ, Kluger R. Ultrasound guidance reduces the risk of local anesthetic systemic toxicity following peripheral nerve blockade. Reg Anesth Pain Med. 2013;38(4):289–299.', 'https://rapm.bmj.com/content/38/4/289'),
+    'neal2021': ('Neal JM, Neal EJ, Weinberg GL. American Society of Regional Anesthesia and Pain Medicine Local Anesthetic Systemic Toxicity checklist: 2020 version. Reg Anesth Pain Med. 2021;46(1):81.', 'https://rapm.bmj.com/content/46/1/81'),
+}
+
+def tool_page(slug, title, lead, body, script=''):
+    root = '../../'
+    return head(f'{title} — Anestezim', lead, root, slug + '/') + nav(root, 'anestezi') + f"""
+<main id="icerik">
+<header class="page-hero anes">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="container">
+    <nav class="crumbs" aria-label="Konum"><a href="../../">Ana sayfa</a>{icon("chevron-right")}<a href="../">Anestezi</a>{icon("chevron-right")}<span aria-current="page">{E(title)}</span></nav>
+    <span class="eyebrow">Rejyonel anestezi</span>
+    <h1>{E(title)}</h1>
+    <p class="lead">{E(lead)}</p>
+  </div>
+</header>
+<section style="--c:var(--anes-ink)">
+  <div class="container tool-page">
+{body}
+  </div>
+</section>
+</main>
+""" + footer(root).replace('</body>', script + '</body>')
+
+def cite(k): return f'<a href="{REF[k][1]}" target="_blank" rel="noopener noreferrer">'
+
+def local_dose_page():
+    agents = ['Bupivakain', 'Levobupivakain', 'Ropivakain', 'Lidokain', 'Mepivakain', 'Prilokain']
+    opts = ''.join(f'<option{" selected" if a == "Ropivakain" else ""}>{a}</option>' for a in agents)
+    body = f"""    <section class="card calc" id="hesap">
+      <h2>Lokal anestezik doz hesaplayıcı</h2>
+      <p class="muted">Konsantrasyon ve hacimden toplam miligram ve mg/kg hesaplar. Bilateral bloklarda dozlar toplanır. Yalnızca kilo gerekir; yaş ve boy istenmez.</p>
+      <div class="form-grid">
+        <div class="field"><label for="agent">Ajan</label><select id="agent">{opts}</select></div>
+        <div class="grid-2">
+          <div class="field"><label for="pct">Konsantrasyon (%)</label><input id="pct" inputmode="decimal" value="0.375" autocomplete="off"></div>
+          <div class="field"><label for="vol">Hacim / taraf (mL)</label><input id="vol" inputmode="decimal" value="20" autocomplete="off"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="kg">Ağırlık (kg)</label><input id="kg" inputmode="decimal" value="70" autocomplete="off"></div>
+          <div class="field"><span class="lbl" id="sd-l">Taraf</span>
+            <div class="seg" role="group" aria-labelledby="sd-l"><button type="button" data-sides="1" aria-pressed="true">Tek</button><button type="button" data-sides="2" aria-pressed="false">Bilateral</button></div></div>
+        </div>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="metric"><span>Toplam doz</span><b id="r-mg">—</b><span id="r-sub">değerleri girin</span></div>
+        <div class="metric"><span>Ağırlığa göre</span><b id="r-kg">—</b><span>mg/kg</span></div>
+      </div>
+      <div class="callout warn"><strong>Sabit bir "maksimum doz" yoktur</strong>
+        Ders kitaplarındaki maksimum doz önerileri kanıta dayalı değildir; güvenli doz bloğun yerine (emilim hızı) ve hastaya ait faktörlere (yaş, kalp/karaciğer/böbrek fonksiyonu, gebelik, kas kütlesi) göre belirlenmelidir. Kurumunuzun protokolünü esas alın. {cite('rosenberg2004')}Rosenberg ve ark., 2004</a></div>
+      <p class="muted small">Formül: mg/mL = % × 10; toplam mg = mg/mL × hacim × taraf sayısı; mg/kg = toplam mg ÷ ağırlık. Kaynak: <a href="{REF['rosenberg2004'][1]}" target="_blank" rel="noopener noreferrer">{E(REF['rosenberg2004'][0])}</a></p>
+      <p><a class="btn btn-ghost" href="../last-protokolu/">LAST protokolü{icon("arrow-right")}</a></p>
+    </section>"""
+    script = '<script src="../../assets/js/regional.js" defer></script>'
+    return tool_page('anestezi/lokal-anestezik-doz', 'Lokal anestezik doz hesaplayıcı', 'Konsantrasyon ve hacimden toplam miligram ve mg/kg, yalnızca kilo ile.', body, script)
+
+def last_page():
+    steps = ['Enjeksiyonu durdur, yardım çağır.', 'Lipid emülsiyonunu (%20) ve LAST kitini iste.',
+             'Havayolu yönetimi: %100 oksijen ile ventilasyon; hipoksi ve asidozu önle.',
+             'Nöbet kontrolü: benzodiazepin tercih edilir. Kardiyovasküler instabilite varsa propofolden kaçın.',
+             'Kardiyak arrestte KPR başlat; epinefrini düşük dozlarda (≤1 µg/kg) kullan; vazopressin, kalsiyum kanal blokerleri, beta blokerler ve lokal anesteziklerden kaçın.',
+             'Lipid emülsiyonu bolus ve infüzyonunu başlat (aşağıdaki doz tablosu).',
+             'En yakın kardiyopulmoner bypass / ECMO olanağı olan merkezi bilgilendir.',
+             'İzlem: kardiyovasküler olay sonrası en az 4–6 saat, yalnızca sınırlı SSS bulguları sonrası en az 2 saat.']
+    chk = ''.join(f'<li><label><input type="checkbox"><span>{E(x)}</span></label></li>' for x in steps)
+    refs = ''.join(f'<li><span class="n">{i+1}</span><span>{E(REF[k][0])}<br><a class="verify" href="{REF[k][1]}" target="_blank" rel="noopener noreferrer">Doğrula</a></span></li>'
+                   for i, k in enumerate(['neal2018', 'barrington2013', 'neal2021']))
+    body = f"""    <div class="callout danger"><strong>Acil durum</strong> Bu sayfa kurumunuzun LAST protokolünün ve ASRA kontrol listesinin yerine geçmez; hızlı başvuru içindir.</div>
+    <div class="card prose">
+      <h2>Belirti ve bulgular</h2>
+      <ul>
+        <li>SSS: perioral uyuşma, metalik tat, kulak çınlaması, ajitasyon, konfüzyon, nöbet, bilinç kaybı.</li>
+        <li>Kardiyovasküler: başlangıçta hipertansiyon/taşikardi; ardından bradikardi, hipotansiyon, ileti bozuklukları, ventriküler aritmi, asistoli.</li>
+        <li>Güncel olgu bildirimleri gecikmiş başlangıca doğru bir eğilim gösterir (ultrason rehberliği, infiltrasyon teknikleri ve sürekli infüzyonlar); küçük vücut yapısı ve sarkopeni riski artırır.<sup class="cite">{cite('neal2018')}1</a></sup></li>
+      </ul>
+      <h2>Yönetim kontrol listesi</h2>
+      <ul class="checklist">{chk}</ul>
+      <h2>%20 lipid emülsiyonu</h2>
+      <dl class="facts">
+        <div class="fact"><dt>&gt; 70 kg</dt><dd>100 mL bolus (2–3 dk), ardından 200–250 mL infüzyon (15–20 dk)</dd></div>
+        <div class="fact"><dt>&lt; 70 kg</dt><dd>1,5 mL/kg bolus (yağsız vücut ağırlığı, 2–3 dk), ardından 0,25 mL/kg/dk infüzyon</dd></div>
+        <div class="fact"><dt>Stabil değilse</dt><dd>Bolus 1–2 kez tekrarlanabilir, infüzyon hızı iki katına çıkarılabilir. Toplam üst sınır yaklaşık 12 mL/kg.</dd></div>
+      </dl>
+      <p class="muted">Propofol lipid emülsiyonunun yerine kullanılamaz.</p>
+      <h2>Önleme</h2>
+      <ul>
+        <li>Bloğa ve hastaya uygun en düşük etkili doz; aspirasyon ve fraksiyone enjeksiyon; enjeksiyon sırasında ve sonrasında hasta ile iletişim ve monitörizasyon.</li>
+        <li>Ultrason rehberliği: ANZ bölgesel anestezi kayıt verilerinde (25.336 periferik blok) LAST sıklığı 1000 blokta 0,87 bulunmuş ve ultrason kullanımı daha düşük LAST sıklığıyla ilişkili saptanmıştır.<sup class="cite">{cite('barrington2013')}2</a></sup></li>
+      </ul>
+      <h2>Kaynakça</h2>
+      <ol class="ref-list">{refs}</ol>
+      <p class="muted small">Yönetim adımları ve lipid dozları ASRA LAST kontrol listesinin 2020 sürümüne (kaynak 3) dayanır; resmi kontrol listesi ASRA tarafından eğitim ve klinik kullanım için ücretsiz yayımlanmaktadır.</p>
+      <p><a class="btn btn-ghost" href="../lokal-anestezik-doz/">Lokal anestezik doz hesaplayıcı{icon("arrow-right")}</a></p>
+    </div>"""
+    return tool_page('anestezi/last-protokolu', 'LAST protokolü', 'Lokal anestezik sistemik toksisitesi: tanı, lipid emülsiyonu dozları, resüsitasyon değişiklikleri.', body)
+
 def search_json():
     seen = {}
     for slug, s in SECTIONS.items():
@@ -451,7 +578,7 @@ def search_json():
                 continue
             seen[x['calc']] = dict(t=t(f"catalog.{x['id']}.title"), s=t(f"catalog.{x['id']}.subtitle"),
                                    k=t(f"catalog.{x['id']}.keywords"), c=t('category.' + x['cat']), sec=s['title'],
-                                   u=f"asistan/#c-{x['calc']}", col=c, soft=cs, ic=icon(x['icon']),
+                                   u=x.get('href') or f"asistan/#c-{x['calc']}", col=c, soft=cs, ic=icon(x['icon']),
                                    featured=x['calc'] in FEATURED)
     pages = [dict(t=sec['title'], s=f"Ana başlık · {len(sec['ready'])} araç", k=sec['title'].lower() + ' bolum baslik', c='Sayfa', sec='Sayfa', u=sl + '/',
                   col='#0B7268' if sec['key'] == 'anes' else '#5B2FD6', soft='#DDF7F2' if sec['key'] == 'anes' else '#ECE6FF', ic=icon(sec['icon']), featured=False)
@@ -463,6 +590,8 @@ if __name__ == '__main__':
     out = {'index.html': home_page(), '404.html': page_404()}
     for slug, s in SECTIONS.items():
         out[f'{slug}/index.html'] = section_page(slug, s)
+    out['anestezi/lokal-anestezik-doz/index.html'] = local_dose_page()
+    out['anestezi/last-protokolu/index.html'] = last_page()
     for p, txt in out.items():
         f = ROOT / p
         f.parent.mkdir(parents=True, exist_ok=True)
