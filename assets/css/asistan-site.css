@@ -77,8 +77,11 @@ body[data-sx-sec="icu"] .sx-hero{--sx-sec:var(--sx-icu);--sx-sec-ink:var(--sx-ic
 .topbar{top:var(--sx-nav-h);margin-inline:0;padding:12px 0;background:color-mix(in srgb,var(--bg) 88%,transparent);justify-content:flex-start}
 .topbar .title{text-align:left;font-size:18px;letter-spacing:-.01em}
 .topbar .left{min-width:0}
-.home-head h1{display:none}
-.home-head{padding-top:4px}
+/* Uygulama benzeri öğeler sitede gösterilmez: tarih/başlık, hasta listesi ve hesap/giriş düğmeleri */
+.home-head{display:none}
+[data-act="add-to-patient"],[data-act^="acct-"]{display:none!important}
+/* Tercihler: yalnızca dil, görünüm ve hesaplama varsayılanları kalır (Hesap, Veri, Hakkında kartları gizli) */
+body[data-sx-view="settings"] .page > .card:nth-last-child(-n+3){display:none}
 
 /* ---------- Alt bilgi (site ile aynı koyu bant) ---------- */
 .sx-footer{position:relative;z-index:1;margin-top:80px;background:#0B1324;color:#C5CDDB;padding:64px 0 32px;font:400 .9375rem/1.7 var(--font-body)}

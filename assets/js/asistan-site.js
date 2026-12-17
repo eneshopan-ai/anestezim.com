@@ -22,6 +22,7 @@
     document.querySelectorAll('.sx-menu a[data-sec]').forEach(function(a){if(a.getAttribute('data-sec')===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     document.body.classList.toggle('sx-inner',h!=='home');
     document.body.setAttribute('data-sx-sec',k);
+    document.body.setAttribute('data-sx-view',h);
     tabs.forEach(function(a){if(a.getAttribute('data-tab')===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   }
   mark();window.addEventListener('hashchange',mark);
