@@ -77,6 +77,40 @@
   // ---------------------------------------------------------------- Sonuç
   var ACIKLAMA = { evet: 'Girişim şu an yapılabilir.', hayir: 'Girişim şu an yapılamaz.', laboratuvarGerekli: 'Laboratuvar hedefi sağlanmalı.', onerilmez: 'Kılavuz bu girişimi önermez.' };
 
+  // Laboratuvar hedefleri: yalnızca rejyonel/docs/kural-tablosu.md Bölüm 2'deki (ESAIC/ESRA 2022, Tablo 3, R1–R19) değerlerden.
+  // Yalnızca açıklama metnidir; karar motoru bu tabloyu kullanmaz. Tabloda sayı yoksa "tanımlı değil" yazılır, uydurulmaz.
+  var KAYNAK_LAB = 'ESAIC/ESRA 2022, Tablo 3';
+  var LAB_VKA = { test: 'INR', hedef: 'INR normal (ör. 1,1); seçilmiş hastada <1,5 kabul edilebilir', ok: 'INR normal aralıkta ise girişim yapılabilir.', yok: 'INR hedefin üzerindeyse girişim yapılmaz; INR normale dönene dek beklenir.', kaynak: KAYNAK_LAB + ', R1 (kanıt 1C/2C)' };
+  var LAB_DOAK = { test: 'DXA düzeyi (alternatif: anti-Xa)', hedef: '<30 ng/mL (alternatif: anti-Xa ≤0,1 IU/mL)', kosul: 'Yüksek doz ve CrCl <30 mL/dk.', ok: 'Düzey <30 ng/mL ise girişim yapılabilir.', yok: 'Düzey 30 ng/mL ve üzerindeyse (hedef sağlanmadıysa) girişim yapılmaz.', kaynak: KAYNAK_LAB + ', R4 (kanıt 1C/2C)' };
+  var LAB = {
+    varfarin: LAB_VKA, asenokumarol: LAB_VKA, fenprokumon: LAB_VKA, fluindion: LAB_VKA,
+    rivaroksaban: LAB_DOAK, apiksaban: LAB_DOAK, edoksaban: LAB_DOAK,
+    dabigatran: { test: 'DTI düzeyi (alternatif: trombin zamanı)', hedef: '<30 ng/mL (alternatif: trombin zamanı normal; değer kural tablosunda tanımlı değil)', kosul: 'Yüksek doz ve CrCl <50 mL/dk.', ok: 'Düzey <30 ng/mL ise girişim yapılabilir.', yok: 'Düzey 30 ng/mL ve üzerindeyse (hedef sağlanmadıysa) girişim yapılmaz.', kaynak: KAYNAK_LAB + ', R4 (kanıt 1C/2C)' },
+    fraksiyoneHeparin: { test: 'aPTT, anti-Xa ya da ACT', hedef: 'Normal aralık (sayısal eşik kural tablosunda tanımlı değil; yerel laboratuvarın normal aralığı)', kosul: 'Yüksek doz.', ok: 'Seçilen test normal aralıktaysa girişim yapılabilir.', yok: 'Test normal aralığın dışındaysa girişim yapılmaz.', kaynak: KAYNAK_LAB + ', R10 (kanıt 2C)' },
+    fondaparinuks: { test: 'Kalibre anti-Xa', hedef: '≤0,1 IU/mL', kosul: 'Yüksek doz: kılavuz önermez; kaçınılamıyorsa.', ok: 'Anti-Xa ≤0,1 IU/mL ise (kaçınılamıyorsa) girişim yapılabilir.', yok: 'Anti-Xa 0,1 IU/mL üzerindeyse girişim yapılmaz.', kaynak: KAYNAK_LAB + ', R13 (kanıt 1C/2C)' },
+    dmah: { test: 'Anti-Xa', hedef: '≤0,1 IU/mL', kosul: 'Yüksek doz (24 sa; CrCl <30 ise 48 sa) ya da laboratuvar hedefi.', ok: 'Anti-Xa ≤0,1 IU/mL ise girişim yapılabilir.', yok: 'Anti-Xa 0,1 IU/mL üzerindeyse girişim yapılmaz.', kaynak: KAYNAK_LAB + ', R7 (kanıt 1C)' },
+    aspirin: { test: 'Trombosit fonksiyon testi (gerekirse)', hedef: 'Hedef değer kural tablosunda tanımlı değil', ok: null, yok: null, kaynak: KAYNAK_LAB + ', R16 (kanıt 1C/2C)' },
+    klopidogrel: { test: 'Laboratuvar hedefi (gerekirse)', hedef: 'Test ve hedef değer kural tablosunda tanımlı değil', ok: null, yok: null, kaynak: KAYNAK_LAB + ', R17 (kanıt 1C/2C)' },
+    prasugrel: { test: 'Laboratuvar hedefi (gerekirse)', hedef: 'Test ve hedef değer kural tablosunda tanımlı değil', ok: null, yok: null, kaynak: KAYNAK_LAB + ', R17 (kanıt 1C/2C)' },
+    tikagrelor: { test: 'Laboratuvar hedefi (gerekirse)', hedef: 'Test ve hedef değer kural tablosunda tanımlı değil', ok: null, yok: null, kaynak: KAYNAK_LAB + ', R17 (kanıt 1C/2C)' }
+  };
+  function labHTML(g) {
+    var l = LAB[g.ilac]; if (!l) return '';
+    return '<div class="bz-lab"><h4>Laboratuvar hedefi</h4><dl><dt>Test</dt><dd>' + esc(l.test) + '</dd><dt>Hedef</dt><dd><b>' + esc(l.hedef) + '</b></dd>' +
+      (l.kosul ? '<dt>Ne zaman</dt><dd>' + esc(l.kosul) + '</dd>' : '') +
+      (l.ok ? '<dt class="ok">Yapılabilir</dt><dd>' + esc(l.ok) + '</dd>' : '') + (l.yok ? '<dt class="yok">Yapılamaz</dt><dd>' + esc(l.yok) + '</dd>' : '') +
+      '</dl><small>' + esc(l.kaynak) + '</small></div>';
+  }
+  function labOzet(k) {
+    var seen = {}, h = '';
+    k.ilacKararlari.forEach(function (x) {
+      if (x.durum !== 'laboratuvarGerekli' && x.durum !== 'onerilmez') return;
+      var l = LAB[x.kayit.ilac]; if (!l || seen[x.kayit.ilac]) return; seen[x.kayit.ilac] = 1;
+      h += '<li><b>' + esc(A.ILAC[x.kayit.ilac].ad) + ':</b> ' + esc(l.test) + ' → ' + esc(l.hedef) + '</li>';
+    });
+    return h ? '<ul class="bz-labozet">' + h + '</ul>' : '';
+  }
+
   function ilerleme(k, simdi) {
     if (k.durum === 'evet') return 1;
     if (k.durum === 'onerilmez') return 0;
@@ -103,7 +137,7 @@
     var p = Math.round(ilerleme(k, simdi) * 100);
     return '<div class="bz-hero ' + k.durum + '" role="status" aria-live="polite">' +
       '<span class="bz-gir">' + esc(A.GIRISIM[k.girisim].kisa) + '</span>' +
-      '<h2>' + A.DURUM_BASLIK[k.durum] + '</h2><p>' + ACIKLAMA[k.durum] + '</p>' +
+      '<h2>' + A.DURUM_BASLIK[k.durum] + '</h2><p>' + ACIKLAMA[k.durum] + '</p>' + ((k.durum === 'laboratuvarGerekli' || k.durum === 'onerilmez') ? labOzet(k) : '') +
       '<div class="bz-bar" aria-hidden="true"><i style="width:' + p + '%"></i></div>' + alt + '</div>';
   }
 
@@ -120,8 +154,9 @@
       }
     }
     var det = '';
+    if (kk && (kk.durum === 'laboratuvarGerekli' || kk.durum === 'onerilmez')) det += labHTML(g);
     if (kk) {
-      det = '<details class="bz-det"><summary>Gerekçe ve kaynak</summary><div class="bz-detay"><p>' + esc(kk.gerekce) + '</p>';
+      det += '<details class="bz-det"><summary>Gerekçe ve kaynak</summary><div class="bz-detay"><p>' + esc(kk.gerekce) + '</p>';
       if (s) {
         det += '<p class="bz-s">' + esc(s.aciklama) + '</p>';
         s.uyarilar.forEach(function (u) { det += '<p class="bz-w">' + esc(u) + '</p>'; });

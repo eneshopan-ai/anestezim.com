@@ -467,3 +467,13 @@ html,body,a,button,summary,label,input,select,[role="button"]{touch-action:manip
 }
 .fly.flat ul{margin:2px 0 0;padding:0;border-left:0}
 .fly.flat ul a{font-size:.95rem;font-weight:700;color:var(--ink);padding:10px 12px}
+
+/* Blok zamanlama: laboratuvar hedefi */
+.bz-labozet{list-style:none;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.16);font-size:.92rem;line-height:1.45;display:grid;gap:6px}
+.bz-lab{border:1px solid #F0D3A6;background:#FFF8EC;border-radius:14px;padding:12px 14px}
+.bz-lab h4{margin:0 0 8px;font:800 .8rem var(--f-sans);letter-spacing:.06em;text-transform:uppercase;color:#9A4B00}
+.bz-lab dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.9rem}
+.bz-lab dt{font-weight:700;color:var(--ink-3)}.bz-lab dd{margin:0;color:var(--ink)}
+.bz-lab dt.ok{color:#047857}.bz-lab dt.yok{color:#BE123C}
+.bz-lab small{display:block;margin-top:8px;color:var(--ink-3)}
+@media (max-width:480px){.bz-lab dl{grid-template-columns:1fr;gap:2px}.bz-lab dt{margin-top:6px}}
