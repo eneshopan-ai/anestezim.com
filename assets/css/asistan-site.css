@@ -138,3 +138,6 @@ body.sx-inner .sx-crumbs{margin-bottom:8px}
 }
 /* Uzun araç adları kesilmesin, iki satıra insin */
 .topbar .title{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;text-align:left;text-wrap:balance}
+
+/* Çift dokunmayla yakınlaştırmayı kapat (sıkıştırarak zoom açık kalır) */
+html,body,a,button,summary,label,input,select,[role="button"]{touch-action:manipulation}

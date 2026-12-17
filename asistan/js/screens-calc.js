@@ -866,9 +866,16 @@
 
   // ================================================================ 10) Arter kan gazı
   function bloodGasScreen() {
-    const key = 'bloodgas.state.v1';
+    const key = 'bloodgas.state.v2';
     const E = AA.BloodGasEngine;
-    const values = Object.assign(E.defaults(), AA.State.load(key, {}));
+    // Sayısal alanlar boş başlar (varsayılan değer gösterilmez); motor boş alanda referans değeri kullanır.
+    const blank = () => {
+      const d = E.defaults();
+      AA.BLOODGAS_FIELDS.forEach(f => { if (f.input.type === 'numeric') d[f.key] = null; });
+      return d;
+    };
+    const values = Object.assign(blank(), AA.State.load(key, {}));
+    const ready = () => ['ph', 'paco2', 'hco3'].every(k => values[k] != null && isFinite(values[k]));
     const ui = { advanced: false };
     const persist = () => AA.State.save(key, values);
     const tint = 'tertiary';
@@ -891,6 +898,9 @@
         (ui.advanced ? adv.map(fieldRow).join('') : ''));
     };
     const results = () => {
+      if (!ready()) {
+        return card(sectionHeader({ title: T('bg.emptyTitle'), subtitle: T('bg.emptyBody'), icon: 'pencil', tint }));
+      }
       const out = output();
       const steps = card(sectionHeader({ title: T('bg.stepsTitle'), subtitle: T('bg.stepsSubtitle'), icon: 'list-ordered', tint }) +
         '<div class="steps-list">' + out.steps.map(st => '<div class="gstep" style="' + tintStyle(st.tint) + '"><span class="n">' + st.index + '</span><div class="gt"><small>' + esc(T('bg.step' + st.index + '.title')) + '</small><b>' + esc(st.summary) + '</b><span>' + esc(st.detail) + '</span></div></div>').join('') + '</div>' +
@@ -914,14 +924,14 @@
           extra: '<div class="badges">' + badge(T('bg.normalPh'), tint) + badge(T('bg.normalPaco2'), tint) + badge(T('bg.normalHco3'), tint) + '</div>' }) +
         inputs() + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' +
         card(sectionHeader({ title: T('bg.checklistTitle'), icon: 'list-checks', tint }) + '<div style="display:flex;flex-direction:column;gap:8px">' + [1, 2, 3, 4, 5].map(n => '<div style="display:flex;gap:8px;font-size:12.5px;color:var(--textSecondary)"><span style="color:var(--textTertiary)">' + icon('clipboard-check') + '</span><span>' + esc(T('bg.check' + n)) + '</span></div>').join('') + '</div>') +
-        region('warnings', UI.warningsCard(output().warnings)) + shareButton() + UI.footnote(T('bg.reference'), 'book-open'),
-      regions: { out: results, warnings: () => UI.warningsCard(output().warnings) },
+        region('warnings', ready() ? UI.warningsCard(output().warnings) : '') + shareButton() + UI.footnote(T('bg.reference'), 'book-open'),
+      regions: { out: results, warnings: () => ready() ? UI.warningsCard(output().warnings) : '' },
       get(p) { return values[p]; },
-      set(p, v) { values[p] = v == null ? 0 : v; persist(); },
+      set(p, v) { values[p] = v == null ? null : v; persist(); },
       act: {
         pick(el) { values[el.getAttribute('data-item')] = Number(el.getAttribute('data-value')); persist(); AA.App.render(); },
         advanced() { ui.advanced = !ui.advanced; AA.App.render(); },
-        reset() { Object.assign(values, E.defaults()); persist(); AA.App.render(); },
+        reset() { Object.assign(values, blank()); persist(); AA.App.render(); },
         share() { UI.share(shareText()); }
       }
     };

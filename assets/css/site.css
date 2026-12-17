@@ -437,3 +437,18 @@ footer.site .brand .bt small{color:#B9C4D6}
 .bz-ilac-b{flex-wrap:wrap}
 .bz-sil{margin-left:auto;border:1px solid var(--line);background:#fff;padding:6px 12px}
 .bz-bos{padding:14px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+
+/* Hakkında: App Store uygulamaları */
+.apps-wrap{margin-top:var(--s-7)}
+.apps-wrap h3{margin:0 0 var(--s-4);font:800 1.25rem var(--f-display);color:var(--ink)}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4)}
+@media (max-width:900px){.apps{grid-template-columns:1fr}}
+.app{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r-lg,20px);background:#fff;border:1px solid var(--line);box-shadow:var(--sh-1);color:var(--ink);text-decoration:none;transition:box-shadow var(--d-fast),transform var(--d-fast)}
+.app:hover{box-shadow:var(--sh-2);transform:translateY(-2px)}
+.app img{width:64px;height:64px;border-radius:15px;flex:none;box-shadow:0 4px 12px -4px rgba(10,30,50,.35)}
+.app span{min-width:0;flex:1}.app b{display:block;font-size:1rem;line-height:1.25}.app small{display:block;margin-top:3px;color:var(--ink-3);font-size:.85rem;line-height:1.35}
+.app .go{width:18px;height:18px;color:var(--ink-3);flex:none}
+
+/* Çift dokunmayla yakınlaştırmayı kapat (sıkıştırarak zoom açık kalır) */
+html,body,a,button,summary,label,input,select,[role="button"]{touch-action:manipulation}
+.cta-band .c-item a{color:#fff;font-weight:700;font-size:1.05rem;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}

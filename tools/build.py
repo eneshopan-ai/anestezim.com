@@ -448,6 +448,14 @@ def home_page():
       <p><span class="ph">[YER TUTUCU: Çalıştığı kurum]</span> · <span class="ph">[YER TUTUCU: Eğitim ve yayınlar]</span></p>
     </div>
   </div>
+  <div class="container apps-wrap reveal">
+    <h3>App Store'daki uygulamalarım</h3>
+    <div class="apps">
+      <a class="app" href="https://apps.apple.com/tr/app/yandal-anestezi-ydus-haz%C4%B1rl%C4%B1k/id6840138145" target="_blank" rel="noopener noreferrer"><img src="assets/img/apps/yandal.png" alt="" width="64" height="64" loading="lazy"><span><b>Yandal Anestezi: YDUS Hazırlık</b><small>Anesteziyoloji yan dal sınavı için bilgi kartları ve sorular</small></span>{icon("arrow-right", "ic go")}</a>
+      <a class="app" href="https://apps.apple.com/tr/app/folio-notes-colorful-notebook/id6812507667" target="_blank" rel="noopener noreferrer"><img src="assets/img/apps/folio.png" alt="" width="64" height="64" loading="lazy"><span><b>Folio Notes: Colorful Notebook</b><small>Renkli notlar ve widget'lar</small></span>{icon("arrow-right", "ic go")}</a>
+      <a class="app" href="https://apps.apple.com/tr/app/lugat-i-ngilizce-kelime/id6813183074" target="_blank" rel="noopener noreferrer"><img src="assets/img/apps/lugat.png" alt="" width="64" height="64" loading="lazy"><span><b>Lugat: İngilizce Kelime</b><small>İngilizce kelime ve akademik tıbbi İngilizce</small></span>{icon("arrow-right", "ic go")}</a>
+    </div>
+  </div>
 </section>
 
 <section id="iletisim" aria-labelledby="il-h" style="padding-top:0">
@@ -458,9 +466,7 @@ def home_page():
         <p>Bu kanal tıbbi danışmanlık için değildir; öneri, düzeltme ve iş birliği talepleri içindir.</p>
       </div>
       <div class="contact">
-        <div class="c-item"><small>E-posta</small><span class="ph">[YER TUTUCU: iletisim@anestezim.com]</span></div>
-        <div class="c-item"><small>GitHub</small><a href="https://github.com/eneshopan-ai" rel="noopener">github.com/eneshopan-ai</a></div>
-        <div class="c-item"><small>Sosyal medya</small><span class="ph">[YER TUTUCU: Hesap bağlantıları]</span></div>
+        <div class="c-item"><small>E-posta</small><a href="mailto:eneshopan@outlook.com">eneshopan@outlook.com</a></div>
       </div>
     </div>
   </div>
