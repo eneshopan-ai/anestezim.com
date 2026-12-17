@@ -1,10 +1,17 @@
-/* anestezim.com — site içi arama paleti (⌘K / Ctrl K / "/").
+/* anestezim.com — site içi arama paleti (Mac'te ⌘K, Windows/Linux'ta Ctrl K, ayrıca "/").
    Veriyi assets/data/araclar.json dosyasından okur; script etiketi data-root ile site köküne göreli yolu verir. */
 (function(){
   var me=document.currentScript,root=(me&&me.getAttribute('data-root'))||'';
   var data=null,items=[],sel=0,lastFocus=null;
   var norm=function(s){return (s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i')};
   var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  /* Platform: Mac/iOS'ta Command (⌘), diğerlerinde Ctrl. Dokunmatik cihazlarda kısayol ipucu gösterilmez. */
+  var plat=((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||navigator.userAgent||'');
+  var mac=/mac|iphone|ipad|ipod/i.test(plat);
+  var touch=window.matchMedia&&window.matchMedia('(hover:none),(pointer:coarse)').matches;
+  document.querySelectorAll('kbd[data-kbd]').forEach(function(k){
+    k.textContent=mac?'⌘K':'Ctrl K';k.setAttribute('aria-label',mac?'Command K':'Control K');k.hidden=!!touch;
+  });
   var el=document.createElement('div');
   el.className='palette';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Site içi arama');
   el.innerHTML='<div class="pal"><div class="pal-in"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'+
@@ -39,7 +46,7 @@
   el.addEventListener('click',function(e){if(e.target===el||e.target.closest('[data-close]'))close();var a=e.target.closest('a[role=option]');if(a)close()});
   document.addEventListener('keydown',function(e){
     var t=e.target,typing=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable);
-    if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();el.classList.contains('open')?close():open()}
+    if((e.key==='k'||e.key==='K')&&(mac?e.metaKey&&!e.ctrlKey:e.ctrlKey&&!e.metaKey)&&!e.altKey){e.preventDefault();el.classList.contains('open')?close():open()}
     else if(e.key==='/'&&!typing&&!el.classList.contains('open')){e.preventDefault();open()}
     else if(e.key==='Escape'&&el.classList.contains('open')){close()}
   });

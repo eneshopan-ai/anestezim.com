@@ -141,3 +141,7 @@ body.sx-inner .sx-crumbs{margin-bottom:8px}
 
 /* Çift dokunmayla yakınlaştırmayı kapat (sıkıştırarak zoom açık kalır) */
 html,body,a,button,summary,label,input,select,[role="button"]{touch-action:manipulation}
+
+/* Arama kısayol ipucu: dokunmatik cihazlarda gizli; JS platforma göre ⌘K / Ctrl K yazar */
+kbd[data-kbd][hidden]{display:none !important}
+@media (hover:none),(pointer:coarse){kbd[data-kbd]{display:none !important}}

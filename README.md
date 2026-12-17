@@ -8,13 +8,14 @@ index.html            Ana sayfa                     ┐
 anestezi/ yogun-bakim/ kan-gazi/ anestezi-skorlari/ yogun-bakim-skorlari/  Ana başlık sayfaları (sol menü)  │ tools/build.py
 yogun-bakim/          Yoğun Bakım araç dizini       │ ile üretilir
 404.html              Bulunamadı sayfası            │
+kilavuzlar/           Kılavuzlar (PDF: kilavuzlar/pdf/, liste: build.py KILAVUZLAR) │
 assets/data/araclar.json  Site içi arama dizini     ┘
 assets/css/tokens.css Tasarım token'ları (DESIGN.md)
 assets/css/site.css   Bileşen stilleri
 assets/css/palette.css Arama paleti (site + /asistan)
 assets/css/asistan-site.css  /asistan için site çerçevesi
 assets/js/site.js     Mobil menü, araç filtresi, kategori takibi, animasyon
-assets/js/search.js   ⌘K / Ctrl K / "/" arama paleti
+assets/js/search.js   Arama paleti (Mac ⌘K, Windows/Linux Ctrl K, "/")
 assets/js/asistan-site.js  /asistan menü, sekme ve başlık eşlemesi
 assets/img/logo.svg   Logo
 asistan/              Anestezi Asistanı web uygulaması (derleme yok)
