@@ -15,7 +15,7 @@
   var el=document.createElement('div');
   el.className='palette';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Site içi arama');
   el.innerHTML='<div class="pal"><div class="pal-in"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'+
-    '<input type="search" placeholder="İlaç, skor veya hesaplayıcı ara…" aria-label="Ara" aria-controls="pal-list" autocomplete="off" spellcheck="false"><button type="button" data-close>Esc</button></div>'+
+    '<input type="search" placeholder="İlaç, skor, kılavuz veya hesaplayıcı ara…" aria-label="Ara" aria-controls="pal-list" autocomplete="off" spellcheck="false"><button type="button" data-close>Esc</button></div>'+
     '<ul class="pal-list" id="pal-list" role="listbox"></ul>'+
     '<div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd>gezin</span><span><kbd>↵</kbd>aç</span><span><kbd>Esc</kbd>kapat</span></div></div>';
   document.body.appendChild(el);

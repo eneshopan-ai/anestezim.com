@@ -1,0 +1,57 @@
+/* anestezim.com — çevrimdışı (offline) klinik erişim için hafif Service Worker */
+const CACHE = 'anestezim-v1';
+const CORE = [
+  '/',
+  '/kilavuzlar/',
+  '/anestezi/',
+  '/yogun-bakim/',
+  '/blok-zamanlama/',
+  '/rejyonel/',
+  '/kan-gazi/',
+  '/anestezi-skorlari/',
+  '/yogun-bakim-skorlari/',
+  '/assets/css/tokens.css',
+  '/assets/css/site.css',
+  '/assets/css/palette.css',
+  '/assets/js/site.js',
+  '/assets/js/search.js',
+  '/assets/data/araclar.json',
+  '/assets/img/logo.svg'
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE).then((c) => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
+
+  /* PDF ve görseller: önce önbellek, yoksa ağdan alıp önbelleğe ekle */
+  if (url.pathname.startsWith('/kilavuzlar/pdf/') || url.pathname.startsWith('/assets/img/')) {
+    e.respondWith(
+      caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
+        if (res.ok) { const cl = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, cl)); }
+        return res;
+      }))
+    );
+    return;
+  }
+
+  /* HTML/CSS/JS/JSON: önce ağ, ağ yoksa önbellek */
+  e.respondWith(
+    fetch(e.request).then((res) => {
+      if (res.ok) { const cl = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, cl)); }
+      return res;
+    }).catch(() => caches.match(e.request))
+  );
+});
