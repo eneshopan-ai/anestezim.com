@@ -275,3 +275,6 @@ footer.site a:hover{color:#fff;text-decoration:underline}
 .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
 .js .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .reveal{opacity:1;transform:none}.wave path{stroke-dashoffset:0}}
+
+/* Ana sayfa: sol ana başlık listesi */
+.home-dir{align-items:start}.home-dir .side{top:calc(var(--nav-h) + 24px)}.home-dir > .hero-grid{min-width:0;grid-template-columns:1fr}.home-dir .showcase{display:none}@media (min-width:1640px){.home-dir > .hero-grid{grid-template-columns:1.1fr .9fr}.home-dir .showcase{display:block}}

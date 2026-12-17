@@ -315,8 +315,22 @@
     return prof;
   }
 
+  /** Yalnızca kilo girildiyse (boy yok): toplam vücut ağırlığı ile doz hesabı yapılabilir.
+   *  Boya bağlı değerler (BMI, İVA, YVA, DVA) null kalır; uydurma varsayılan kullanılmaz. */
+  function makeWeightOnlyProfile(p) {
+    if (!p || !(p.weightKg > 0) || p.heightCm > 0) return null;
+    const w = p.weightKg;
+    return {
+      heightMissing: true, totalBodyWeight: w, heightCm: null, sex: p.sex === 'female' ? 'female' : 'male', ageYears: isNum(p.ageYears) ? p.ageYears : null,
+      bmi: null, bsaMosteller: null, bsaDuBois: null, idealBodyWeight: null, leanBodyWeight: null, adjustedBodyWeight: null,
+      isObese: false, isUnderweight: false, bmiCategory: null,
+      weight: basis => (basis === 'total' ? w : null)
+    };
+  }
+
   AA.Anthropometry = Anthropometry;
   AA.makeProfile = makeProfile;
+  AA.makeWeightOnlyProfile = makeWeightOnlyProfile;
 
   // ---------------------------------------------------------------- Olay yayını
   const listeners = new Set();
@@ -354,6 +368,8 @@
   const PatientStore = {
     patient: Object.assign({}, EMPTY_PATIENT, Session.get('patient.v1', {})),
     get profile() { return makeProfile(this.patient); },
+    /** Boy yoksa yalnızca kiloya dayalı profil (toplam vücut ağırlığı); infüzyon hesapları için. */
+    get calcProfile() { return makeProfile(this.patient) || makeWeightOnlyProfile(this.patient); },
     get isComplete() { return this.patient.weightKg > 0 && this.patient.heightCm > 0; },
     update(changes) {
       Object.assign(this.patient, changes);

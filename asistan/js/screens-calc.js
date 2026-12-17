@@ -75,8 +75,9 @@
     const concentration = () => AA.Preparation.concentrationMgPerMl(s.preparation, drug.concUnit);
     const isPinned = () => ['mode', 'directConcentration', 'totalDrugMg', 'totalVolumeMl'].every(k => k === 'mode' ? s.preparation.mode === pinned.mode : sameNumber(s.preparation[k], pinned[k]));
     const output = () => {
-      const profile = PatientStore.profile;
+      const profile = PatientStore.calcProfile;
       if (!profile) return null;
+      if (profile.heightMissing && s.basis !== 'total') return null; // İVA/YVA/DVA için boy gerekir
       return AA.InfusionEngine.calculate({ drug, indication: ind(), profile, basis: s.basis, dose: s.dose, preparation: s.preparation,
         includeLoadingDose: s.includeLoading, loadingDose: s.loadingDose, dropFactor: Settings.dropFactor });
     };
@@ -103,12 +104,12 @@
     };
 
     const basisSection = () => {
-      const p = PatientStore.profile;
+      const p = PatientStore.calcProfile;
       let html = sectionHeader({ title: T('calc.dosingWeight'), subtitle: T('calc.dosingWeightSubtitle'), icon: 'weight', tint: 'secondary' });
       if (!p) return card(html + '<p style="margin:0;font-size:12px;color:var(--warning)">' + esc(T('calc.needPatient')) + '</p>');
-      html += UI.chips({ act: 'basis', tint: 'secondary', selected: s.basis, items: ['total', 'lean', 'ideal', 'adjusted'].map(b => ({ value: b, label: T('basis.' + b + '.abbr'), sub: Fmt.decimal(p.weight(b)) + ' kg' })) });
+      html += UI.chips({ act: 'basis', tint: 'secondary', selected: s.basis, items: ['total', 'lean', 'ideal', 'adjusted'].map(b => ({ value: b, label: T('basis.' + b + '.abbr'), sub: p.weight(b) == null ? T('calc.heightNeeded') : Fmt.decimal(p.weight(b)) + ' kg' })) });
       html += '<div class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-family:var(--font);font-size:13px">' + esc(T('basis.' + s.basis + '.title')) +
-        '</b><b class="num" style="font-size:17px;color:var(--secondary)">' + esc(Fmt.decimal(p.weight(s.basis))) + ' kg</b></div><div class="sec-sub" style="font-weight:600">' + esc(T('basis.' + s.basis + '.formula')) +
+        '</b><b class="num" style="font-size:17px;color:var(--secondary)">' + esc(p.weight(s.basis) == null ? '—' : Fmt.decimal(p.weight(s.basis)) + ' kg') + '</b></div><div class="sec-sub" style="font-weight:600">' + esc(T('basis.' + s.basis + '.formula')) +
         '</div><div style="font-size:11.5px;color:var(--textSecondary)">' + esc(T('basis.' + s.basis + '.rationale')) + '</div></div>';
       return card(html);
     };
@@ -183,7 +184,9 @@
     const resultSection = () => {
       const out = output();
       if (!out) {
-        return PatientStore.isComplete
+        const pr = PatientStore.calcProfile;
+        if (pr && pr.heightMissing && s.basis !== 'total') return UI.emptyState({ icon: 'ruler', title: T('calc.missingPatientTitle'), message: T('calc.needHeightForBasis'), tint: 'warning' });
+        return pr
           ? UI.emptyState({ icon: 'flask-conical', title: T('calc.missingPrepTitle'), message: T('calc.missingPrepMessage'), tint: 'warning' })
           : UI.emptyState({ icon: 'user', title: T('calc.missingPatientTitle'), message: T('calc.missingPatientMessage'), tint: 'warning' });
       }

@@ -114,7 +114,7 @@
     },
 
     resolve(route) {
-      if (!Settings.disclaimerAccepted) return Screens.disclaimer();
+      // Site sürümünde engelleyici sorumluluk reddi ekranı yok; uyarı sayfa altında ve araç içi notlarda gösterilir.
       if (!route || route === 'home') return Screens.home();
       if (route === 'anesthesia') return Screens.hub('anesthesia');
       if (route === 'icu') return Screens.hub('icu');

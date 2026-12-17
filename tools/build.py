@@ -303,11 +303,15 @@ def home_page():
 
     vc, vcs = COL['vasoactive']
     ic, ics = COL['infusion']
+    side_items = ''.join(f'<li class="{sec["key"]}"><a class="main" href="{sl}/"><span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{len(sec["ready"])}</em></a></li>' for sl, sec in SECTIONS.items())
+    home_side = f'<aside class="side" aria-label="Ana başlıklar"><h2>Ana başlıklar</h2><ul>{side_items}</ul></aside>'
     return head('Anestezim — Anestezi ve Yoğun Bakım', 'Anestezi ve yoğun bakım için hesaplayıcılar, skorlar, hasta bilgilendirme ve mesleki yazılar.', root, '') + nav(root) + f'''
 <main id="icerik">
 <header class="hero">
   <div class="mesh" aria-hidden="true"></div>
-  <div class="container hero-grid">
+  <div class="container directory home-dir">
+    {home_side}
+    <div class="hero-grid">
     <div class="reveal">
       <span class="pill"><i>{len(unique)}</i>hesaplayıcı tek yerde</span>
       <h1>Ameliyathaneden yoğun bakıma, <span class="grad">hızlı ve net hesaplar.</span></h1>
@@ -334,21 +338,9 @@ def home_page():
       </div>
       <div class="sc-card sc-badge"><i></i>Hasta verisi cihazdan çıkmaz</div>
     </div>
-  </div>
-</header>
-
-<section id="alanlar" aria-labelledby="alanlar-h">
-  <div class="container">
-    <div class="section-head reveal"><div>
-      <span class="eyebrow">Ana başlıklar</span>
-      <h2 id="alanlar-h">Nereden başlamak istersiniz?</h2>
-      <p>Araçlar klinik alana göre ayrıldı. Bir başlık seçin ya da arama ile doğrudan ulaşın.</p>
-    </div></div>
-    <div class="areas">
-      {"".join(area(sl) for sl in SECTIONS)}
     </div>
   </div>
-</section>
+</header>
 
 <section class="band" aria-labelledby="kat-h">
   <div class="container">
