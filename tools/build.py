@@ -420,7 +420,10 @@ def home_page():
     vc, vcs = COL['vasoactive']
     ic, ics = COL['infusion']
     side_items = ''.join(f'<li class="{sec["key"]}"><a class="main" href="{main_href(sl, sec, root)}"><span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{row_count(sl)}</em></a>{fly(sl, sec, root)}</li>' for sl, sec in top_sections())
-    home_side = f'<aside class="side" aria-label="Ana başlıklar"><h2>Ana başlıklar</h2><ul>{side_items}</ul></aside>'
+    # iOS uygulaması NutriCare: henüz App Store'da değil, kendi tanıtım sayfasına gider.
+    app_item = ('<li class="anes app-li"><a class="main" href="https://eneshopan-ai.github.io/nutricare/" target="_blank" rel="noopener noreferrer" title="Evde mama ile beslenme için kalori ve protein hesabı">'
+                '<span class="sd"><img src="assets/img/apps/nutricare.png" alt="" width="36" height="36"></span><span class="nm">NutriCare <small>iOS uygulaması</small></span>' + icon('arrow-up-right') + '</a></li>')
+    home_side = f'<aside class="side" aria-label="Ana başlıklar"><h2>Ana başlıklar</h2><ul>{side_items}{app_item}</ul></aside>'
     return head('Anestezim — Anestezi ve Yoğun Bakım', 'Anestezi ve yoğun bakım için hesaplayıcılar, skorlar, hasta bilgilendirme ve mesleki yazılar.', root, '') + nav(root) + f'''
 <main id="icerik">
 <header class="hero">
