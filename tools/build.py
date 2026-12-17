@@ -207,6 +207,12 @@ def notice():
     </aside>'''
 
 # ------------------------------------------------------------------ Bölüm sayfaları
+def main_href(sl, sec, root):
+    """Tek araçlı ana başlık doğrudan hesaplama aracını açar; diğerleri bölüm sayfasını."""
+    if not sec.get('direct') and len(sec['ready']) == 1:
+        return tool_href(sec['ready'][0], root)
+    return f'{root}{sl}/'
+
 def fly(sl, sec, root):
     """Sol listede üzerine gelince/tıklayınca açılan kategori ve araç paneli."""
     if sec.get('direct'):
@@ -233,7 +239,7 @@ def section_page(slug, s):
             sub = '<ul class="sub" aria-label="Bu bölümdeki kategoriler">' + ''.join(
                 f'<li><a href="#{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(t("category." + c))}<em>{len(es)}</em></a></li>' for c, es in s['groups']) + '</ul>'
         n = len(sec['ready'])
-        return (f'<li class="{sec["key"]}"><a class="main" href="{"#icerik" if on else root + sl + "/"}"{" aria-current=\"page\"" if on else ""}>'
+        return (f'<li class="{sec["key"]}"><a class="main" href="{"#icerik" if on else main_href(sl, sec, root)}"{" aria-current=\"page\"" if on else ""}>'
                 f'<span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{n}</em></a>{sub}{"" if on else fly(sl, sec, root)}</li>')
     side = '\n'.join(main_item(sl, sec) for sl, sec in SECTIONS.items())
     groups = '\n'.join(f'''<div class="group" id="{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">
@@ -353,7 +359,7 @@ def home_page():
 
     vc, vcs = COL['vasoactive']
     ic, ics = COL['infusion']
-    side_items = ''.join(f'<li class="{sec["key"]}"><a class="main" href="{sl}/"><span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{len(sec["ready"])}</em></a>{fly(sl, sec, root)}</li>' for sl, sec in SECTIONS.items())
+    side_items = ''.join(f'<li class="{sec["key"]}"><a class="main" href="{main_href(sl, sec, root)}"><span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{len(sec["ready"])}</em></a>{fly(sl, sec, root)}</li>' for sl, sec in SECTIONS.items())
     home_side = f'<aside class="side" aria-label="Ana başlıklar"><h2>Ana başlıklar</h2><ul>{side_items}</ul></aside>'
     return head('Anestezim — Anestezi ve Yoğun Bakım', 'Anestezi ve yoğun bakım için hesaplayıcılar, skorlar, hasta bilgilendirme ve mesleki yazılar.', root, '') + nav(root) + f'''
 <main id="icerik">
