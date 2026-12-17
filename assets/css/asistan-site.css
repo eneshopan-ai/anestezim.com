@@ -116,3 +116,25 @@ body.has-sticky .sx-footer{padding-bottom:140px}
   body.sx-inner .sx-tabs{margin-top:14px}
 }
 @media (prefers-reduced-motion:reduce){.sx-menu a,.sx-tabs a{transition:none}}
+
+/* Marka alt etiketi (ana siteyle aynı) */
+.sx-bt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sx-bt small{font:600 11.5px/1 var(--font-body);letter-spacing:.02em;color:var(--textSecondary);-webkit-text-fill-color:currentColor}
+.sx-footer .sx-bt small{color:rgba(255,255,255,.7)}
+
+/* Hesaplayıcı içindeyken başlık alanı sıkı: araç hemen görünsün */
+body.sx-inner .sx-hero{padding-top:20px}
+body.sx-inner .sx-hero p,body.sx-inner .sx-eyebrow{display:none}
+body.sx-inner .sx-hero h1{font-size:clamp(1.6rem,3vw,2.1rem);margin:2px 0 14px}
+body.sx-inner .sx-crumbs{margin-bottom:8px}
+
+/* Sayı alanları: dar ekranda "isteğe bağlı" ipucu kesilmesin */
+.nf input{text-overflow:ellipsis}
+@media (max-width:480px){
+  .nf .steps{gap:3px}
+  .step-btn{width:26px;height:26px}
+  .nf input::placeholder{font-size:11px;letter-spacing:-.01em}
+  .nf .nf-row{gap:4px}
+}
+/* Uzun araç adları kesilmesin, iki satıra insin */
+.topbar .title{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;text-align:left;text-wrap:balance}
