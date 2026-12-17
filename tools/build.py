@@ -71,11 +71,15 @@ UI.update({
     'catalog.lokalDoz.title': 'Lokal anestezik doz hesaplayıcı',
     'catalog.lokalDoz.subtitle': 'Konsantrasyon ve hacimden mg ve mg/kg · kilo ile',
     'catalog.lokalDoz.keywords': 'lokal anestezik bupivakain levobupivakain ropivakain lidokain mepivakain prilokain mg mg/kg blok rejyonel doz',
+    'catalog.blokZamanlama.title': 'Antitrombotik ilaç ve blok zamanlaması',
+    'catalog.blokZamanlama.subtitle': 'Spinal, epidural, kateter ve blok için EVET/HAYIR · en erken tarih ve saat',
+    'catalog.blokZamanlama.keywords': 'antikoagülan antiagregan antitrombotik doak apiksaban rivaroksaban dabigatran enoksaparin dmah heparin varfarin aspirin klopidogrel spinal epidural nöroaksiyel kateter blok zamanlama esaic esra rejyonel',
     'catalog.lastProtocol.title': 'LAST protokolü',
     'catalog.lastProtocol.subtitle': 'Lokal anestezik sistemik toksisitesi · lipid emülsiyonu dozları',
     'catalog.lastProtocol.keywords': 'last lokal anestezik sistemik toksisite lipid emülsiyonu asra nöbet kardiyak arrest rejyonel',
 })
 EXTRA = {'anes:Anestezi': [('regional', [
+    dict(id='blokZamanlama', icon='clock', cat='regional', calc='blokZamanlama', href='anestezi/blok-zamanlama/'),
     dict(id='lokalDoz', icon='syringe', cat='regional', calc='lokalDoz', href='anestezi/lokal-anestezik-doz/'),
     dict(id='lastProtocol', icon='siren', cat='regional', calc='lastProtocol', href='anestezi/last-protokolu/'),
 ])]}
@@ -475,7 +479,7 @@ REF = {
     'neal2021': ('Neal JM, Neal EJ, Weinberg GL. American Society of Regional Anesthesia and Pain Medicine Local Anesthetic Systemic Toxicity checklist: 2020 version. Reg Anesth Pain Med. 2021;46(1):81.', 'https://rapm.bmj.com/content/46/1/81'),
 }
 
-def tool_page(slug, title, lead, body, script=''):
+def tool_page(slug, title, lead, body, script='', wide=False):
     root = '../../'
     return head(f'{title} — Anestezim', lead, root, slug + '/') + nav(root, 'anestezi') + f"""
 <main id="icerik">
@@ -489,7 +493,7 @@ def tool_page(slug, title, lead, body, script=''):
   </div>
 </header>
 <section style="--c:var(--anes-ink)">
-  <div class="container tool-page">
+  <div class="container tool-page{' wide' if wide else ''}">
 {body}
   </div>
 </section>
@@ -568,6 +572,60 @@ def last_page():
     </div>"""
     return tool_page('anestezi/last-protokolu', 'LAST protokolü', 'Lokal anestezik sistemik toksisitesi: tanı, lipid emülsiyonu dozları, resüsitasyon değişiklikleri.', body)
 
+
+def blok_zamanlama_page():
+    ek = lambda k: REF[k]
+    body = f"""    <div id="bz" class="bz">
+      <div class="bz-col bz-sonuc">
+        <div id="bz-hero"></div>
+        <section class="card" aria-labelledby="bz-il-h">
+          <div class="bz-bas"><h2 id="bz-il-h">İlaçlar</h2><button type="button" class="btn btn-anes" data-ilac-ekle>İlaç ekle</button></div>
+          <div id="bz-ekle" class="bz-ekle" hidden>
+            <div class="bz-bas"><h3>İlaç ekle</h3><button type="button" class="btn btn-ghost" data-kapat>Kapat</button></div>
+            <div id="bz-ekle-icerik"></div>
+          </div>
+          <div id="bz-liste"></div>
+        </section>
+      </div>
+      <div class="bz-col bz-form">
+        <section class="card" aria-labelledby="bz-g-h">
+          <h2 id="bz-g-h">Planlanan girişim</h2>
+          <div id="bz-girisim" class="bz-girisim"></div>
+          <p class="muted small" id="bz-girisim-not"></p>
+        </section>
+        <section class="card" aria-labelledby="bz-h-h">
+          <h2 id="bz-h-h">Hasta</h2>
+          <div class="grid-3">
+            <div class="field"><label for="bz-yas">Yaş (yıl)</label><input id="bz-yas" inputmode="decimal" autocomplete="off" placeholder="65"></div>
+            <div class="field"><label for="bz-kilo">Kilo (kg)</label><input id="bz-kilo" inputmode="decimal" autocomplete="off" placeholder="75"></div>
+            <div class="field"><label for="bz-kre">Kreatinin (mg/dL)</label><input id="bz-kre" inputmode="decimal" autocomplete="off" placeholder="1,0"></div>
+          </div>
+          <div class="bz-satir"><span>Cinsiyet</span><div id="bz-cins"></div></div>
+          <div id="bz-klerens" class="bz-klerens"></div>
+          <div class="bz-satir"><span>INR</span><div id="bz-inr"></div></div>
+          <div class="bz-satir"><span>Trombosit</span><div id="bz-trom"></div></div>
+          <p class="muted small">Yaş, kilo ve kreatinin yalnızca kreatinin klerensi (Cockcroft-Gault) ve kg başına doz eşikleri içindir; boş bırakılırsa motor güvenli (uzun) aralığı seçer.</p>
+          <p><button type="button" class="btn btn-ghost" data-sifirla>Sıfırla</button></p>
+        </section>
+      </div>
+    </div>
+    <aside class="callout warn"><strong>Hasta verisi cihazınızdan çıkmaz.</strong> Hesap tamamen tarayıcınızda yapılır; girdiğiniz bilgiler sunucuya gönderilmez, çerez ya da yerel depoya kaydedilmez. Sayfa kapatılınca silinir.</aside>
+    <aside class="callout"><strong>Klinik kararın yerine geçmez.</strong> Bireysel risk-yarar değerlendirmesi hekime aittir. Kılavuzlar bakım standardını tanımlamaz; bireysel risk-yarar değerlendirmesi, kurum protokolleri ve hastanın tromboz riski hekim tarafından değerlendirilmelidir. Motor yalnızca ESAIC/ESRA 2022 kılavuzunu uygular; eksik veri girildiğinde daha uzun güvenli aralığı seçer ve uyarı verir.</aside>
+    <section class="card prose" aria-labelledby="bz-k-h">
+      <h2 id="bz-k-h">Kaynaklar</h2>
+      <h3>Kararların dayandığı kılavuz</h3>
+      <p>Kietaibl S, Ferrandis R, Godier A, et al. Regional anaesthesia in patients on antithrombotic drugs: Joint ESAIC/ESRA guidelines. Eur J Anaesthesiol. 2022;39(2):100–132. <a href="https://doi.org/10.1097/EJA.0000000000001600" target="_blank" rel="noopener noreferrer">doi:10.1097/EJA.0000000000001600</a></p>
+      <p class="muted small">Aralıklar Tablo 1–4 ve R1–R19'dan alınmıştır. Her sonuç kartında ilgili tablo ve öneri numarası ile kanıt düzeyi gösterilir.</p>
+      <h3>Hesaplamalar</h3>
+      <p>Cockcroft DW, Gault MH. Prediction of creatinine clearance from serum creatinine. Nephron. 1976;16(1):31–41. <a href="https://doi.org/10.1159/000180580" target="_blank" rel="noopener noreferrer">doi:10.1159/000180580</a></p>
+      <p class="muted small">Kreatinin klerensi: [(140 − yaş) × kilo] / (72 × kreatinin), kadında × 0,85. Enoksaparin: 1 mg = 100 IU anti-Xa (Clexane ürün bilgisi, bölüm 2).</p>
+      <h3>Karşılaştırma için</h3>
+      <p>Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker T. Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: American Society of Regional Anesthesia and Pain Medicine Evidence-Based Guidelines (fifth edition). Reg Anesth Pain Med. 2026;51(11):1233–1261. <a href="https://doi.org/10.1136/rapm-2024-105766" target="_blank" rel="noopener noreferrer">doi:10.1136/rapm-2024-105766</a></p>
+      <p class="muted small">ASRA 5. baskının tam metni doğrulanmadığı için bu aracın kararlarında kullanılmaz.</p>
+    </section>"""
+    script = '<script src="../../assets/js/antikoagulan.js"></script><script src="../../assets/js/blok-zamanlama.js"></script>'
+    return tool_page('anestezi/blok-zamanlama', 'Antitrombotik ilaç ve blok zamanlaması', 'Hastanın kullandığı antikoagülan ya da antiagregan ilaca göre spinal, epidural, kateter çekme, derin ve yüzeyel blok için EVET/HAYIR ve en erken tarih-saat.', body, script, wide=True)
+
 def search_json():
     seen = {}
     for slug, s in SECTIONS.items():
@@ -590,6 +648,7 @@ if __name__ == '__main__':
     out = {'index.html': home_page(), '404.html': page_404()}
     for slug, s in SECTIONS.items():
         out[f'{slug}/index.html'] = section_page(slug, s)
+    out['anestezi/blok-zamanlama/index.html'] = blok_zamanlama_page()
     out['anestezi/lokal-anestezik-doz/index.html'] = local_dose_page()
     out['anestezi/last-protokolu/index.html'] = last_page()
     for p, txt in out.items():
