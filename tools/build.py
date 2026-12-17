@@ -213,7 +213,9 @@ def fly(sl, sec, root):
         return ''
     gs = [(c, [x for x in es if x['calc']]) for c, es in sec['groups']]
     gs = [(c, es) for c, es in gs if es]
-    one = len(gs) == 1
+    if len(gs) <= 1:
+        return ''  # tek alt başlık: açılır panel yok, bağlantı doğrudan sayfayı açar
+    one = False
     det = ''.join(
         f'<details{" open" if one else ""} style="--c:{COL[c][0]};--cs:{COL[c][1]}"><summary><span class="gi">{icon(CAT_ICONS.get(c, "circle-dot"))}</span>{E(t("category." + c))}<em>{len(es)}</em>{icon("chevron-down", "ic chev")}</summary>'
         f'<ul>{"".join("<li><a href=\"" + tool_href(x, root) + "\">" + E(t("catalog." + x["id"] + ".title")) + "</a></li>" for x in es)}</ul></details>'
