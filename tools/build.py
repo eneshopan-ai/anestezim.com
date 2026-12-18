@@ -34,10 +34,12 @@ COL = {
     'vasoactive': ('#5B2FD6', '#ECE6FF'), 'fluids': ('#0369A1', '#E0F0FF'), 'airway': ('#047857', '#D8F7E8'),
     'renal': ('#A8380A', '#FFEADB'), 'sepsis': ('#A21CAF', '#FBE6FF'), 'scores': ('#4338CA', '#E3E7FF'),
     'electrolyte': ('#0E7490', '#D6F5FA'), 'bloodGas': ('#1D4ED8', '#DFE9FF'), 'regional': ('#0A6E8A', '#DBF2F8'),
+    'nutrition': ('#5B2FD6', '#ECE6FF'),
 }
 SLUG = {'infusion': 'infuzyon', 'emergency': 'acil', 'neuromuscular': 'noromuskuler', 'vasoactive': 'vazoaktif',
         'fluids': 'sivi-kan', 'airway': 'havayolu', 'renal': 'renal', 'sepsis': 'yogun-bakim-skorlari',
-        'scores': 'skorlar', 'electrolyte': 'sivi-elektrolit', 'bloodGas': 'kan-gazi', 'regional': 'rejyonel'}
+        'scores': 'skorlar', 'electrolyte': 'sivi-elektrolit', 'bloodGas': 'kan-gazi', 'regional': 'rejyonel',
+        'nutrition': 'ybu-kalori-protein'}
 FEATURED = {'propofolInfusion', 'remifentanilInfusion', 'sugammadexReversal', 'localAnestheticMax',
             'norepinephrineInfusion', 'bloodGasAnalysis', 'sofaScore', 'hyponatremiaCorrection'}
 
@@ -65,6 +67,8 @@ SECTIONS = {
     'yogun-bakim-skorlari': dict(key='icu', hub='icu', title='Yoğun Bakım Skorları', icon=CAT_ICONS.get('sepsis', 'list-checks'),
                                  srcs=[('ICU_CATALOG', 'ICU_ORDER')], only={'sepsis'},
                                  lead='Sepsis, organ disfonksiyonu, erken uyarı ve diğer yoğun bakım skorları.', topics=None),
+    'ybu-kalori-protein': dict(key='icu', hub='icu', title='YBÜ Kalori-Protein Hesaplama Aracı', icon='utensils', srcs=[], direct=True,
+                               lead='Enteral, oral ve modüler ürünlerden alınan günlük kalori ve proteini toplar; kg başına hedefle karşılaştırır.', topics=None),
 }
 
 # Rejyonel anestezi araçları: eneshopan-ai/claude-i-in (Blok Atlası) deposundan taşındı.
@@ -81,14 +85,20 @@ UI.update({
     'catalog.lastProtocol.title': 'LAST protokolü',
     'catalog.lastProtocol.subtitle': 'Lokal anestezik sistemik toksisitesi · lipid emülsiyonu dozları',
     'catalog.lastProtocol.keywords': 'last lokal anestezik sistemik toksisite lipid emülsiyonu asra nöbet kardiyak arrest rejyonel',
+    'category.nutrition': 'Beslenme',
+    'catalog.ybuKaloriProtein.title': 'YBÜ Kalori-Protein Hesaplama Aracı',
+    'catalog.ybuKaloriProtein.subtitle': 'Mamadan alınan kalori ve protein · kg başına hedef',
+    'catalog.ybuKaloriProtein.keywords': 'beslenme enteral oral mama kalori protein kcal hedef yoğun bakım ybü nepro glucerna oxepa abound nutrison osmolite jevity vital ensure fortimel impact azot ideal düzeltilmiş ağırlık espen',
 })
+CAT_ICONS['nutrition'] = 'utensils'
 EXTRA = {'anes:Kan sulandırıcıya göre Spinal veya blok yapalım mı?': [('regional', [
     dict(id='blokZamanlama', icon='clock', cat='regional', calc='blokZamanlama', href='blok-zamanlama/')])],
     'anes:Rejyonel Anestezi': [('regional', [
     dict(id='lokalDoz', icon='syringe', cat='regional', calc='lokalDoz', href='rejyonel/lokal-anestezik-doz/'),
     dict(id='lastProtocol', icon='siren', cat='regional', calc='lastProtocol', href='rejyonel/last-protokolu/'),
-])]}
-SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'yogun-bakim', 'blok-zamanlama', 'rejyonel', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari')}
+])], 'icu:YBÜ Kalori-Protein Hesaplama Aracı': [('nutrition', [
+    dict(id='ybuKaloriProtein', icon='utensils', cat='nutrition', calc='ybuKaloriProtein', href='ybu-kalori-protein/')])]}
+SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'yogun-bakim', 'blok-zamanlama', 'rejyonel', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari', 'ybu-kalori-protein')}
 # Bu kategoriler kendi sayfalarına sahiptir (kategori bağlantısı doğrudan sayfaya gider).
 CAT_PAGE = {'regional': 'rejyonel', 'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
 
@@ -246,6 +256,8 @@ SEO = {
     'blok-zamanlama/': ('Antikoagülan Hastada Spinal ve Blok Zamanlaması — Anestezim', None),
     'rejyonel/lokal-anestezik-doz/': ('Lokal Anestezik Doz Hesaplayıcı (mg ve mg/kg) — Anestezim',
                                       'Lokal anestezik konsantrasyon ve hacminden toplam miligram ve mg/kg hesabı; yalnızca hasta kilosu ile.'),
+    'ybu-kalori-protein/': ('YBÜ Kalori-Protein Hesaplama Aracı (Enteral Beslenme) — Anestezim',
+                            'Enteral, oral ve modüler beslenme ürünlerinden alınan günlük kalori ve proteini hesaplayın; mevcut, ideal (Devine) veya düzeltilmiş ağırlığa göre kg başına hedefle karşılaştırın.'),
     'rejyonel/last-protokolu/': ('LAST Protokolü ve Lipid Emülsiyonu Dozu — Anestezim', None),
     'anestezi-skorlari/': ('Anestezi Skorları: LEMON, MACOCHA, El-Ganzouri — Anestezim',
                            'Zor havayolu öngörüsü için LEMON, MACOCHA, Wilson risk skoru ve El-Ganzouri (SARI) hesaplayıcıları.'),
@@ -326,7 +338,7 @@ def footer(root):
         <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
       </div>
       <div><h3>{E(SECTIONS['anestezi']['title'])}</h3><ul>{col('anestezi', 'blok-zamanlama', 'rejyonel', 'anestezi-skorlari')}</ul></div>
-      <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi')}</ul></div>
+      <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}</ul></div>
       <div><h3>Site</h3><ul>
         <li><a href="{root}kilavuzlar/">Kılavuzlar</a></li>
         <li><a href="{home}#yazilar">Yazılar</a></li>
@@ -533,10 +545,7 @@ def home_page():
     vc, vcs = COL['vasoactive']
     ic, ics = COL['infusion']
     side_items = ''.join(f'<li class="{sec["key"]}"><a class="main" href="{main_href(sl, sec, root)}"><span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{row_count(sl)}</em></a>{fly(sl, sec, root)}</li>' for sl, sec in top_sections())
-    # iOS uygulaması NutriCare: henüz App Store'da değil, kendi tanıtım sayfasına gider.
-    app_item = ('<li class="anes app-li"><a class="main" href="https://eneshopan-ai.github.io/nutricare/" target="_blank" rel="noopener noreferrer" title="Evde mama ile beslenme için kalori ve protein hesabı">'
-                '<span class="sd"><img src="assets/img/apps/nutricare.png" alt="" width="36" height="36"></span><span class="nm">NutriCare <small>iOS uygulaması</small></span>' + icon('arrow-up-right') + '</a></li>')
-    home_side = f'<aside class="side" aria-label="Ana başlıklar"><h2>Ana başlıklar</h2><ul>{side_items}{app_item}</ul></aside>'
+    home_side = f'<aside class="side" aria-label="Ana başlıklar"><h2>Ana başlıklar</h2><ul>{side_items}</ul></aside>'
     return head('Anestezim — Anestezi ve Yoğun Bakım', 'Anestezi ve yoğun bakım için hesaplayıcılar, skorlar, hasta bilgilendirme ve mesleki yazılar.', root, '') + nav(root) + f'''
 <main id="icerik">
 <header class="hero">
@@ -664,22 +673,22 @@ REF = {
     'neal2021': ('Neal JM, Neal EJ, Weinberg GL. American Society of Regional Anesthesia and Pain Medicine Local Anesthetic Systemic Toxicity checklist: 2020 version. Reg Anesth Pain Med. 2021;46(1):81.', 'https://rapm.bmj.com/content/46/1/81'),
 }
 
-def tool_page(slug, title, lead, body, script='', wide=False, direct=False):
+def tool_page(slug, title, lead, body, script='', wide=False, direct=False, key='anes', eyebrow='Rejyonel Anestezi'):
     root = '../' if direct else '../../'
     crumb = '' if direct else f'<a href="../">Rejyonel Anestezi</a>{icon("chevron-right")}'
     home_href = '../' if direct else '../../'
     return head(f'{title} — Anestezim', lead, root, slug + '/') + nav(root, slug.split('/')[0]) + f"""
 <main id="icerik">
-<header class="page-hero anes">
+<header class="page-hero {key}">
   <div class="mesh" aria-hidden="true"></div>
   <div class="container">
     <nav class="crumbs" aria-label="Konum"><a href="{home_href}">Ana sayfa</a>{icon("chevron-right")}{crumb}<span aria-current="page">{E(title)}</span></nav>
-    <span class="eyebrow">Rejyonel Anestezi</span>
+    <span class="eyebrow">{E(eyebrow)}</span>
     <h1>{E(title)}</h1>
     <p class="lead">{E(lead)}</p>
   </div>
 </header>
-<section style="--c:var(--anes-ink)">
+<section style="--c:var(--{key}-ink)">
   <div class="container tool-page{' wide' if wide else ''}">
 {body}
   </div>
@@ -813,6 +822,130 @@ def blok_zamanlama_page():
     script = '<script src="../assets/js/antikoagulan.js"></script><script src="../assets/js/blok-zamanlama.js"></script>'
     return tool_page('blok-zamanlama', 'Kan sulandırıcıya göre Spinal veya blok yapalım mı?', 'Hastanın kullandığı antikoagülan ya da antiagregan ilaca göre spinal, epidural, kateter çekme, derin ve yüzeyel blok için EVET/HAYIR ve en erken tarih-saat.', body, script, wide=True, direct=True)
 
+# ---------------------------------------------------------------- YBÜ kalori-protein hesaplama aracı
+# Ürün değerleri, formüller ve kaynaklar kullanıcının kendi hesaplama aracından (Models/Formula.swift, Intake.swift,
+# Patient.swift, SourcesView.swift) birebir alınmıştır. Hesap: birim başına değer × girilen miktar. Yeni tıbbi içerik yazılmaz.
+# (ad, kcal/birim, protein g/birim, birim, kategori, not)
+BESLENME_URUNLERI = [
+    ('Nepro', 1.8, 0.08, 'cc', 'enteral', 'Böbrek yetmezliği'),
+    ('Glucerna SR', 0.93, 0.042, 'cc', 'enteral', 'Diyabetik'),
+    ('Oxepa', 1.5, 0.06, 'cc', 'enteral', 'Pulmoner'),
+    ('Abound', 89, 14.8, 'saşe', 'module', 'Saşe başına değer'),
+    ('Fortimel Energy', 1.5, 0.06, 'cc', 'oral', 'Yüksek kalorili'),
+    ('Resource Glutamin', 85, 5, 'saşe', 'module', 'Saşe başına değer'),
+    ('Nutrison MF', 1.25, 0.063, 'cc', 'enteral', 'Multi fibre'),
+    ('Nutrivigor', 1.5, 0.09, 'cc', 'oral', 'Yüksek proteinli'),
+    ('Ensure Plus', 1.5, 0.065, 'cc', 'oral', 'Yüksek kalorili'),
+    ('Fresubin Hepa', 1.3, 0.04, 'cc', 'enteral', 'Hepatik'),
+    ('Impact Glutamin', 1.013, 0.06, 'cc', 'enteral', 'İmmünonütrisyon'),
+    ('Resource Diyabet', 1, 0.07, 'cc', 'oral', 'Diyabetik'),
+    ('Vital', 1.5, 0.067, 'cc', 'enteral', 'Peptid bazlı'),
+    ('Resource Energy', 1.5, 0.056, 'cc', 'oral', 'Yüksek kalorili'),
+    ('Nutrison', 1, 0.05, 'cc', 'enteral', 'Standart'),
+    ('Osmolite', 1, 0.04, 'cc', 'enteral', 'Standart izotonik'),
+    ('Jevity Plus', 1.2, 0.05, 'cc', 'enteral', 'Lifli'),
+]
+BESLENME_KAT = [('enteral', 'Enteral', 'Tüple verilen ürünler', 'droplet'), ('oral', 'Oral', 'Ağızdan destek ürünleri', 'milk'),
+                ('module', 'Modüler', 'Tek başına eklenen destekler', 'layers')]
+BESLENME_KAYNAK = [
+    ('Günlük kalori ve protein hedefi',
+     'Varsayılan başlangıç değerleri (25 kcal/kg, 1,3 g/kg) bu kılavuzlardaki aralıklarla uyumludur. Kişisel hedefi hastayı takip eden hekim veya diyetisyen belirler.', [
+        ('Singer P, ve ark. ESPEN guideline on clinical nutrition in the intensive care unit. Clin Nutr. 2019;38(1):48–79.', 'https://doi.org/10.1016/j.clnu.2018.08.037', 'doi:10.1016/j.clnu.2018.08.037'),
+        ('Bischoff SC, ve ark. ESPEN guideline on home enteral nutrition. Clin Nutr. 2020;39(1):5–22.', 'https://doi.org/10.1016/j.clnu.2019.04.022', 'doi:10.1016/j.clnu.2019.04.022')]),
+    ('İdeal ve düzeltilmiş ağırlık, BMI', None, [
+        ('Pai MP, Paloucek FP. The origin of the “ideal” body weight equations. Ann Pharmacother. 2000;34(9):1066–1069.', 'https://doi.org/10.1345/aph.19381', 'doi:10.1345/aph.19381'),
+        ('Krenitsky J. Adjusted body weight, pro: evidence to support the use of adjusted body weight in calculating calorie requirements. Nutr Clin Pract. 2005;20(4):468–473.', 'https://doi.org/10.1177/0115426505020004468', 'doi:10.1177/0115426505020004468'),
+        ('Dünya Sağlık Örgütü. Vücut kütle indeksi (BMI) sınıflaması.', 'https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index', 'who.int')]),
+    ('Protein dışı kalori / azot oranı', 'Azot = protein ÷ 6,25.', [
+        ('Mariotti F, Tomé D, Mirand PP. Converting nitrogen into protein — beyond 6.25 and Jones\' factors. Crit Rev Food Sci Nutr. 2008;48(2):177–184.', 'https://doi.org/10.1080/10408390701279749', 'doi:10.1080/10408390701279749')]),
+    ('Ürün besin değerleri',
+     'Ürün değerleri başlangıç değerleridir. Üreticiler formülleri değiştirebilir; her ürünün güncel değeri için üretici etiketine bakın. Listede olmayan ya da değeri farklı bir ürün için "Diğer ürün" satırını kullanın.', [
+        ('Abbott', 'https://www.abbott.com/', 'abbott.com'), ('Nutricia', 'https://www.nutricia.com/', 'nutricia.com'),
+        ('Nestlé Health Science', 'https://www.nestlehealthscience.com/', 'nestlehealthscience.com'), ('Fresenius Kabi', 'https://www.fresenius-kabi.com/', 'fresenius-kabi.com')]),
+]
+
+def ybu_kalori_protein_page():
+    def num(v):
+        return ('%g' % v).replace('.', ',')
+    def row(i, ad, kc, pr, birim, note):
+        step = 50 if birim == 'cc' else 1
+        return (f'<li class="kp-row" data-kcal="{kc}" data-prot="{pr}" data-step="{step}">'
+                f'<div class="kp-ad"><b>{E(ad)}</b><span>{E(note)} · {num(kc)} kcal/{birim} · {num(pr)} g/{birim}</span></div>'
+                f'<div class="kp-mik"><button type="button" class="kp-btn" data-eksi aria-label="{E(ad)} azalt">{icon("minus")}</button>'
+                f'<label class="kp-inp"><span class="sr-only">{E(ad)} miktarı ({birim})</span><input id="kp-u{i}" inputmode="decimal" autocomplete="off" placeholder="0"><em>{birim}</em></label>'
+                f'<button type="button" class="kp-btn" data-arti aria-label="{E(ad)} artır">{icon("plus")}</button></div>'
+                f'<div class="kp-sat" aria-live="off"><b data-kc>—</b><span data-pr></span></div></li>')
+    gruplar, i = '', 0
+    for k, ad, alt, ic in BESLENME_KAT:
+        lis = ''
+        for u in BESLENME_URUNLERI:
+            if u[4] == k:
+                lis += row(i, u[0], u[1], u[2], u[3], u[5]); i += 1
+        gruplar += f'<div class="kp-grup"><h3><span class="gi">{icon(ic)}</span>{E(ad)}<small>{E(alt)}</small></h3><ul>{lis}</ul></div>'
+    diger = ('<div class="kp-grup"><h3><span class="gi">{}</span>Diğer ürün<small>Etiketteki birim başına değerle</small></h3>'
+             '<div class="kp-diger"><div class="field"><label for="kp-d-kc">kcal / birim</label><input id="kp-d-kc" inputmode="decimal" autocomplete="off" placeholder="örn. 1,5"></div>'
+             '<div class="field"><label for="kp-d-pr">Protein g / birim</label><input id="kp-d-pr" inputmode="decimal" autocomplete="off" placeholder="örn. 0,06"></div>'
+             '<div class="field"><label for="kp-d-m">Miktar (birim)</label><input id="kp-d-m" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>'
+             '<p class="muted small" id="kp-d-s"></p></div>').format(icon('plus'))
+    kaynak = ''
+    for baslik, not_, refs in BESLENME_KAYNAK:
+        kaynak += f'<h3>{E(baslik)}</h3>' + (f'<p class="muted small">{E(not_)}</p>' if not_ else '')
+        kaynak += '<ul class="kp-ref">' + ''.join(f'<li>{E(c)} <a href="{u}" target="_blank" rel="noopener noreferrer">{E(l)}</a></li>' for c, u, l in refs) + '</ul>'
+    body = f"""    <div id="kp" class="kp">
+      <div class="kp-col">
+        <section class="card" aria-labelledby="kp-u-h">
+          <div class="kp-bas"><h2 id="kp-u-h">Alınan ürünler <span class="kp-say" id="kp-say"></span></h2><button type="button" class="btn btn-ghost" data-kp-sifirla>Sıfırla</button></div>
+          <p class="muted small">Miktar girilen her ürün hesaba katılır. Kalori = birim başına kalori × miktar; protein = birim başına protein × miktar. − / + düğmeleri cc'de 50, saşede 1 basamak değiştirir.</p>
+          {gruplar}{diger}
+        </section>
+      </div>
+      <div class="kp-col kp-yan">
+        <section class="card" aria-labelledby="kp-h-h">
+          <h2 id="kp-h-h">Hasta ve hedef</h2>
+          <div class="grid-2">
+            <div class="field"><label for="kp-kilo">Ağırlık (kg)</label><input id="kp-kilo" inputmode="decimal" autocomplete="off" value="70"></div>
+            <div class="field"><label for="kp-boy">Boy (cm)</label><input id="kp-boy" inputmode="decimal" autocomplete="off" value="170"></div>
+          </div>
+          <div class="field kp-f"><span class="lbl" id="kp-c-l">Cinsiyet</span>
+            <div class="seg" role="group" aria-labelledby="kp-c-l"><button type="button" data-cins="male" aria-pressed="true">Erkek</button><button type="button" data-cins="female" aria-pressed="false">Kadın</button></div></div>
+          <div class="field kp-f"><span class="lbl" id="kp-a-l">Hedef ağırlığı</span>
+            <div class="seg seg-3" role="group" aria-labelledby="kp-a-l"><button type="button" data-temel="actual" aria-pressed="true">Mevcut</button><button type="button" data-temel="ideal" aria-pressed="false">İdeal</button><button type="button" data-temel="adjusted" aria-pressed="false">Düzeltilmiş</button></div>
+            <span class="muted small" id="kp-temel-not"></span></div>
+          <div class="kp-slider"><label for="kp-kckg">Kalori <b id="kp-kckg-v"></b></label><input type="range" id="kp-kckg" min="10" max="45" step="0.5" value="25"></div>
+          <div class="kp-slider"><label for="kp-prkg">Protein <b id="kp-prkg-v"></b></label><input type="range" id="kp-prkg" min="0.5" max="3" step="0.1" value="1.3"></div>
+          <dl class="kp-agr">
+            <div><dt>İdeal (Devine)</dt><dd id="kp-ibw">—</dd></div>
+            <div><dt>Düzeltilmiş</dt><dd id="kp-abw">—</dd></div>
+            <div><dt>BMI</dt><dd id="kp-bmi">—</dd></div>
+          </dl>
+        </section>
+        <section class="card kp-ozet" aria-labelledby="kp-o-h" aria-live="polite">
+          <h2 id="kp-o-h">Günlük toplam</h2>
+          <div class="kp-m kc"><div class="kp-m-ust"><span>Kalori</span><b id="kp-kc">0 kcal</b></div><div class="kp-bar"><i id="kp-kc-bar"></i></div><div class="kp-m-alt"><span id="kp-kc-h"></span><span id="kp-kc-k"></span></div></div>
+          <div class="kp-m pr"><div class="kp-m-ust"><span>Protein</span><b id="kp-pr">0 g</b></div><div class="kp-bar"><i id="kp-pr-bar"></i></div><div class="kp-m-alt"><span id="kp-pr-h"></span><span id="kp-pr-k"></span></div></div>
+          <p class="muted small" id="kp-npc"></p>
+        </section>
+      </div>
+    </div>
+    <div class="kp-alt-bar" id="kp-alt" aria-hidden="true"><span><small>Kalori</small><b id="kp-alt-kc">0 kcal</b></span><span><small>Protein</small><b id="kp-alt-pr">0 g</b></span><a href="#kp-o-h">Özet</a></div>
+    <aside class="callout warn"><strong>Hasta verisi cihazınızdan çıkmaz.</strong> Hesap tamamen tarayıcınızda yapılır; girdiğiniz bilgiler sunucuya gönderilmez ve kaydedilmez.</aside>
+    <aside class="callout"><strong>Klinik kararın yerine geçmez.</strong> Bu araç tanı koymaz, tedavi ya da doz önermez; girilen miktarların besin içeriğini toplar. Kişisel kalori ve protein hedefini hastayı takip eden hekim veya diyetisyen belirler.</aside>
+    <section class="card prose" aria-labelledby="kp-y-h">
+      <h2 id="kp-y-h">Yöntem</h2>
+      <dl class="kp-yontem">
+        <div><dt>Kalori ve protein</dt><dd>Ürünün birim başına değeri × girilen miktar. Toplam, miktar girilen tüm ürünlerin toplamıdır.</dd></div>
+        <div><dt>Hedef</dt><dd>Seçilen vücut ağırlığı × kg başına kalori (ve protein) değeri.</dd></div>
+        <div><dt>İdeal ağırlık (Devine)</dt><dd>Erkek 50 kg, kadın 45,5 kg; boyun 60 inçten fazla olan her inçi için +2,3 kg.</dd></div>
+        <div><dt>Düzeltilmiş ağırlık</dt><dd>İdeal ağırlık + 0,33 × (mevcut − ideal). Mevcut ağırlık idealden düşükse mevcut ağırlık kullanılır.</dd></div>
+        <div><dt>BMI</dt><dd>Kilo (kg) ÷ boy (m)².</dd></div>
+        <div><dt>Protein dışı kalori / azot</dt><dd>(Toplam kalori − 4 × protein) ÷ (protein ÷ 6,25).</dd></div>
+      </dl>
+      <h2>Kaynaklar</h2>
+      {kaynak}
+    </section>"""
+    script = '<script src="../assets/js/ybu-kalori-protein.js" defer></script>'
+    return tool_page('ybu-kalori-protein', 'YBÜ Kalori-Protein Hesaplama Aracı', 'Enteral, oral ve modüler ürünlerden alınan günlük kalori ve proteini toplar; mevcut, ideal ya da düzeltilmiş ağırlık üzerinden kg başına hedefle karşılaştırır.', body, script, wide=True, direct=True, key='icu', eyebrow='Yoğun Bakım')
+
 # ---------------------------------------------------------------- Kılavuzlar
 def kilavuz_page():
     root = '../'
@@ -902,6 +1035,7 @@ if __name__ == '__main__':
         if not s.get('direct'):
             out[f'{slug}/index.html'] = section_page(slug, s)
     out['blok-zamanlama/index.html'] = blok_zamanlama_page()
+    out['ybu-kalori-protein/index.html'] = ybu_kalori_protein_page()
     out['kilavuzlar/index.html'] = kilavuz_page()
     out['rejyonel/lokal-anestezik-doz/index.html'] = local_dose_page()
     out['rejyonel/last-protokolu/index.html'] = last_page()
