@@ -243,7 +243,7 @@ BEACON = ("<!-- Cloudflare Web Analytics --><script type='module' src='https://s
 # Doldurulunca: <meta name="google-adsense-account"> (site doğrulaması, çerez kullanmaz) ve ads.txt üretilir;
 # reklam komut dosyası ise yalnızca assets/js/consent.js içinde, ziyaretçi "Kabul et" dedikten sonra yüklenir.
 # /asistan/index.html bu üreticiyle üretilmez; kimliği oradaki consent.js etiketine de yazın.
-ADSENSE_CLIENT = ''
+ADSENSE_CLIENT = 'ca-pub-3884088250577166'
 ADSENSE_META = f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}">' if ADSENSE_CLIENT else ''
 
 def consent_tags(root):
