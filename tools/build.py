@@ -403,7 +403,11 @@ def head(title, desc, root, canon, noindex=False):
 <meta property="og:type" content="website"><meta property="og:site_name" content="Anestezim"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:locale" content="tr_TR">{'' if noindex else f'<meta property="og:url" content="{url}">'}
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}">
 {f'<script type="application/ld+json">{JSONLD}</script>' if canon == '' and not noindex else ''}
-<link rel="icon" href="{root}assets/img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Anestezim"><meta name="application-name" content="Anestezim">
 {FONTS}
 <link rel="stylesheet" href="{root}assets/css/tokens.css">
 <link rel="stylesheet" href="{root}assets/css/site.css">

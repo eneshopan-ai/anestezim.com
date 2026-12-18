@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ana ekran / uygulama ikonu: logo.svg ile aynı çizim, köşesiz tam dolu kare (iOS/Android köşeyi kendisi yuvarlar) -->
+  <defs>
+    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#12C2B0"/><stop offset=".55" stop-color="#2F7DF0"/><stop offset="1" stop-color="#7C4DFF"/></linearGradient>
+    <radialGradient id="gl" cx="22" cy="10" r="46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E6F3FF"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" fill="url(#bg)"/>
+  <rect width="64" height="64" fill="url(#gl)"/>
+  <path d="M15.5 50 32 13.5 48.5 50" fill="none" stroke="url(#st)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20.5 39h6l2.6-6.5 4.2 13 2.9-6.5h7.3" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
