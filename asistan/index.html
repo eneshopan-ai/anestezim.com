@@ -541,6 +541,9 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="../assets/css/palette.css">
 <link rel="stylesheet" href="../assets/css/asistan-site.css">
+<!-- Çerez onayı (KVKK/GDPR). AdSense kimliği tools/build.py ADSENSE_CLIENT ile aynı olmalı; reklam kodu yalnızca onaydan sonra consent.js içinde yüklenir. -->
+<link rel="stylesheet" href="../assets/css/consent.css">
+<script src="../assets/js/consent.js" data-root="../" data-adsense-client="" defer></script>
 
 <div class="backdrop" id="backdrop" aria-hidden="true"></div>
 <!-- anestezim.com site çerçevesi (yalnızca görünüm) -->
@@ -551,9 +554,8 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
     <ul class="sx-menu" id="sx-menu">
       <li><a href="../kilavuzlar/">Kılavuzlar</a></li>
       <li><a href="../anestezi/" aria-current="page">Hesaplayıcılar</a></li>
-            <li><a href="../#yazilar">Yazılar</a></li>
       <li><a href="../#hakkinda">Hakkında</a></li>
-      <li><a href="../#iletisim">İletişim</a></li>
+      <li><a href="../iletisim/">İletişim</a></li>
     </ul>
     <button class="sx-search" type="button" data-search-open aria-label="Sitede ara"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="lbl">Ara</span><kbd data-kbd hidden>Ctrl K</kbd></button>
     <button class="sx-burger" type="button" aria-controls="sx-menu" aria-expanded="false" aria-label="Menüyü aç"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -583,7 +585,7 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
         <p>Eğitim ve araştırma amacıyla hazırlanmıştır; onaylı bir tıbbi cihaz değildir ve klinik değerlendirmenin yerini almaz.</p>
       </div>
       <div><h2>Bölümler</h2><ul><li><a href="../anestezi/">Anesteziyoloji</a></li><li><a href="../yogun-bakim/">Yoğun Bakım</a></li></ul></div>
-      <div><h2>Site</h2><ul><li><a href="../kilavuzlar/">Kılavuzlar</a></li><li><a href="../#yazilar">Yazılar</a></li><li><a href="../#hakkinda">Hakkında</a></li><li><a href="../#iletisim">İletişim</a></li></ul></div>
+      <div><h2>Site</h2><ul><li><a href="../kilavuzlar/">Kılavuzlar</a></li><li><a href="../#hakkinda">Hakkında</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="../gizlilik/">Gizlilik ve Çerez Politikası</a></li><li><button class="cc-open" type="button" data-consent-open>Çerez tercihleri</button></li></ul></div>
     </div>
     <div class="sx-fbottom"><span>© <span id="sx-yil">2026</span> Anestezim.com</span><span>İkonlar: Lucide (ISC lisansı)</span></div>
   </div>
