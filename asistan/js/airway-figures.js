@@ -10,8 +10,9 @@
   const rich = s => AA.UI.rich(s);
 
   // Sınıfa göre dilin en yüksek noktası (y). Küçük değer = dil daha yukarıda = daha az yapı görünür.
-  // [orta nokta y, yan tümseklerin yüksekliği]
-  const TONGUE = { i: [156, 38], ii: [118, 38], iii: [90, 4], iv: [66, 10] };
+  // [orta nokta y, yan tümseklerin yüksekliği, iç kontrol noktası x, iç kontrol düşüşü, isteğe bağlı hazır yol]
+  // Sınıf III'te dil, fauces kemerinin hemen üstüne oturur; böylece fauces görünmez, uvula tabanı açıkta kalır.
+  const TONGUE = { i: [156, 38], ii: [118, 38], iii: [92, 0, 0, 0, 'M30 190 L30 152 Q44 99 90 84 Q104 79 110 81 Q120 100 130 81 Q136 79 150 84 Q196 99 210 152 L210 190 Z'], iv: [66, 10] };
   // Her sınıfta görülen yapılar (Samsoon & Young 1987 tanımı).
   const VISIBLE = {
     i: { hard: 1, soft: 1, fauces: 1, uvula: 2, pillars: 1 },
@@ -23,9 +24,9 @@
   const CLASSES = ['i', 'ii', 'iii', 'iv'];
 
   let uid = 0;
-  const tonguePath = ([P, H]) =>
-    'M30 190 L30 ' + (P + 4) + ' C48 ' + (P - H) + ' 92 ' + (P - H + 8) + ' 120 ' + (P + 2) +
-    ' C148 ' + (P - H + 8) + ' 192 ' + (P - H) + ' 210 ' + (P + 4) + ' L210 190 Z';
+  const tonguePath = ([P, H, cx = 92, d = 8, path]) => path ||
+    'M30 190 L30 ' + (P + 4) + ' C48 ' + (P - H) + ' ' + cx + ' ' + (P - H + d) + ' 120 ' + (P + 2) +
+    ' C' + (240 - cx) + ' ' + (P - H + d) + ' 192 ' + (P - H) + ' 210 ' + (P + 4) + ' L210 190 Z';
   const mirror = d => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => (240 - Number(x)) + ' ' + y);
 
   /** Ağız içi şematik çizim. cls: 'i'..'iv'; labels: etiketler gösterilsin mi. */
