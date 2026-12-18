@@ -8,7 +8,7 @@
   --icu:#7C4DFF; --icu-ink:#5B2FD6; --icu-soft:#ECE6FF;
   --sun:#FF8A3D; --sun-soft:#FFEBDD; --sky:#2F8CFF; --sky-soft:#E2EFFF; --rose:#F0457A; --rose-soft:#FFE3EC;
   --brand:var(--anes-ink);
-  /* Uyarı / yer tutucu */
+  /* Uyarı */
   --warn-ink:#9A4B00; --warn-soft:#FFF4E0; --danger:#D42A4E; --danger-soft:#FFE6EC;
   /* Tipografi */
   --f-display:"Plus Jakarta Sans","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;

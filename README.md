@@ -35,7 +35,8 @@ robots.txt            Arama motorlarına açık; sitemap.xml ve sayfa başlıkla
 Alan adını aldıktan sonra Pages projesi → Custom domains → `anestezim.com` ve `www.anestezim.com` ekleyin. Alan adı Cloudflare'de ise DNS kayıtları otomatik oluşur.
 
 ## Yayın öncesi kontrol listesi
-- [ ] Tüm `[YER TUTUCU]` alanları gerçek içerikle dolduruldu (`grep -n 'class="ph"' *.html`)
+- [x] Yer tutucu metin ve bloklar kaldırıldı; hazır olmayan araçlar listelenmez
+- [x] Çerez onayı (KVKK/GDPR), Gizlilik ve Çerez Politikası (`/gizlilik/`) ve İletişim (`/iletisim/`) sayfaları
 - [x] `robots.txt` içindeki `Disallow: /` silindi
 
 ## Anestezi Asistanı (/asistan)
@@ -46,3 +47,9 @@ Uygulamanın tüm dosyaları bu depoda, `asistan/` klasöründedir; geliştirme 
 
 ## Anestezi ve Yoğun Bakım sayfaları
 `anestezi/` ve `yogun-bakim/` sayfalarındaki hesaplayıcı listeleri Asistan kataloğundan (`asistan/js/data.js`, `asistan/i18n/tr.json`) üretilir ve her araç doğrudan Asistan'daki ekrana bağlanır. Sayfaları elle düzenlemeyin; metin veya düzen değişikliği `tools/build.py` içinde yapılır. Asistan'a araç eklenince ya da şablon değişince: `python3 tools/build.py`
+
+## Çerez onayı ve reklam (AdSense)
+- Onay bannerı: `assets/js/consent.js` + `assets/css/consent.css` (tüm sayfalar ve `/asistan`). Kabul et / Reddet / Tercihler; seçim `localStorage` → `anestezim.consent`; altbilgideki **Çerez tercihleri** ile değiştirilebilir. Google Consent Mode v2 varsayılanları `denied`.
+- Cloudflare Web Analytics çerezsizdir, onaydan bağımsız çalışır.
+- AdSense onaylanınca: `tools/build.py` → `ADSENSE_CLIENT = 'ca-pub-…'` yazıp `python3 tools/build.py` çalıştırın (meta doğrulama etiketi ve `ads.txt` üretilir, gizlilik metni güncellenir) ve aynı kimliği `asistan/index.html` içindeki `consent.js` etiketinin `data-adsense-client` özniteliğine yazın. Reklam komut dosyası yalnızca ziyaretçi onay verince `consent.js` içinden yüklenir; başka yere AdSense kodu eklemeyin.
+- AB/AEA, Birleşik Krallık ve İsviçre'den gelen ziyaretçilere kişiselleştirilmiş reklam için Google, IAB TCF ile entegre sertifikalı bir CMP şartı arar (ör. AdSense → Gizlilik ve mesajlaşma → GDPR mesajı). Bu banner KVKK içindir; o bölgeler için AdSense'in kendi mesajı açılmazsa yalnızca kişiselleştirilmemiş/sınırlı reklam gösterilir.

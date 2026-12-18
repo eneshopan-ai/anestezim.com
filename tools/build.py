@@ -227,7 +227,7 @@ def tool_card(x, root):
     inner = f'<span class="ti">{icon(x["icon"])}</span><span><b>{E(title)}</b><small>{E(sub)}</small></span>'
     if x['calc']:
         return f'<a class="tool" href="{tool_href(x, root)}" style="--c:{c};--cs:{cs}" data-q="{q}">{inner}{icon("arrow-right", "ic go")}</a>'
-    return f'<div class="tool soon" style="--c:{c};--cs:{cs}" data-q="{q}" aria-disabled="true">{inner}<span class="soon-b">{E(t("common.comingSoon", "Yakında"))}</span></div>'
+    return ''  # Hazır olmayan araç yayında gösterilmez (yarım/"yakında" görünümü olmasın).
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">')
@@ -238,6 +238,18 @@ DESKTOP = ('<script>/* Telefonda "Masaüstü siteyi iste" seçildiğinde geniş 
 # /asistan/index.html bu üreticiyle üretilmez; jeton değişirse oradaki satırı da güncelleyin.
 CF_BEACON_TOKEN = '9d041540af71491589e5d1371675e405'
 BEACON = ("<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"%s\"}'></script><!-- End Cloudflare Web Analytics -->" % CF_BEACON_TOKEN) if CF_BEACON_TOKEN else ''
+
+# Google AdSense yayıncı kimliği (ör. 'ca-pub-1234567890123456'). Boşken reklamla ilgili hiçbir şey üretilmez.
+# Doldurulunca: <meta name="google-adsense-account"> (site doğrulaması, çerez kullanmaz) ve ads.txt üretilir;
+# reklam komut dosyası ise yalnızca assets/js/consent.js içinde, ziyaretçi "Kabul et" dedikten sonra yüklenir.
+# /asistan/index.html bu üreticiyle üretilmez; kimliği oradaki consent.js etiketine de yazın.
+ADSENSE_CLIENT = ''
+ADSENSE_META = f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}">' if ADSENSE_CLIENT else ''
+
+def consent_tags(root):
+    r = root or './'
+    return (f'<link rel="stylesheet" href="{root}assets/css/consent.css">\n'
+            f'<script src="{root}assets/js/consent.js" data-root="{r}" data-adsense-client="{ADSENSE_CLIENT}" defer></script>')
 
 SITE = 'https://anestezim.com/'
 # Arama sonuçlarında görünen <title> ve açıklama (sayfadaki görünür başlığı değiştirmez). Anahtar: canonical yol.
@@ -295,6 +307,8 @@ def head(title, desc, root, canon, noindex=False):
 <link rel="stylesheet" href="{root}assets/css/tokens.css">
 <link rel="stylesheet" href="{root}assets/css/site.css">
 <link rel="stylesheet" href="{root}assets/css/palette.css">
+{consent_tags(root)}
+{ADSENSE_META}
 <script>document.documentElement.className='js';try{{var _t=localStorage.getItem('theme');if(_t==='dark'||_t==='light')document.documentElement.setAttribute('data-theme',_t)}}catch(e){{}}</script>
 <script src="{root}assets/js/site.js" defer></script>
 <script src="{root}assets/js/search.js" data-root="{root}" defer></script>
@@ -308,7 +322,7 @@ def head(title, desc, root, canon, noindex=False):
 def nav(root, current=None):
     home = root or './'
     items = [(f'{root}kilavuzlar/', 'Kılavuzlar', 'kilavuzlar'), (f'{root}anestezi/', 'Hesaplayıcılar', 'calc'),
-             (f'{home}#hakkinda', 'Hakkında', None), (f'{home}#iletisim', 'İletişim', None)]
+             (f'{home}#hakkinda', 'Hakkında', None), (f'{root}iletisim/', 'İletişim', 'iletisim')]
     cur = 'calc' if current in SECTIONS else current
     lis = '\n'.join(f'      <li><a href="{h}"{" aria-current=\"page\"" if k and k == cur else ""}>{l}</a></li>' for h, l, k in items)
     moon = '<svg class="ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
@@ -341,8 +355,10 @@ def footer(root):
       <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}</ul></div>
       <div><h3>Site</h3><ul>
         <li><a href="{root}kilavuzlar/">Kılavuzlar</a></li>
-        <li><a href="{home}#yazilar">Yazılar</a></li>
-        <li><a href="{home}#hakkinda">Hakkında</a></li><li><a href="{home}#iletisim">İletişim</a></li></ul></div>
+        <li><a href="{home}#hakkinda">Hakkında</a></li>
+        <li><a href="{root}iletisim/">İletişim</a></li>
+        <li><a href="{root}gizlilik/">Gizlilik ve Çerez Politikası</a></li>
+        <li><button class="cc-open" type="button" data-consent-open>Çerez tercihleri</button></li></ul></div>
     </div>
     <div class="f-bottom"><span>© <span data-year>2026</span> anestezim.com</span><span>İkonlar: Lucide (ISC lisansı)</span></div>
   </div>
@@ -608,7 +624,6 @@ def home_page():
 
 <section id="hakkinda" aria-labelledby="hak-h" class="band">
   <div class="container about">
-    <div class="avatar avatar-mono reveal" aria-hidden="true">EH</div>
     <div class="reveal">
       <span class="eyebrow">Hakkında</span>
       <h2 id="hak-h">Dr. Enes Hopan</h2>
@@ -970,8 +985,8 @@ def kilavuz_page():
     else:
         body = f'''<div class="g-empty">
         <span class="e-ic">{icon("book-open")}</span>
-        <h2>Kılavuzlar yakında eklenecek</h2>
-        <p>Anesteziyoloji ve yoğun bakım kılavuzları PDF olarak bu sayfada, konu başlıklarına göre listelenecek.</p>
+        <h2>Bu bölümde şu an belge yok</h2>
+        <p>Hesaplayıcılara ve klinik skorlara ana başlıklardan ulaşabilirsiniz.</p>
         <a class="btn btn-ghost" href="../anestezi/">Hesaplayıcılara göz atın{icon("arrow-right")}</a>
       </div>'''
     lead = 'Anesteziyoloji ve yoğun bakım kılavuzları, PDF olarak tek yerde.'
@@ -994,6 +1009,112 @@ def kilavuz_page():
 </main>
 ''' + footer(root)
 
+# ---------------------------------------------------------------- İletişim ve Gizlilik
+# Hukuki metinde yalnızca bilinen gerçekler yazılır: yeni kişi, kurum, adres veya e-posta eklemeyin.
+ILETISIM_EPOSTA = 'eneshopan@outlook.com'
+POLITIKA_TARIHI = '18 Aralık 2026'
+
+def info_page(slug, title, eyebrow, lead, body):
+    root = '../'
+    return head(f'{title} — Anestezim', lead, root, slug + '/') + nav(root, slug) + f'''
+<main id="icerik">
+<header class="page-hero anes">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="container">
+    <nav class="crumbs" aria-label="Konum"><a href="../">Ana sayfa</a>{icon("chevron-right")}<span aria-current="page">{E(title)}</span></nav>
+    <span class="eyebrow">{E(eyebrow)}</span>
+    <h1>{E(title)}</h1>
+    <p class="lead">{E(lead)}</p>
+  </div>
+</header>
+<section aria-label="{E(title)}">
+  <div class="container"><div class="legal prose">
+{body}
+  </div></div>
+</section>
+</main>
+''' + footer(root)
+
+def iletisim_page():
+    m = ILETISIM_EPOSTA
+    body = f'''    <div class="cta-band">
+      <div>
+        <h2>Soru ve iş birliği için yazın</h2>
+        <p>Öneri, hata bildirimi, içerik düzeltmesi ve iş birliği talepleriniz için e-posta gönderebilirsiniz.</p>
+      </div>
+      <div class="contact">
+        <div class="c-item"><small>E-posta</small><a href="mailto:{m}">{m}</a></div>
+      </div>
+    </div>
+    <aside class="callout warn" role="note"><strong>Tıbbi danışmanlık verilmez.</strong>Bu kanal hasta değerlendirmesi veya tedavi önerisi için değildir. Lütfen e-postanıza hastayı tanımlayabilecek bilgi (ad, T.C. kimlik no, dosya no, görüntü vb.) eklemeyin. Acil durumlarda 112'yi arayın.</aside>
+    <h2>Hata veya düzeltme bildirirken</h2>
+    <ul>
+      <li>hesaplayıcının ya da sayfanın adını veya adresini (URL),</li>
+      <li>girdiğiniz değerleri ve beklediğiniz sonucu,</li>
+      <li>varsa dayandığınız kaynağı (kılavuz, makale, DOI)</li>
+    </ul>
+    <p>yazmanız incelemeyi hızlandırır.</p>
+    <p>Kişisel verilerinize ilişkin başvurular için de aynı adresi kullanabilirsiniz; ayrıntılar <a href="../gizlilik/">Gizlilik ve Çerez Politikası</a> sayfasındadır.</p>'''
+    return info_page('iletisim', 'İletişim', 'Bize ulaşın', 'Öneri, düzeltme ve iş birliği talepleri için e-posta adresi.', body)
+
+def gizlilik_page():
+    m = ILETISIM_EPOSTA
+    onay = '<strong>yalnızca çerez bildiriminde “Kabul et” seçeneğini işaretlerseniz</strong>'
+    if ADSENSE_CLIENT:
+        reklam = f'<p>Sitede Google AdSense aracılığıyla reklam gösterilir. AdSense komut dosyası ve reklam çerezleri {onay} yüklenir. Reddederseniz reklam komut dosyası hiç yüklenmez ve sitenin hiçbir özelliği kısıtlanmaz.</p>'
+    else:
+        reklam = f'<p>Şu anda sitede reklam gösterilmemektedir. İleride Google AdSense ile reklam yayınına başlanırsa, AdSense komut dosyası ve reklam çerezleri {onay} yüklenecektir. Reddederseniz reklam komut dosyası hiç yüklenmez ve sitenin hiçbir özelliği kısıtlanmaz.</p>'
+    body = f'''    <p class="muted">Son güncelleme: {POLITIKA_TARIHI}</p>
+    <p>Bu metin, anestezim.com ziyaretçilerine 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ve Avrupa Birliği Genel Veri Koruma Tüzüğü (GDPR, 2016/679) kapsamında kişisel verilerin nasıl işlendiğini ve çerez kullanımını açıklamak amacıyla hazırlanmıştır.</p>
+
+    <h2>1. Veri sorumlusu ve iletişim</h2>
+    <p>anestezim.com, Dr. Enes Hopan tarafından yayınlanır. Bu politika ve kişisel verilerinizle ilgili her türlü soru ve başvuru için: <a href="mailto:{m}">{m}</a>.</p>
+
+    <h2>2. Hesaplayıcılara girdiğiniz bilgiler</h2>
+    <p>Hesaplayıcılar ve skorlar tarayıcınızda çalışır. Girdiğiniz kilo, laboratuvar değeri, ilaç bilgisi gibi değerler bir sunucuya gönderilmez. Bazı araçlar, bir sonraki kullanımda kolaylık olsun diye ayarlarınızı ve son girdiğiniz değerleri yalnızca kendi cihazınızdaki tarayıcı depolamasında saklar; bu bilgilere site sahibi erişemez. Tarayıcınızın site verilerini temizleyerek bunları istediğiniz zaman silebilirsiniz. Lütfen araçlara hastayı tanımlayabilecek bilgi (ad, kimlik numarası vb.) girmeyin.</p>
+
+    <h2>3. Çerezler ve tarayıcıda saklanan bilgiler</h2>
+    <div class="legal-scroll"><table class="legal-t">
+      <thead><tr><th scope="col">Kategori</th><th scope="col">Ne için</th><th scope="col">Onay</th></tr></thead>
+      <tbody>
+        <tr><td>Zorunlu (tarayıcı depolaması)</td><td>Açık/koyu tema seçimi, çerez tercihiniz, hesaplayıcı ayarları; çevrimdışı kullanım için sayfaların tarayıcı önbelleğinde tutulması (service worker).</td><td>Gerekmez; sitenin çalışması için zorunludur ve sunucuya gönderilmez.</td></tr>
+        <tr><td>Çerezsiz ziyaret ölçümü</td><td>Cloudflare Web Analytics ile toplu sayfa görüntüleme sayısının ölçülmesi.</td><td>Çerez veya tarayıcı depolaması kullanmaz.</td></tr>
+        <tr><td>Reklam çerezleri</td><td>Google AdSense reklamlarının gösterilmesi ve ölçülmesi.</td><td><strong>Yalnızca açık onayınızla.</strong> Varsayılan olarak kapalıdır.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Tercihinizi istediğiniz zaman değiştirebilirsiniz.</p>
+    <p><button class="btn btn-ghost" type="button" data-consent-open>Çerez tercihlerini aç</button></p>
+
+    <h2>4. Reklamlar</h2>
+    {reklam}
+    <p>Google'ın, iş ortağı sitelerden gelen bilgileri nasıl kullandığı hakkında: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>.</p>
+
+    <h2>5. Siteyi çalıştıran hizmet sağlayıcılar</h2>
+    <ul>
+      <li><strong>Barındırma (GitHub Pages, GitHub Inc.):</strong> Sayfalar GitHub Pages üzerinden sunulur. GitHub, güvenlik amacıyla ziyaretçilerin IP adreslerini kaydedebilir.</li>
+      <li><strong>Alan adı ve ölçüm (Cloudflare):</strong> Alan adının DNS hizmeti ve çerezsiz ziyaret ölçümü Cloudflare tarafından sağlanır. Ölçüm betiği, sayfa adresi ve tarayıcı türü gibi teknik bilgileri toplu istatistik üretmek için iletir; çerez kullanmaz.</li>
+      <li><strong>Yazı tipleri (Google Fonts):</strong> Yazı tipleri Google sunucularından yüklenir; bu sırada IP adresiniz ve tarayıcı bilginiz Google'a iletilir.</li>
+      <li><strong>İsteğe bağlı hesap (Google Firebase):</strong> Anestezi Asistanı'nda isteğe bağlı hesap özelliğini kullanırsanız, e-posta adresiniz (veya Google hesabınızla giriş bilgileriniz) Firebase Authentication'da; ayarlarınız ve infüzyon/vazoaktif hesaplayıcı tercihleriniz Cloud Firestore'da hesabınıza bağlı olarak saklanır. Hasta kartı ve hastaya özgü değerler buluta gönderilmez. Hesabınızı ve bulut verilerinizi uygulamanın ayarlar ekranından silebilirsiniz.</li>
+    </ul>
+    <p>Bu hizmet sağlayıcıların sunucuları Türkiye dışında bulunabilir; bu nedenle yukarıdaki teknik veriler yurt dışında işlenebilir.</p>
+
+    <h2>6. İşleme amaçları ve hukuki sebepler</h2>
+    <ul>
+      <li>Sitenin sunulması, güvenliği ve çerezsiz toplu ziyaret ölçümü: veri sorumlusunun meşru menfaati (KVKK m.5/2-f; GDPR m.6/1-f).</li>
+      <li>Reklam çerezleri: açık rızanız (KVKK m.5/1; GDPR m.6/1-a). Rızanızı istediğiniz zaman geri alabilirsiniz.</li>
+      <li>İsteğe bağlı hesap: hesabı açmanızla kurulan hizmet ilişkisi (KVKK m.5/2-c; GDPR m.6/1-b).</li>
+      <li>E-posta ile ilettiğiniz başvuru ve mesajların yanıtlanması: talebinizin karşılanması.</li>
+    </ul>
+
+    <h2>7. Haklarınız</h2>
+    <p>KVKK'nın 11. maddesi uyarınca; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi talep etme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, KVKK'nın 7. maddesindeki şartlar çerçevesinde silinmesini veya yok edilmesini ve bu işlemlerin aktarıldığı üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz edilmesi suretiyle aleyhinize bir sonucun ortaya çıkmasına itiraz etme ve kanuna aykırı işleme sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme haklarına sahipsiniz.</p>
+    <p>GDPR kapsamındaysanız ayrıca erişim, düzeltme, silme, işlemeyi kısıtlama, veri taşınabilirliği ve itiraz haklarınız ile verdiğiniz rızayı geri alma hakkınız bulunur.</p>
+    <p>Başvurularınızı <a href="mailto:{m}">{m}</a> adresine iletebilirsiniz. Başvurular KVKK m.13 uyarınca en geç otuz gün içinde yanıtlanır. Ayrıca Kişisel Verileri Koruma Kurulu'na veya bulunduğunuz ülkedeki veri koruma otoritesine şikâyette bulunma hakkınız saklıdır.</p>
+
+    <h2>8. Değişiklikler</h2>
+    <p>Bu metin, sitede kullanılan hizmetler değiştikçe güncellenir. Güncel sürüm her zaman bu sayfada yayımlanır; üstteki tarih son güncellemeyi gösterir.</p>'''
+    return info_page('gizlilik', 'Gizlilik ve Çerez Politikası', 'KVKK / GDPR', 'Hangi verilerin işlendiği, çerezlerin ne için kullanıldığı ve haklarınız.', body)
+
 def search_json():
     seen = {}
     for slug, s in SECTIONS.items():
@@ -1009,7 +1130,7 @@ def search_json():
     pages = [dict(t=sec['title'], s=(f"{SECTIONS[sec['parent']]['title']} alt başlığı" if sec.get('parent') else 'Ana başlık') + f" · {len(sec['ready'])} araç", k=sec['title'].lower() + ' bolum baslik', c='Sayfa', sec='Sayfa', u=sl + '/',
                   col='#0B7268' if sec['key'] == 'anes' else '#5B2FD6', soft='#DDF7F2' if sec['key'] == 'anes' else '#ECE6FF', ic=icon(sec['icon']), featured=False)
              for sl, sec in SECTIONS.items() if not sec.get('direct')]
-    pages.append(dict(t='Kılavuzlar', s=f"PDF kılavuzlar · {len(KILAVUZLAR)} belge" if KILAVUZLAR else 'PDF kılavuzlar · yakında', k='kilavuz kilavuzlar guideline pdf rehber protokol',
+    pages.append(dict(t='Kılavuzlar', s=f"PDF kılavuzlar · {len(KILAVUZLAR)} belge" if KILAVUZLAR else 'PDF kılavuzlar', k='kilavuz kilavuzlar guideline pdf rehber protokol',
                       c='Sayfa', sec='Sayfa', u='kilavuzlar/', col='#0B7268', soft='#DDF7F2', ic=icon('book-open'), featured=False))
     for k in KILAVUZLAR:
         pages.append(dict(
@@ -1024,7 +1145,8 @@ def search_json():
             ic=icon('file-text'),
             featured=False,
         ))
- #   pages.append(dict(t='Hasta bilgilendirme', s='Ameliyat öncesi, sırası ve sonrası', k='hasta yakini bilgilendirme ameliyat', c='Sayfa', sec='Sayfa', u='#hasta', col='#0369A1', soft='#E0F0FF', ic=icon('users'), featured=False))
+    pages.append(dict(t='İletişim', s='Öneri, düzeltme ve iş birliği', k='iletisim e-posta mail ulasin', c='Sayfa', sec='Sayfa', u='iletisim/', col='#0B7268', soft='#DDF7F2', ic=icon('info'), featured=False))
+    pages.append(dict(t='Gizlilik ve Çerez Politikası', s='KVKK / GDPR aydınlatma metni ve çerez tercihleri', k='gizlilik cerez kvkk gdpr aydinlatma kisisel veri', c='Sayfa', sec='Sayfa', u='gizlilik/', col='#0B7268', soft='#DDF7F2', ic=icon('shield-check'), featured=False))
     return dict(items=list(seen.values()) + pages)
 
 if __name__ == '__main__':
@@ -1035,6 +1157,8 @@ if __name__ == '__main__':
     out['blok-zamanlama/index.html'] = blok_zamanlama_page()
     out['ybu-kalori-protein/index.html'] = ybu_kalori_protein_page()
     out['kilavuzlar/index.html'] = kilavuz_page()
+    out['iletisim/index.html'] = iletisim_page()
+    out['gizlilik/index.html'] = gizlilik_page()
     out['rejyonel/lokal-anestezik-doz/index.html'] = local_dose_page()
     out['rejyonel/last-protokolu/index.html'] = last_page()
     for p, txt in out.items():
@@ -1045,6 +1169,8 @@ if __name__ == '__main__':
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
          '\n'.join(f'  <url><loc>https://anestezim.com/{u}</loc></url>' for u in urls) + '\n</urlset>\n'
     (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
+    if ADSENSE_CLIENT:  # AdSense yetkili satıcı kaydı (ads.txt)
+        (ROOT / 'ads.txt').write_text(f"google.com, {ADSENSE_CLIENT.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n", encoding='utf-8')
     d = ROOT / 'assets/data'
     d.mkdir(parents=True, exist_ok=True)
     (d / 'araclar.json').write_text(json.dumps(search_json(), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

@@ -12,7 +12,7 @@ Tüm değerler `assets/css/tokens.css` içindedir; bileşenler yalnızca bu toke
 | `--anes` / `--anes-ink` / `--anes-soft` | #0FA89A / #0B7268 / #DDF7F2 | Anestezi bölümü (metin için yalnızca `-ink`) |
 | `--icu` / `--icu-ink` / `--icu-soft` | #7C4DFF / #5B2FD6 / #ECE6FF | Yoğun Bakım bölümü |
 | `--sun`, `--sky`, `--rose` (+ `-soft`) | #FF8A3D, #2F8CFF, #F0457A | Dekoratif vurgu, degrade hale |
-| `--warn-ink` / `--warn-soft` | #9A4B00 / #FFF4E0 | Yer tutucu işaretleri |
+| `--warn-ink` / `--warn-soft` | #9A4B00 / #FFF4E0 | Uyarı kutuları |
 | `--danger` / `--danger-soft` | #D42A4E / #FFE6EC | Tıbbi uyarı |
 
 Kategori renkleri (`tools/build.py` → `COL`) metin/zemin çifti olarak tanımlıdır ve her çift WCAG AA (≥ 4.5:1) sağlar; axe-core ile doğrulandı.
@@ -27,13 +27,14 @@ Başlık: **Plus Jakarta Sans** 600–800; gövde: **Inter** 400–800 (Google F
 ## Bileşenler
 - **Nav**: yapışkan, buzlu cam; bölüm renk noktaları; arama düğmesi (kısayol ipucu platforma göre: Mac'te ⌘K, Windows/Linux'ta Ctrl K; dokunmatik cihazlarda gizli); ilk öğe Kılavuzlar; 1080px altında açılır menü.
 - **Sol liste**: sıra `SECTIONS` sırasıdır; en üstte Anesteziyoloji, hemen altında Yoğun Bakım (ayrı ana başlık). İsteğe bağlı `parent` alanı bir başlığı başka bir başlığın paneline alt başlık olarak taşır (şu an kullanılmıyor).
-- **Kılavuzlar** (`/kilavuzlar/`): PDF'ler `kilavuzlar/pdf/` içine konur ve `tools/build.py` → `KILAVUZLAR` listesine eklenir; boşken "yakında" durumu gösterilir.
+- **Kılavuzlar** (`/kilavuzlar/`): PDF'ler `kilavuzlar/pdf/` içine konur ve `tools/build.py` → `KILAVUZLAR` listesine eklenir.
 - **Arama paleti** (`palette.css`, `search.js`): `role=dialog`, `listbox` + `aria-activedescendant`, ↑↓/Enter/Esc; boşken "Hızlı erişim" listesi.
 - **Hero**: pastel degrade hale (`.mesh`), büyük başlık, arama alanı, hızlı erişim etiketleri, istatistikler, gerçek katalogdan örnek kartlar (`.showcase`).
-- **Bölüm kartı** `.area.anes/.icu`, **kategori karosu** `.cat`, **araç kartı** `.tool` (hazır değilse `.tool.soon` "Yakında").
+- **Bölüm kartı** `.area.anes/.icu`, **kategori karosu** `.cat`, **araç kartı** `.tool` (hazır olmayan araçlar hiç listelenmez).
 - **Araç dizini** `.directory`: yapışkan kategori menüsü (kaydırma takibi), Türkçe karakter duyarsız filtre, boş durum `.empty`.
 - **Buton** `.btn-dark/anes/icu/ghost`, **etiket** `.tag`, **rozet** `.pill`, **uyarı** `.notice`, **alt bilgi** koyu bant.
-- **Yer tutucu** `.ph`: yayından önce gerçek içerikle değiştirilecek her metin.
+- **Çerez onayı** `.cc-banner` / `.cc-modal` (`consent.css`): alt bant + tercihler penceresi; Kabul et ve Reddet eşit ağırlıkta; `[data-consent-open]` pencereyi açar.
+- **Hukuki/bilgi sayfası** `.legal` (`/gizlilik/`, `/iletisim/`): 820px okuma genişliği, kaydırılabilir tablo `.legal-t`.
 
 ## Tasarım incelemesi (v1 → v2)
 - design-critique: v1 koyu "monitör" estetiği klinik ama soğuktu; araçlar tek uzun listedeydi, arama yoktu. → Açık, renkli tema; bölüm renkleri; kategori ve arama odaklı bilgi mimarisi.
