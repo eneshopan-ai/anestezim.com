@@ -1,4 +1,6 @@
-/* Site çerçevesi: mobil menü ve aktif sekme işareti (uygulama mantığına dokunmaz). */
+/* Site çerçevesi: mobil menü, sayfa başlığı ve konum (breadcrumb) satırı (uygulama mantığına dokunmaz).
+   Hesaplayıcılar sıradan site sayfaları gibi gösterilir: sekme çubuğu, geri düğmesi ve ekran geçişi yoktur;
+   gezinme üst menü, konum satırı ve tarayıcının kendi geri düğmesiyle yapılır. */
 (function(){
   var nav=document.querySelector('.sx-nav'),btn=document.querySelector('.sx-burger');
   function setOpen(o){nav.setAttribute('data-open',o);btn.setAttribute('aria-expanded',o)}
@@ -6,25 +8,32 @@
     btn.addEventListener('click',function(){setOpen(nav.getAttribute('data-open')!=='true')});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.getAttribute('data-open')==='true'){setOpen(false);btn.focus()}});
   }
-  var tabs=document.querySelectorAll('.sx-tabs a'),last='home';
+  var SEC={anesthesia:['Anesteziyoloji','../anestezi/'],icu:['Yoğun Bakım','../yogun-bakim/']};
+  var last='anesthesia',lastCalc=null;
   function has(list,id){return !!(list&&list.some(function(e){return e.calcId===id}))}
-  function mark(){
-    var h=(location.hash||'').replace(/^#/,'')||'home',k='home',AA=window.AA||{};
-    if(h==='anesthesia'||h==='icu'||h==='patients'||h==='settings')k=h;
-    else if(h.indexOf('p-')===0)k='patients';
-    else if(h.indexOf('c-')===0){var id=h.slice(2),a=has(AA.ANESTHESIA_CATALOG,id),i=has(AA.ICU_CATALOG,id);k=a&&i?(last==='icu'?'icu':'anesthesia'):i?'icu':a?'anesthesia':last;}
-    else if(h!=='home')k=last;
-    last=k;
-    var T={anesthesia:['Anesteziyoloji','../anestezi/'],icu:['Yoğun Bakım','../yogun-bakim/']}[k];
-    var t=document.getElementById('sx-title'),c=document.getElementById('sx-crumb');
-    if(t)t.textContent=T?T[0]:'Anesteziyoloji ve Yoğun Bakım';
-    if(c)c.innerHTML=T?'<a href="'+T[1]+'">'+T[0]+'</a><span aria-hidden="true">›</span>Hesaplayıcılar':'Hesaplayıcılar';
-    document.querySelectorAll('.sx-menu a[data-sec]').forEach(function(a){if(a.getAttribute('data-sec')===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-    document.body.classList.toggle('sx-inner',h!=='home');
-    document.body.setAttribute('data-sx-sec',k);
-    document.body.setAttribute('data-sx-view',h);
-    tabs.forEach(function(a){if(a.getAttribute('data-tab')===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function section(h){
+    var AA=window.AA||{};
+    if(h.indexOf('c-')===0){
+      var id=h.slice(2),a=has(AA.ANESTHESIA_CATALOG,id),i=has(AA.ICU_CATALOG,id);
+      return a&&i?last:i?'icu':a?'anesthesia':last;
+    }
+    return last;
   }
-  mark();window.addEventListener('hashchange',mark);
+  function update(route,title){
+    var h=route||'',k=section(h);last=k;
+    var S=SEC[k],t=document.getElementById('sx-title'),c=document.getElementById('sx-crumb');
+    var crumb='<a href="'+S[1]+'">'+S[0]+'</a>';
+    if(h.indexOf('c-')===0&&title)lastCalc={route:h,title:title};
+    // Bilgi / ilaç kaynakları sayfasında üst basamak, gelinen hesaplayıcıdır.
+    if((h.indexOf('info-')===0||h.indexOf('ref-')===0)&&lastCalc)crumb+='<span aria-hidden="true">›</span><a href="#'+esc(lastCalc.route)+'">'+esc(lastCalc.title)+'</a>';
+    if(title)crumb+='<span aria-hidden="true">›</span><span aria-current="page">'+esc(title)+'</span>';
+    if(t)t.textContent=title||S[0];
+    if(c)c.innerHTML=crumb;
+    document.title=(title?title+' — ':'')+'Hesaplayıcılar — Anestezim';
+    document.body.setAttribute('data-sx-sec',k);
+  }
+  document.addEventListener('aa:screen',function(e){update(e.detail.route,e.detail.title)});
+  var AA=window.AA;if(AA&&AA.App&&AA.App.screen)update(AA.App.current(),AA.App.screen.title);
   var y=document.getElementById('sx-yil');if(y)y.textContent=new Date().getFullYear();
 })();

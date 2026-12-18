@@ -467,7 +467,7 @@ def section_page(slug, s):
         <h1>{E(s["title"])}</h1>
         <p class="lead">{E(s["lead"])}</p>
         <div class="ph-actions">
-          <a class="btn btn-{k}" href="{"#" + SLUG[s["groups"][0][0]] if not s["srcs"] else "../asistan/#" + s["hub"]}">{"Araçlara git" if not s["srcs"] else "Hesaplayıcıları aç"}{icon("arrow-right")}</a>
+          <a class="btn btn-{k}" href="#{SLUG[s["groups"][0][0]]}">Araçlara git{icon("arrow-right")}</a>
         </div>
       </div>
       <div class="ph-stats"><div><b>{ready}</b><span>hazır araç</span></div><div><b>{ncat}</b><span>kategori</span></div></div>
@@ -1165,7 +1165,7 @@ if __name__ == '__main__':
         f = ROOT / p
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(txt, encoding='utf-8')
-    urls = [''] + sorted(p[:-10] for p in out if p not in ('index.html', '404.html') and p.endswith('index.html')) + ['asistan/']
+    urls = [''] + sorted(p[:-10] for p in out if p not in ('index.html', '404.html') and p.endswith('index.html'))
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
          '\n'.join(f'  <url><loc>https://anestezim.com/{u}</loc></url>' for u in urls) + '\n</urlset>\n'
     (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
