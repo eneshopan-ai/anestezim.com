@@ -12,9 +12,13 @@
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var num = function (v) { var x = parseFloat(String(v).replace(',', '.').trim()); return isFinite(x) ? x : null; };
 
+  // Kullanıcı değiştirmedikçe kullanılan yaş ve kilo.
+  var VARSAYILAN_YAS = '45', VARSAYILAN_KILO = '75';
+  var NORMAL_KLERENS_NOTU = 'Kreatinin girilmedi; kreatinin klerensi normal kabul edildi (böbrek ayarlaması yapılmadı).';
+
   var st = {
     girisim: 'spinal',
-    yas: '', kilo: '', kre: '', cins: null, inr: 'bilinmiyor', trom: 'bilinmiyor',
+    yas: VARSAYILAN_YAS, kilo: VARSAYILAN_KILO, kre: '', cins: null, inr: 'bilinmiyor', trom: 'bilinmiyor',
     ilaclar: [], sayac: 0,
     form: null
   };
@@ -58,10 +62,25 @@
     var yol = g.ilac === 'fraksiyoneHeparin' ? (g.siklik === 'infuzyon' ? 'intravenoz' : (g.yol || 'subkutan')) : null;
     return { ilac: g.ilac, doz: s ? s.duzey : null, yol: yol, sonDoz: g.sonDoz };
   }
-  function hasta() { return { kreatininKlerensi: klerens(), inrNormal: ucDurum(st.inr), trombositNormal: ucDurum(st.trom) }; }
+  function kreatininGirildi() { return st.kre.trim() !== ''; }
+  // Kreatinin boşsa klerens normal kabul edilir: motora CrCl eşiklerinin (<30, <50) hiçbirine girmeyen
+  // bir değer verilir; ekranda sayı gösterilmez. Kreatinin girildiyse Cockcroft-Gault sonucu aynen kullanılır.
+  function hasta() {
+    return { kreatininKlerensi: kreatininGirildi() ? klerens() : Infinity, inrNormal: ucDurum(st.inr), trombositNormal: ucDurum(st.trom) };
+  }
   function karar(simdi) {
     if (!st.ilaclar.length) return null;
-    return A.degerlendir(st.ilaclar.map(kayit), hasta(), st.girisim, simdi);
+    var kayitlar = st.ilaclar.map(kayit), h = hasta();
+    var k = A.degerlendir(kayitlar, h, st.girisim, simdi);
+    if (!kreatininGirildi()) {
+      // Klerense bağlı kural kullanan ilaçlara kısa bilgi notu eklenir.
+      var bos = A.degerlendir(kayitlar, { kreatininKlerensi: null, inrNormal: h.inrNormal, trombositNormal: h.trombositNormal }, st.girisim, simdi);
+      k.ilacKararlari.forEach(function (ik, i) {
+        var bagli = bos.ilacKararlari[i].uyarilar.some(function (u) { return u.indexOf('Kreatinin klerensi girilmedi') === 0; });
+        if (bagli) ik.uyarilar = ik.uyarilar.concat([NORMAL_KLERENS_NOTU]);
+      });
+    }
+    return k;
   }
   function dozMetni(g) {
     if (!A.ILAC[g.ilac].doz || !(g.tekDoz > 0)) return null;
@@ -191,14 +210,16 @@
 
   function renderKlerens() {
     var el = $('#bz-klerens'), c = klerens(), eksik = [];
-    if (st.kre.trim() && c == null) {
+    if (kreatininGirildi() && c == null) {
       if (num(st.yas) == null) eksik.push('yaş');
       if (kilo() == null) eksik.push('kilo');
       if (!st.cins) eksik.push('cinsiyet');
     }
     el.className = 'bz-klerens' + (c != null ? (c < 30 ? ' kotu' : (c < 50 ? ' orta' : ' iyi')) : '');
     el.innerHTML = '<small>Kreatinin klerensi (Cockcroft-Gault)</small>' + (c != null ? '<b>' + Math.round(c) + ' mL/dk</b>'
-      : (eksik.length ? '<span class="w">Hesap için ' + eksik.join(', ') + ' girin</span>' : '<span>Girilmedi: motor güvenli (uzun) aralığı seçer</span>'));
+      : (eksik.length ? '<span class="w">Hesap için ' + eksik.join(', ') + ' girin</span>'
+        : (kreatininGirildi() ? '<span class="w">Hesaplanamadı: değerleri kontrol edin (kreatinin 0,1–20 mg/dL, yaş 18–120, kilo 20–350 kg); motor güvenli (uzun) aralığı seçer</span>'
+          : '<span>Kreatinin girilmedi: klerens normal kabul edildi</span>')));
   }
 
   // ---------------------------------------------------------------- Form
@@ -303,8 +324,8 @@
     if (d.hizli != null) { var s = +d.hizli; f.sonDoz = new Date(Date.now() - s * 3600000); f.hizli = s; renderEkle(); return; }
     if (b.hasAttribute('data-ekle')) { ekle(); return; }
     if (b.hasAttribute('data-sifirla')) {
-      st.girisim = 'spinal'; st.yas = st.kilo = st.kre = ''; st.cins = null; st.inr = st.trom = 'bilinmiyor'; st.ilaclar = []; st.form = yeniForm();
-      ['bz-yas', 'bz-kilo', 'bz-kre'].forEach(function (i) { $('#' + i).value = ''; });
+      st.girisim = 'spinal'; st.yas = VARSAYILAN_YAS; st.kilo = VARSAYILAN_KILO; st.kre = ''; st.cins = null; st.inr = st.trom = 'bilinmiyor'; st.ilaclar = []; st.form = yeniForm();
+      $('#bz-yas').value = VARSAYILAN_YAS; $('#bz-kilo').value = VARSAYILAN_KILO; $('#bz-kre').value = '';
       $('#bz-ekle').hidden = true;
       renderGirisim(); renderUc(); renderKlerens(); renderEkle(); renderSonuc(); return;
     }
