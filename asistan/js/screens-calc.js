@@ -608,12 +608,14 @@
     const output = () => AA.AirwayScoreEngine.calculate(score, sel);
     const bandOf = out => score.bands.find(b => b.key === out.bandKey);
 
+    // Mallampati: özgün şematik çizimler ve eğitim kartları (airway-figures.js); hesaplama mantığı değişmez.
+    const fig = id === 'mallampatiScore' && AA.MallampatiEdu ? AA.MallampatiEdu : null;
     const items = () => {
       const cls = score.kind === 'classification';
       let html = sectionHeader({ title: T(cls ? 'airway.selectClass' : 'airway.criteria'), subtitle: cls ? null : T('airway.criteriaSubtitle'), icon: 'list-checks', tint: score.tint });
       for (const it of score.items) {
         if (cls) {
-          html += '<div class="opt-list">' + it.options.map((o, i) => '<button type="button" class="opt' + (idx(it) === i ? ' on' : '') + '" style="' + tintStyle(score.tint) + 'align-items:flex-start" data-act="pick" data-item="' + it.key + '" data-value="' + i + '"><span class="radio" style="margin-top:2px"></span><span class="ot"><b style="font-family:var(--font)">' +
+          html += '<div class="opt-list">' + it.options.map((o, i) => '<button type="button" class="opt' + (idx(it) === i ? ' on' : '') + '" style="' + tintStyle(score.tint) + 'align-items:flex-start" data-act="pick" data-item="' + it.key + '" data-value="' + i + '"><span class="radio" style="margin-top:2px"></span>' + (fig ? '<span class="mf-thumb" aria-hidden="true">' + fig.thumb(o.key) + '</span>' : '') + '<span class="ot"><b style="font-family:var(--font)">' +
             esc(T('airway.' + k + '.option.' + o.key)) + '</b><br><span style="font-size:11.5px;color:var(--textTertiary)">' + esc(T('airway.' + k + '.optionDetail.' + o.key)) + '</span></span></button>').join('') + '</div>';
         } else if (score.usesCheckboxes) {
           const on = idx(it) === 1;
@@ -638,7 +640,8 @@
       }
       return card(sectionHeader({ title: T('result.title'), subtitle: T(score.kind === 'classification' ? 'airway.resultClass' : 'airway.resultScore'), icon: 'activity', tint: score.tint,
         accessory: band ? badge(T('airway.' + k + '.band.' + band.key + '.title'), band.tint) : '' }) + big +
-        (band ? '<div class="verdict" style="' + tintStyle(band.tint) + '"><b>' + esc(T('airway.' + k + '.band.' + band.key + '.title')) + '</b><p>' + UI.rich(T('airway.' + k + '.band.' + band.key + '.detail')) + '</p></div>' : ''));
+        (band ? '<div class="verdict" style="' + tintStyle(band.tint) + '"><b>' + esc(T('airway.' + k + '.band.' + band.key + '.title')) + '</b><p>' + UI.rich(T('airway.' + k + '.band.' + band.key + '.detail')) + '</p></div>' : '') +
+        (fig && score.kind === 'classification' ? fig.resultFigure(score.items[0].options[idx(score.items[0])].key) : ''));
     };
     const shareText = () => {
       const out = output(), band = bandOf(out);
@@ -657,7 +660,8 @@
       topRight: () => resetBtn(score.tint) + infoBtn(id, score.tint),
       body: () => scoreHeader({ name, subtitle: T('airway.' + k + '.subtitle'), ic: score.icon, tint: score.tint, summary: T('airway.' + k + '.summary'),
           extra: score.threshold != null && score.kind === 'sum' ? '<div>' + badge(T('airway.thresholdBadge', { threshold: score.threshold, max: score.maxPoints }), score.tint) + '</div>' : '' }) +
-        items() + result() + notesCard(T('airway.notesTitle'), notes, score.tint) + UI.warningsCard(output().warnings) + shareButton() + UI.footnote(T('airway.' + k + '.reference'), 'book-open'),
+        items() + result() + (fig ? fig.eduCards(card, sectionHeader, score.tint) : '') + notesCard(T('airway.notesTitle'), notes, score.tint) + UI.warningsCard(output().warnings) + shareButton() +
+        (fig && AA.refsCard ? AA.refsCard(id, score.tint) : '') + UI.footnote(T('airway.' + k + '.reference'), 'book-open'),
       act: {
         pick(el) { sel[el.getAttribute('data-item')] = Number(el.getAttribute('data-value')); persist(); AA.App.render(); },
         reset() { Object.assign(sel, defaults()); persist(); AA.App.render(); },

@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d041540af71491589e5d1371675e405"}'></script><!-- End Cloudflare Web Analytics -->
-<script>window.AA_BUILD = "4a0faccc98";</script>
+<script>window.AA_BUILD = "aac20dc1b6";</script>
 <script>
 /* Sürüm denetimi: ana ekrana eklenen uygulama eski dosyaları önbellekten gösterebilir.
    version.json ile yüklü sürüm farklıysa sayfa bir kez yeni adresle yenilenir. */
@@ -312,6 +312,36 @@ button, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .opt .ot { flex: 1; min-width: 0; font-size: 13px; color: var(--text); }
 .opt .pts { font-family: var(--font); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 800; color: var(--textTertiary); white-space: nowrap; }
 .opt.on .pts { color: var(--t); }
+/* Mallampati şematik çizimleri ve eğitim kartları (js/airway-figures.js) */
+.mf-svg { display: block; width: 100%; height: auto; }
+.mf-thumb { flex: 0 0 auto; width: 64px; border-radius: 10px; overflow: hidden; background: var(--fill-subtle); }
+.mf-big { margin: 14px 0 0; padding: 12px 8px 10px; border-radius: var(--r-m); background: var(--fill-faint); border: 1px solid var(--hairline); }
+.mf-big .mf-svg { max-width: 560px; margin: 0 auto; }
+.mf-big figcaption { margin-top: 8px; font-size: 12.5px; line-height: 1.45; color: var(--textSecondary); text-align: center; }
+.mf-big figcaption b { color: var(--text); }
+.mf-labels path { stroke: var(--textTertiary); stroke-width: 1.1; }
+.mf-labels circle { fill: var(--text); stroke: #fff; stroke-width: 1; }
+.mf-labels text { fill: var(--text); font: 700 12px var(--font-body); }
+.mf-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.mf-steps li { display: flex; gap: 10px; font-size: 13px; line-height: 1.5; color: var(--textSecondary); }
+.mf-steps b, .mf-p2 b, .mf-ev b { color: var(--text); }
+.mf-num { flex: 0 0 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 800 12px var(--font); color: var(--t, var(--accent)); background: color-mix(in srgb, var(--t, var(--accent)) 14%, transparent); }
+.mf-p2 { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 12.5px; line-height: 1.55; color: var(--textSecondary); }
+.mf-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.mf-gallery figure { margin: 0; padding: 8px; border-radius: var(--r-s); background: var(--fill-faint); border: 1px solid var(--hairline); }
+.mf-gallery figcaption { margin-top: 6px; text-align: center; font: 800 12px var(--font); color: var(--text); }
+.mf-tw { overflow-x: auto; }
+.mf-t { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.mf-t th, .mf-t td { padding: 8px 6px; border-bottom: 1px solid var(--hairline); text-align: center; }
+.mf-t thead th { font: 800 12px var(--font); color: var(--textSecondary); }
+.mf-t tbody th { text-align: left; font-weight: 700; color: var(--text); white-space: nowrap; }
+.mf-y { color: var(--success); font-weight: 900; font-size: 15px; }
+.mf-n { color: var(--textTertiary); font-weight: 900; }
+.mf-p { font-size: 11px; font-weight: 700; color: var(--warning); white-space: nowrap; }
+.mf-note { margin: 10px 0 0; font-size: 11.5px; color: var(--textTertiary); }
+.mf-ev { display: flex; flex-direction: column; gap: 10px; }
+.mf-ev p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--textSecondary); }
+@media (max-width: 560px) { .mf-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mf-thumb { width: 54px; } .mf-big { margin-left: -6px; margin-right: -6px; padding: 10px 2px 8px; } .mf-labels text { font-size: 15.5px; } }
 
 /* Uyarılar */
 .warn { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: var(--r-m); cursor: pointer; text-align: left; width: 100%;
@@ -585,16 +615,17 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
 <script src="../assets/js/asistan-site.js" defer></script>
 <script src="../assets/js/search.js" data-root="../" defer></script>
 
-<script src="js/icons.js?v=4a0faccc98"></script>
-<script src="js/core.js?v=4a0faccc98"></script>
-<script src="js/data.js?v=4a0faccc98"></script>
-<script src="js/engines.js?v=4a0faccc98"></script>
-<script src="js/ui.js?v=4a0faccc98"></script>
-<script src="js/firebase-config.js?v=4a0faccc98"></script>
-<script src="js/account.js?v=4a0faccc98"></script>
-<script src="js/screens-calc.js?v=4a0faccc98"></script>
-<script src="js/screens-emergency.js?v=4a0faccc98"></script>
-<script src="js/screens-neuromuscular.js?v=4a0faccc98"></script>
-<script src="js/refs.js?v=4a0faccc98"></script>
-<script src="js/app.js?v=4a0faccc98"></script>
+<script src="js/icons.js?v=aac20dc1b6"></script>
+<script src="js/core.js?v=aac20dc1b6"></script>
+<script src="js/data.js?v=aac20dc1b6"></script>
+<script src="js/engines.js?v=aac20dc1b6"></script>
+<script src="js/ui.js?v=aac20dc1b6"></script>
+<script src="js/firebase-config.js?v=aac20dc1b6"></script>
+<script src="js/account.js?v=aac20dc1b6"></script>
+<script src="js/screens-calc.js?v=aac20dc1b6"></script>
+<script src="js/screens-emergency.js?v=aac20dc1b6"></script>
+<script src="js/screens-neuromuscular.js?v=aac20dc1b6"></script>
+<script src="js/refs.js?v=aac20dc1b6"></script>
+<script src="js/airway-figures.js?v=aac20dc1b6"></script>
+<script src="js/app.js?v=aac20dc1b6"></script>
 </html>
