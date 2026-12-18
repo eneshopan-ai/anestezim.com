@@ -885,15 +885,15 @@ def blok_zamanlama_page():
         <section class="card" aria-labelledby="bz-h-h">
           <h2 id="bz-h-h">Hasta</h2>
           <div class="grid-3">
-            <div class="field"><label for="bz-yas">Yaş (yıl)</label><input id="bz-yas" inputmode="decimal" autocomplete="off" placeholder="65"></div>
-            <div class="field"><label for="bz-kilo">Kilo (kg)</label><input id="bz-kilo" inputmode="decimal" autocomplete="off" placeholder="75"></div>
+            <div class="field"><label for="bz-yas">Yaş (yıl)</label><input id="bz-yas" inputmode="decimal" autocomplete="off" value="45" placeholder="45"></div>
+            <div class="field"><label for="bz-kilo">Kilo (kg)</label><input id="bz-kilo" inputmode="decimal" autocomplete="off" value="75" placeholder="75"></div>
             <div class="field"><label for="bz-kre">Kreatinin (mg/dL)</label><input id="bz-kre" inputmode="decimal" autocomplete="off" placeholder="1,0"></div>
           </div>
           <div class="bz-satir"><span>Cinsiyet</span><div id="bz-cins"></div></div>
           <div id="bz-klerens" class="bz-klerens"></div>
           <div class="bz-satir"><span>INR</span><div id="bz-inr"></div></div>
           <div class="bz-satir"><span>Trombosit</span><div id="bz-trom"></div></div>
-          <p class="muted small">Yaş, kilo ve kreatinin yalnızca kreatinin klerensi (Cockcroft-Gault) ve kg başına doz eşikleri içindir; boş bırakılırsa motor güvenli (uzun) aralığı seçer.</p>
+          <p class="muted small">Yaş, kilo ve kreatinin yalnızca kreatinin klerensi (Cockcroft-Gault) ve kg başına doz eşikleri içindir. Değiştirilmezse yaş 45, kilo 75 kg kullanılır; kreatinin girilmezse klerens normal kabul edilir.</p>
           <p><button type="button" class="btn btn-ghost" data-sifirla>Sıfırla</button></p>
         </section>
       </div>
