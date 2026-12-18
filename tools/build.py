@@ -412,10 +412,12 @@ def head(title, desc, root, canon, noindex=False):
 <link rel="stylesheet" href="{root}assets/css/tokens.css">
 <link rel="stylesheet" href="{root}assets/css/site.css">
 <link rel="stylesheet" href="{root}assets/css/palette.css">
+<link rel="stylesheet" href="{root}assets/css/nav-dd.css">
 {consent_tags(root)}
 {ADSENSE_META}
 <script>document.documentElement.className='js';try{{var _t=localStorage.getItem('theme');if(_t==='dark'||_t==='light')document.documentElement.setAttribute('data-theme',_t)}}catch(e){{}}</script>
 <script src="{root}assets/js/site.js" defer></script>
+<script src="{root}assets/js/nav-dd.js" defer></script>
 <script src="{root}assets/js/search.js" data-root="{root}" defer></script>
 {BEACON}
 </head>
@@ -424,12 +426,27 @@ def head(title, desc, root, canon, noindex=False):
 <a class="skip" href="#icerik">İçeriğe geç</a>
 '''
 
+# Üst menüde Kılavuzlar'ın solunda duran, fareyle üzerine gelince (dokunmatikte dokununca) aşağı açılan ana başlıklar.
+# Panel içeriği sol listedeki açılır panelle (fly) aynıdır. /asistan/index.html'deki menüye de aynı HTML yazılır.
+NAV_DD = ['anestezi', 'yogun-bakim']
+
+def nav_dd(root, current=None):
+    out = []
+    for sl in NAV_DD:
+        sec = SECTIONS[sl]
+        on = current == sl or (current in SECTIONS and SECTIONS[current].get('parent') == sl)
+        panel = fly(sl, sec, root).replace('<div class="fly', '<div class="fly ndd-p', 1)
+        out.append(f'      <li class="ndd {sec["key"]}"><a class="ndd-t" href="{root}{sl}/" aria-haspopup="true" aria-expanded="false"'
+                   f'{" aria-current=\"page\"" if on else ""}>{E(sec["title"])}{icon("chevron-down", "ic ndd-c")}</a>{panel}</li>')
+    return '\n'.join(out)
+
 def nav(root, current=None):
     home = root or './'
-    items = [(f'{root}kilavuzlar/', 'Kılavuzlar', 'kilavuzlar'), (f'{root}anestezi/', 'Hesaplayıcılar', 'calc'),
+    # 'Hesaplayıcılar' sekmesi Enes'in isteğiyle kaldırıldı (2026-12-18); /anestezi/ adresi ve sol liste duruyor.
+    items = [(f'{root}kilavuzlar/', 'Kılavuzlar', 'kilavuzlar'),
              (f'{home}#hakkinda', 'Hakkında', None), (f'{root}iletisim/', 'İletişim', 'iletisim')]
-    cur = 'calc' if current in SECTIONS else current
-    lis = '\n'.join(f'      <li><a href="{h}"{" aria-current=\"page\"" if k and k == cur else ""}>{l}</a></li>' for h, l, k in items)
+    cur = current
+    lis = nav_dd(root, current) + '\n' + '\n'.join(f'      <li><a href="{h}"{" aria-current=\"page\"" if k and k == cur else ""}>{l}</a></li>' for h, l, k in items)
     moon = '<svg class="ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
     sun = '<svg class="ic ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
     return f'''<nav class="nav" aria-label="Ana menü" data-open="false">
@@ -668,7 +685,7 @@ def home_page():
 
     vc, vcs = COL['vasoactive']
     ic, ics = COL['infusion']
-    side_items = ''.join(f'<li class="{sec["key"]}"><a class="main" href="{main_href(sl, sec, root)}"><span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{row_count(sl)}</em></a>{fly(sl, sec, root)}</li>' for sl, sec in top_sections())
+    side_items = ''.join(f'<li class="{sec["key"]}"><a class="main" href="{main_href(sl, sec, root)}"><span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{row_count(sl)}</em></a>{fly(sl, sec, root)}</li>' for sl, sec in top_sections() if sl not in NAV_DD)
     home_side = f'<aside class="side" aria-label="Ana başlıklar"><h2>Ana başlıklar</h2><ul>{side_items}</ul></aside>'
     return head('Anestezim — Anestezi ve Yoğun Bakım', 'Anestezi ve yoğun bakım için hesaplayıcılar, skorlar, hasta bilgilendirme ve mesleki yazılar.', root, '') + nav(root) + f'''
 <main id="icerik">
@@ -1279,6 +1296,13 @@ if __name__ == '__main__':
     (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
     if ADSENSE_CLIENT:  # AdSense yetkili satıcı kaydı (ads.txt)
         (ROOT / 'ads.txt').write_text(f"google.com, {ADSENSE_CLIENT.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n", encoding='utf-8')
+    # /asistan/index.html elle yazılır; yalnızca üst menüdeki açılır başlıklar işaretler arasına yazılır.
+    ap = ROOT / 'asistan/index.html'
+    at = ap.read_text(encoding='utf-8')
+    a0, a1 = '<!-- nav-dd:start (tools/build.py) -->', '<!-- nav-dd:end -->'
+    if a0 in at and a1 in at:
+        at = at[:at.index(a0) + len(a0)] + '\n' + nav_dd('../') + '\n      ' + at[at.index(a1):]
+        ap.write_text(at, encoding='utf-8')
     d = ROOT / 'assets/data'
     d.mkdir(parents=True, exist_ok=True)
     (d / 'araclar.json').write_text(json.dumps(search_json(), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

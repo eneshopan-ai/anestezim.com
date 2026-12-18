@@ -608,8 +608,8 @@
     const output = () => AA.AirwayScoreEngine.calculate(score, sel);
     const bandOf = out => score.bands.find(b => b.key === out.bandKey);
 
-    // Mallampati: özgün şematik çizimler ve eğitim kartları (airway-figures.js); hesaplama mantığı değişmez.
-    const fig = id === 'mallampatiScore' && AA.MallampatiEdu ? AA.MallampatiEdu : null;
+    // Mallampati ve Cormack–Lehane: özgün şematik çizimler ve eğitim kartları (airway-figures.js); hesaplama mantığı değişmez.
+    const fig = (id === 'mallampatiScore' && AA.MallampatiEdu) || (id === 'cormackLehaneScore' && AA.CormackEdu) || null;
     const items = () => {
       const cls = score.kind === 'classification';
       let html = sectionHeader({ title: T(cls ? 'airway.selectClass' : 'airway.criteria'), subtitle: cls ? null : T('airway.criteriaSubtitle'), icon: 'list-checks', tint: score.tint });
