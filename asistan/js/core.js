@@ -346,7 +346,9 @@
     advancedMetrics: true,
     disclaimerAccepted: false
   };
-  const Settings = Object.assign({}, SETTINGS_DEFAULTS, Store.get('settings.v1', {}));
+  // Site sürümünde Tercihler sekmesi yok: dil, görünüm, varsayılan doz ağırlığı, damla faktörü ve gelişmiş ölçümler
+  // varsayılanda sabittir. Eski kayıtlı tercihler, değiştirilemeyeceği için yok sayılır.
+  const Settings = Object.assign({}, SETTINGS_DEFAULTS, { disclaimerAccepted: !!Store.get('settings.v1', {}).disclaimerAccepted });
   Settings.save = function () {
     const data = {};
     for (const k of Object.keys(SETTINGS_DEFAULTS)) data[k] = Settings[k];

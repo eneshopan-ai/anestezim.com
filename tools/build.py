@@ -193,6 +193,86 @@ KILAVUZLAR = [
         konu='Yoğun Bakım',
         aciklama='Entübe, entübe olmayan (HFNO/NIV) ve kaynak sınırlı gruplar için PaO2/FiO2, SpO2/FiO2 ve akciğer USG (LUS) tanı ölçütleri.',
     ),
+    dict(
+        baslik='Malign Hipertermi (MH): Güncel Kılavuz Özeti',
+        dosya='malign-hipertermi-guncel-kilavuz-ozeti.pdf',
+        kaynak='EMHG',
+        yil=2026,
+        konu='Anesteziyoloji',
+        aciklama='Tetikleyiciler, erken/geç klinik bulgular, dantrolen doz şeması, sekonder komplikasyonlar ve MH duyarlılık araştırması (IVCT/genetik).',
+    ),
+    dict(
+        baslik='Zor Havayolu ve Zor Entübasyon Kılavuzu',
+        dosya='zor-havayolu-ve-zor-entubasyon-kilavuzu.pdf',
+        kaynak='ASA · DAS',
+        yil=2022,
+        konu='Anesteziyoloji',
+        aciklama='Zor entübasyon öngörü kriterleri, LEMON ölçeği, Plan A–D algoritması, eFONA ve uyanık entübasyon/ekstübasyon stratejisi.',
+    ),
+    dict(
+        baslik='Lokal Anestezik Sistemik Toksisitesi (LAST) Yönetimi',
+        dosya='lokal-anestezik-sistemik-toksisitesi-last-yonetimi.pdf',
+        kaynak='ASRA',
+        yil=2021,
+        konu='Anesteziyoloji',
+        aciklama='SSS/KVS bulguları, nöbet ve arrest modifikasyonları, %20 intravenöz lipid emülsiyonu dozaj tablosu ve resüsitasyon sonrası izlem.',
+    ),
+    dict(
+        baslik='Preeklampsi: Tanı Kriterleri, Tedavi ve Anestezi Yönetimi',
+        dosya='preeklampsi-tani-tedavi-ve-anestezi-yonetimi.pdf',
+        kaynak='ACOG · SOAP',
+        yil=2020,
+        konu='Anesteziyoloji',
+        aciklama='Şiddetli preeklampsi kriterleri, antihipertansif ve magnezyum sülfat protokolü, trombosit eşiği ve nöraksiyel/genel anestezi seçimi.',
+    ),
+    dict(
+        baslik='Akciğer Volümleri, Kapasiteleri ve Spirogram Grafiği',
+        dosya='akciger-volumleri-kapasiteleri-ve-spirogram-grafigi.pdf',
+        kaynak='Solunum Fizyolojisi Özeti',
+        yil=2024,
+        konu='Anesteziyoloji',
+        aciklama='4 temel akciğer volümü, 4 akciğer kapasitesi, spirogram grafiği, normal değerler ve obstrüktif/restriktif değişimler.',
+    ),
+    dict(
+        baslik='İntrakraniyal Cerrahide Preoperatif ve İntraoperatif Yönetim',
+        dosya='intrakraniyal-cerrahide-preoperatif-intraoperatif-yonetim.pdf',
+        kaynak='SNACC · BTF · ERAS',
+        yil=2021,
+        konu='Anesteziyoloji',
+        aciklama='CPP/MAP ve PaCO2 hedefleri, TİVA/inhalasyon seçimi, ozmoterapi (mannitol/hipertonik salin) ve venöz hava embolisi yönetimi.',
+    ),
+    dict(
+        baslik='Masif Transfüzyon Protokolü (MTP) ve Replasman Kılavuzu',
+        dosya='masif-transfuzyon-protokolu-mtp-ve-replasman.pdf',
+        kaynak='Avrupa Travma Kılavuzu · BSH',
+        yil=2023,
+        konu='Yoğun Bakım',
+        aciklama='MTP aktivasyon eşikleri, 1:1:1 oranında kan bileşeni replasmanı, fibrinojen/TXA hedefleri ve acil 0 grubu sonrası ABO geçiş kuralları.',
+    ),
+    dict(
+        baslik="YBÜ'de Weaning (Mekanik Ventilasyondan Ayırma) Kılavuzu",
+        dosya='ybu-weaning-mekanik-ventilasyondan-ayirma.pdf',
+        kaynak='ATS/ACCP · WIND · ERS/ESICM',
+        yil=2022,
+        konu='Yoğun Bakım',
+        aciklama='WIND sınıflaması, SBT hazırlık ve başarısızlık kriterleri, kaf kaçağı testi ve ekstübasyon sonrası HFNO/NIV desteği.',
+    ),
+    dict(
+        baslik='Kan Transfüzyon Reaksiyonları ve Acil Yönetim Kılavuzu',
+        dosya='kan-transfuzyon-reaksiyonlari-ve-acil-yonetim.pdf',
+        kaynak='BSH · ISBT/IHN · SHOT',
+        yil=2023,
+        konu='Yoğun Bakım',
+        aciklama='Akut ve gecikmiş transfüzyon reaksiyonları, TRALI vs TACO ayırıcı tanısı ve BSH ilk 5 adım müdahale protokolü.',
+    ),
+    dict(
+        baslik='Kardiyak Performans Belirleyicileri ve Hemodinamik Kılavuz',
+        dosya='kardiyak-performans-belirleyicileri-ve-hemodinamik-yonetim.pdf',
+        kaynak='ESC · ESICM',
+        yil=2021,
+        konu='Yoğun Bakım',
+        aciklama='CO/CI/SV/EF formülleri, preload/afterload/kontraktilite/lüzitropi hedefleri ve dinamik sıvı yanıtlılık testleri (PPV, SVV, PLR, EEOT).',
+    ),
 ]
 
 def cat_href(c, slug, root=''):
@@ -243,7 +323,7 @@ BEACON = ("<!-- Cloudflare Web Analytics --><script type='module' src='https://s
 # Doldurulunca: <meta name="google-adsense-account"> (site doğrulaması, çerez kullanmaz) ve ads.txt üretilir;
 # reklam komut dosyası ise yalnızca assets/js/consent.js içinde, ziyaretçi "Kabul et" dedikten sonra yüklenir.
 # /asistan/index.html bu üreticiyle üretilmez; kimliği oradaki consent.js etiketine de yazın.
-ADSENSE_CLIENT = ''
+ADSENSE_CLIENT = 'ca-pub-3884088250577166'
 ADSENSE_META = f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}">' if ADSENSE_CLIENT else ''
 
 def consent_tags(root):
@@ -467,7 +547,7 @@ def section_page(slug, s):
         <h1>{E(s["title"])}</h1>
         <p class="lead">{E(s["lead"])}</p>
         <div class="ph-actions">
-          <a class="btn btn-{k}" href="{"#" + SLUG[s["groups"][0][0]] if not s["srcs"] else "../asistan/#" + s["hub"]}">{"Araçlara git" if not s["srcs"] else "Hesaplayıcıları aç"}{icon("arrow-right")}</a>
+          <a class="btn btn-{k}" href="#{SLUG[s["groups"][0][0]]}">Araçlara git{icon("arrow-right")}</a>
         </div>
       </div>
       <div class="ph-stats"><div><b>{ready}</b><span>hazır araç</span></div><div><b>{ncat}</b><span>kategori</span></div></div>
@@ -805,15 +885,15 @@ def blok_zamanlama_page():
         <section class="card" aria-labelledby="bz-h-h">
           <h2 id="bz-h-h">Hasta</h2>
           <div class="grid-3">
-            <div class="field"><label for="bz-yas">Yaş (yıl)</label><input id="bz-yas" inputmode="decimal" autocomplete="off" placeholder="65"></div>
-            <div class="field"><label for="bz-kilo">Kilo (kg)</label><input id="bz-kilo" inputmode="decimal" autocomplete="off" placeholder="75"></div>
+            <div class="field"><label for="bz-yas">Yaş (yıl)</label><input id="bz-yas" inputmode="decimal" autocomplete="off" value="45" placeholder="45"></div>
+            <div class="field"><label for="bz-kilo">Kilo (kg)</label><input id="bz-kilo" inputmode="decimal" autocomplete="off" value="75" placeholder="75"></div>
             <div class="field"><label for="bz-kre">Kreatinin (mg/dL)</label><input id="bz-kre" inputmode="decimal" autocomplete="off" placeholder="1,0"></div>
           </div>
           <div class="bz-satir"><span>Cinsiyet</span><div id="bz-cins"></div></div>
           <div id="bz-klerens" class="bz-klerens"></div>
           <div class="bz-satir"><span>INR</span><div id="bz-inr"></div></div>
           <div class="bz-satir"><span>Trombosit</span><div id="bz-trom"></div></div>
-          <p class="muted small">Yaş, kilo ve kreatinin yalnızca kreatinin klerensi (Cockcroft-Gault) ve kg başına doz eşikleri içindir; boş bırakılırsa motor güvenli (uzun) aralığı seçer.</p>
+          <p class="muted small">Yaş, kilo ve kreatinin yalnızca kreatinin klerensi (Cockcroft-Gault) ve kg başına doz eşikleri içindir. Değiştirilmezse yaş 45, kilo 75 kg kullanılır; kreatinin girilmezse klerens normal kabul edilir.</p>
           <p><button type="button" class="btn btn-ghost" data-sifirla>Sıfırla</button></p>
         </section>
       </div>
@@ -1165,7 +1245,7 @@ if __name__ == '__main__':
         f = ROOT / p
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(txt, encoding='utf-8')
-    urls = [''] + sorted(p[:-10] for p in out if p not in ('index.html', '404.html') and p.endswith('index.html')) + ['asistan/']
+    urls = [''] + sorted(p[:-10] for p in out if p not in ('index.html', '404.html') and p.endswith('index.html'))
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
          '\n'.join(f'  <url><loc>https://anestezim.com/{u}</loc></url>' for u in urls) + '\n</urlset>\n'
     (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')

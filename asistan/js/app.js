@@ -81,6 +81,13 @@
 
     current() { return (location.hash || '').replace(/^#/, ''); },
 
+    /** Uygulama içi liste/tercih ekranlarının site karşılığı (yoksa null). */
+    sitePage(route) {
+      if (route === 'icu') return '../yogun-bakim/';
+      if (!route || route === 'home' || route === 'anesthesia' || route === 'settings' || route === 'patients' || route.startsWith('p-')) return '../anestezi/';
+      return null;
+    },
+
     go(route) {
       const target = '#' + route;
       if (location.hash === target) { App.show(route); return; }
@@ -115,12 +122,10 @@
 
     resolve(route) {
       // Site sürümünde engelleyici sorumluluk reddi ekranı yok; uyarı sayfa altında ve araç içi notlarda gösterilir.
-      if (!route || route === 'home') return Screens.home();
-      if (route === 'anesthesia') return Screens.hub('anesthesia');
-      if (route === 'icu') return Screens.hub('icu');
-      if (route === 'settings') return Screens.settings();
-      if (route === 'patients') return Screens.patients();
-      if (route.startsWith('p-')) return Screens.patientDetail(route.slice(2));
+      // Uygulamadan kalan genel bakış, bölüm listesi, tercihler ve hasta ekranları yok: araç listeleri sitenin
+      // kendi sayfalarındadır (/anestezi/, /yogun-bakim/); bu adresler oraya yönlendirilir.
+      const sitePage = App.sitePage(route);
+      if (sitePage) { location.replace(sitePage); return Screens.redirecting(); }
       if (route.startsWith('ref-')) return Screens.drugReference(route.slice(4));
       if (route.startsWith('info-')) return Screens.info(route.slice(5));
       if (route.startsWith('c-')) {
@@ -134,12 +139,10 @@
       const s = App.screen;
       if (!s) return;
       backdrop.style.setProperty('--t', UI.tintVar(s.tint || 'accent'));
-      let top = '';
-      if (s.title != null) {
-        top = '<header class="topbar" id="topbar"><div class="left"><button type="button" class="circle-btn" data-act="back" aria-label="' + esc(T('web.back')) + '">' + icon('chevron-left') + '</button></div>' +
-          '<div class="title">' + esc(s.title) + '</div><div class="right">' + (s.topRight ? s.topRight() : '') + '</div></header>';
-      }
-      view.innerHTML = top + '<main class="page' + (s.wide ? ' wide' : '') + (s.noAnim ? '' : ' appear') + '">' + s.body() + '</main>';
+      // Sayfa başlığı sitenin başlık alanında gösterilir (aa:screen olayı); burada yalnızca araç düğmeleri kalır.
+      const top = s.topRight ? '<div class="tool-actions">' + s.topRight() + '</div>' : '';
+      view.innerHTML = top + '<main class="page' + (s.wide ? ' wide' : '') + '">' + s.body() + '</main>';
+      document.dispatchEvent(new CustomEvent('aa:screen', { detail: { route: App.current(), title: s.title } }));
       App.renderSticky();
       if (s.afterRender) s.afterRender(view);
       App.onScroll();
@@ -376,57 +379,6 @@
     };
   };
 
-  Screens.settings = () => ({
-    tint: 'secondary', title: T('settings.title'),
-    body() {
-      const lang = card(sectionHeader({ title: T('settings.language'), subtitle: T('settings.languageSubtitle'), icon: 'globe' }) +
-        '<div style="display:flex;flex-direction:column;gap:8px">' + AA.LANGUAGES.map(l =>
-          '<button type="button" class="lang-row' + (AA.I18n.language === l.code ? ' on' : '') + '" data-act="lang" data-value="' + l.code + '"><span class="flag">' + l.flag + '</span><b>' + esc(l.name) + '</b>' +
-          (AA.I18n.language === l.code ? icon('circle-check') : '') + '</button>').join('') + '</div>' +
-        '<div class="footnote" style="padding:0">' + esc(T('settings.languageNote')) + '</div>');
-      const opts = [['system', 'smartphone'], ['light', 'sun'], ['dark', 'moon-star']];
-      const appearance = card(sectionHeader({ title: T('settings.appearance'), subtitle: T('settings.appearanceSubtitle'), icon: 'sun-moon', tint: 'tertiary' }) +
-        '<div class="app-cards">' + opts.map(([k, ic]) => '<button type="button" class="app-card' + (Settings.appearance === k ? ' on' : '') + '" data-act="appearance" data-value="' + k + '">' + icon(ic) + esc(T('appearance.' + k)) + '</button>').join('') + '</div>');
-      const basis = Settings.defaultBasis;
-      const defaults = card(sectionHeader({ title: T('settings.defaults'), subtitle: T('settings.defaultsSubtitle'), icon: 'sliders-horizontal' }) +
-        '<div style="display:flex;flex-direction:column;gap:8px"><div class="sec-sub" style="font-size:12px;font-weight:600">' + esc(T('settings.defaultDosingWeight')) + '</div>' +
-        UI.segmented({ act: 'basis', items: ['total', 'lean', 'ideal', 'adjusted'].map(b => ({ value: b, label: T('basis.' + b + '.abbr') })), selected: basis }) +
-        '<div class="sec-sub">' + esc(T('basis.' + basis + '.title') + ' · ' + T('basis.' + basis + '.formula')) + '</div></div><hr class="divider">' +
-        '<div style="display:flex;flex-direction:column;gap:8px"><div class="sec-sub" style="font-size:12px;font-weight:600">' + esc(T('settings.dropFactor')) + '</div>' +
-        UI.segmented({ act: 'drop', items: AA.DROP_FACTORS.map(f => ({ value: f, label: AA.dropFactorShort(f) })), selected: Settings.dropFactor }) +
-        '<div class="sec-sub">' + esc(AA.dropFactorTitle(Settings.dropFactor)) + '</div></div>');
-      const display = card(sectionHeader({ title: T('settings.display'), icon: 'sparkles', tint: 'tertiary' }) +
-        '<div class="setting"><div><b>' + esc(T('settings.advancedMetrics')) + '</b><span>' + esc(T('settings.advancedMetricsCaption')) + '</span></div>' +
-        UI.toggle({ bind: 'advancedMetrics', checked: Settings.advancedMetrics, label: T('settings.advancedMetrics') }) + '</div>');
-      const data = card(sectionHeader({ title: T('settings.data'), subtitle: T('settings.dataSubtitle'), icon: 'shield-check', tint: 'info' }) +
-        '<button type="button" class="text-btn" style="--t:var(--danger)" data-act="clear-patient">' + icon('x-circle') + esc(T('settings.clearPatient')) + '</button>' +
-        '<button type="button" class="text-btn" style="--t:var(--danger)" data-act="clear-saved">' + icon('trash-2') + esc(T('web.clearSaved')) + '</button>' +
-        '<div class="footnote" style="padding:0">' + esc(T('web.storageNote')) + '</div>');
-      const total = AA.availableCount(AA.ANESTHESIA_CATALOG) + AA.availableCount(AA.ICU_CATALOG);
-      const about = card(sectionHeader({ title: T('settings.about'), icon: 'info', tint: 'textSecondary' }) +
-        '<div>' + UI.infoRow(T('settings.app'), T('app.name')) + UI.infoRow(T('settings.version'), T('web.version')) +
-        UI.infoRow(T('settings.calculatorCount'), String(total)) + '</div><div class="footnote" style="padding:0">' + esc(T('settings.disclaimer')) + '</div>');
-      return lang + appearance + defaults + display + (AA.Account ? AA.Account.card() : '') + data + about;
-    },
-    set(path, value) { if (path === 'advancedMetrics') Settings.set('advancedMetrics', !!value); return 'render'; },
-    act: {
-      lang(el) { changeLanguage(el.getAttribute('data-value')); },
-      appearance(el) { Settings.set('appearance', el.getAttribute('data-value')); applyTheme(); App.render(); },
-      basis(el) { Settings.set('defaultBasis', el.getAttribute('data-value')); App.render(); },
-      drop(el) { Settings.set('dropFactor', Number(el.getAttribute('data-value'))); App.render(); },
-      'clear-patient'() { PatientStore.reset(); UI.toast(T('common.clear')); },
-      'clear-saved'() {
-        UI.confirm({ title: T('web.clearSaved'), message: T('web.storageNote'), danger: true, confirm: T('patients.delete'),
-          onConfirm: () => {
-            Records.clearAll();
-            try { Object.keys(localStorage).filter(k => k.startsWith('aa.state.')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* yok say */ }
-            UI.toast(T('web.clearSavedDone')); App.render();
-          } });
-      },
-      ...(AA.Account ? AA.Account.acts : {})
-    }
-  });
-
   Screens.patients = () => ({
     tint: 'accent', title: T('patients.title'),
     body() {
@@ -527,6 +479,8 @@
     };
   };
 
+  Screens.redirecting = () => ({ tint: 'accent', title: null, body() { return ''; } });
+
   Screens.notFound = () => ({
     tint: 'warning', title: T('calc.notFoundTitle'),
     body() { return UI.emptyState({ icon: 'search', title: T('calc.notFoundTitle'), message: T('calc.notFoundMessage'), tint: 'warning' }); }
@@ -556,7 +510,8 @@
       try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (Settings.appearance === 'system') applyTheme(); }); } catch (e) { /* eski tarayıcı */ }
     }
     try {
-      await AA.I18n.load(Settings.language || AA.I18n.systemDefault());
+      // Site Türkçe; dil seçimi (eski Tercihler sekmesi) kaldırıldı.
+      await AA.I18n.load('tr');
     } catch (e) {
       view.innerHTML = '<div class="loading">Language files could not be loaded / Dil dosyaları yüklenemedi.</div>';
       return;

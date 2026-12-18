@@ -65,24 +65,20 @@ body[data-sx-sec="icu"] .sx-hero{--sx-sec:var(--sx-icu);--sx-sec-ink:var(--sx-ic
 .sx-eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sx-sec)}
 .sx-hero h1{font:800 clamp(2.1rem,4.6vw,3.4rem)/1.05 var(--font);letter-spacing:-.032em;margin:14px 0 12px;color:var(--text)}
 .sx-hero p{margin:0;color:var(--textSecondary);font:400 1.0625rem/1.6 var(--font-body);max-width:62ch}
-.sx-tabs{display:flex;gap:4px;margin:28px 0 0;padding:0;list-style:none;border-bottom:1px solid var(--sx-line);overflow-x:auto;scrollbar-width:none}
-.sx-tabs::-webkit-scrollbar{display:none}
-.sx-tabs a{display:block;white-space:nowrap;padding:13px 16px;color:var(--textSecondary);text-decoration:none;font:600 .9375rem/1 var(--font-body);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .16s,border-color .16s}
-.sx-tabs a:hover{color:var(--text)}
-.sx-tabs a[aria-current="page"]{color:var(--sx-sec-ink);border-bottom-color:var(--sx-sec)}
 
 /* ---------- Uygulama alanı ---------- */
 #app{max-width:1200px;margin:0 auto;padding-inline:24px;padding-top:8px}
 .page.wide{max-width:none}
 .page{max-width:860px}
-.topbar{top:var(--sx-nav-h);margin-inline:0;padding:12px 0;background:color-mix(in srgb,var(--bg) 88%,transparent);justify-content:flex-start}
-.topbar .title{text-align:left;font-size:18px;letter-spacing:-.01em}
-.topbar .left{min-width:0}
+/* Araç düğmeleri (sıfırla, kaynaklar, bilgi): uygulama üst çubuğu yerine sayfa içinde, sabit olmayan sıra */
+.tool-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;max-width:860px;margin:0 auto;padding:4px 0 14px}
+.tool-actions .circle-btn{display:inline-flex;align-items:center;width:auto;height:38px;padding:0 14px 0 12px;gap:7px;border-radius:999px;font:600 13.5px/1 var(--font-body);color:var(--text)}
+.tool-actions .circle-btn::after{content:attr(aria-label)}
+.tool-actions .circle-btn:active{transform:none}
+.tool-actions .circle-btn .icon{width:16px;height:16px;color:var(--t,var(--accent))}
 /* Uygulama benzeri öğeler sitede gösterilmez: tarih/başlık, hasta listesi ve hesap/giriş düğmeleri */
 .home-head{display:none}
 [data-act="add-to-patient"],[data-act^="acct-"]{display:none!important}
-/* Tercihler: yalnızca dil, görünüm ve hesaplama varsayılanları kalır (Hesap, Veri, Hakkında kartları gizli) */
-body[data-sx-view="settings"] .page > .card:nth-last-child(-n+3){display:none}
 
 /* ---------- Alt bilgi (site ile aynı koyu bant) ---------- */
 .sx-footer{position:relative;z-index:1;margin-top:80px;background:#0B1324;color:#C5CDDB;padding:64px 0 32px;font:400 .9375rem/1.7 var(--font-body)}
@@ -111,11 +107,10 @@ body.has-sticky .sx-footer{padding-bottom:140px}
   .sx-hero{padding-top:24px}
   .sx-hero p{font-size:15.5px}
   /* İç ekranlarda (hesaplayıcı, liste) başlık alanını kısalt */
-  body.sx-inner .sx-hero p,body.sx-inner .sx-eyebrow{display:none}
-  body.sx-inner .sx-hero h1{font-size:26px;margin:4px 0 0}
-  body.sx-inner .sx-tabs{margin-top:14px}
+  .sx-hero p,.sx-eyebrow{display:none}
+  .sx-hero h1{font-size:26px;margin:4px 0 14px}
 }
-@media (prefers-reduced-motion:reduce){.sx-menu a,.sx-tabs a{transition:none}}
+@media (prefers-reduced-motion:reduce){.sx-menu a{transition:none}}
 
 /* Marka alt etiketi (ana siteyle aynı) */
 .sx-bt{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -123,10 +118,10 @@ body.has-sticky .sx-footer{padding-bottom:140px}
 .sx-footer .sx-bt small{color:rgba(255,255,255,.7)}
 
 /* Hesaplayıcı içindeyken başlık alanı sıkı: araç hemen görünsün */
-body.sx-inner .sx-hero{padding-top:20px}
-body.sx-inner .sx-hero p,body.sx-inner .sx-eyebrow{display:none}
-body.sx-inner .sx-hero h1{font-size:clamp(1.6rem,3vw,2.1rem);margin:2px 0 14px}
-body.sx-inner .sx-crumbs{margin-bottom:8px}
+.sx-hero{padding-top:20px}
+.sx-hero p,.sx-eyebrow{display:none}
+.sx-hero h1{font-size:clamp(1.6rem,3vw,2.1rem);margin:2px 0 14px}
+.sx-crumbs{margin-bottom:8px}
 
 /* Sayı alanları: dar ekranda "isteğe bağlı" ipucu kesilmesin */
 .nf input{text-overflow:ellipsis}
@@ -137,7 +132,7 @@ body.sx-inner .sx-crumbs{margin-bottom:8px}
   .nf .nf-row{gap:4px}
 }
 /* Uzun araç adları kesilmesin, iki satıra insin */
-.topbar .title{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;text-align:left;text-wrap:balance}
+.sx-hero h1{text-wrap:balance}
 
 /* Çift dokunmayla yakınlaştırmayı kapat (sıkıştırarak zoom açık kalır) */
 html,body,a,button,summary,label,input,select,[role="button"]{touch-action:manipulation}
