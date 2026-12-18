@@ -21,8 +21,12 @@ def icon(name, cls='ic'):
 
 def catalog(name):
     block = re.search(r'AA\.%s = \[(.*?)\n  \];' % name, DATA, re.S).group(1)
-    return [dict(id=i, icon=ic, cat=cat, calc=calc or None)
+    return [dict(id=i, icon=ic, cat=CAT_OVERRIDE.get(i, cat), calc=calc or None)
             for i, ic, cat, calc in re.findall(r"entry\('(\w+)', '([^']*)', '[^']*', '(\w+)', (?:'(\w+)'|null)\)", block)]
+
+# Asistan kataloğunda 'Sıvı ve kan' (fluids) kategorisindeki iki araç sitede kendi ana başlıklarına taşındı
+# (2026-12-18): kategori kaldırıldı, her araç kendi kategorisinde ve ana başlığında görünür. Hesap mantığı değişmedi.
+CAT_OVERRIDE = {'maintenanceFluid': 'ivFluid', 'allowableBloodLoss': 'bloodLoss'}
 
 def order(name):
     return re.findall(r"'(\w+)'", re.search(r'AA\.%s = \[(.*?)\];' % name, DATA).group(1))
@@ -34,12 +38,12 @@ COL = {
     'vasoactive': ('#5B2FD6', '#ECE6FF'), 'fluids': ('#0369A1', '#E0F0FF'), 'airway': ('#047857', '#D8F7E8'),
     'renal': ('#A8380A', '#FFEADB'), 'sepsis': ('#A21CAF', '#FBE6FF'), 'scores': ('#4338CA', '#E3E7FF'),
     'electrolyte': ('#0E7490', '#D6F5FA'), 'bloodGas': ('#1D4ED8', '#DFE9FF'), 'regional': ('#0A6E8A', '#DBF2F8'),
-    'nutrition': ('#5B2FD6', '#ECE6FF'),
+    'nutrition': ('#5B2FD6', '#ECE6FF'), 'ivFluid': ('#0B7268', '#DDF7F2'), 'bloodLoss': ('#BE123C', '#FFE4EA'),
 }
 SLUG = {'infusion': 'infuzyon', 'emergency': 'acil', 'neuromuscular': 'noromuskuler', 'vasoactive': 'vazoaktif',
         'fluids': 'sivi-kan', 'airway': 'havayolu', 'renal': 'renal', 'sepsis': 'yogun-bakim-skorlari',
         'scores': 'skorlar', 'electrolyte': 'sivi-elektrolit', 'bloodGas': 'kan-gazi', 'regional': 'rejyonel',
-        'nutrition': 'ybu-kalori-protein'}
+        'nutrition': 'ybu-kalori-protein', 'ivFluid': 'intraoperatif-sivi', 'bloodLoss': 'kanama-tolerans'}
 FEATURED = {'propofolInfusion', 'remifentanilInfusion', 'sugammadexReversal', 'localAnestheticMax',
             'norepinephrineInfusion', 'bloodGasAnalysis', 'sofaScore', 'hyponatremiaCorrection'}
 
@@ -47,7 +51,7 @@ FEATURED = {'propofolInfusion', 'remifentanilInfusion', 'sugammadexReversal', 'l
 # key: renk teması (anes = turkuaz, icu = mor); srcs: (katalog, sıralama); cats: dahil edilen kategoriler (None = hepsi).
 SECTIONS = {
     'anestezi': dict(key='anes', hub='anesthesia', title='Anesteziyoloji', icon='activity',
-                     srcs=[('ANESTHESIA_CATALOG', 'ANESTHESIA_ORDER')], skip={'scores', 'bloodGas'},
+                     srcs=[('ANESTHESIA_CATALOG', 'ANESTHESIA_ORDER')], skip={'scores', 'bloodGas', 'ivFluid', 'bloodLoss'},
                      lead='Ameliyathanede doz hesaplayıcıları, havayolu değerlendirmesi ve acil durum araçları.',
                      topics=['Genel anestezi', 'Rejyonel anestezi', 'Ağrı yönetimi', 'Havayolu yönetimi']),
     'yogun-bakim': dict(key='icu', hub='icu', title='Yoğun Bakım', icon='bed-double',
@@ -58,6 +62,12 @@ SECTIONS = {
                            lead='Hastanın kullandığı antikoagülan ya da antiagregan ilaca göre EVET/HAYIR ve en erken tarih-saat.', topics=None),
     'rejyonel': dict(key='anes', hub='anesthesia', title='Rejyonel Anestezi', icon='syringe', srcs=[],
                      lead='Antitrombotik ilaç alan hastada blok zamanlaması, lokal anestezik doz hesabı ve LAST protokolü.', topics=None),
+    'intraoperatif-sivi': dict(key='anes', hub='anesthesia', title='İntraoperatif Sıvı Hesabı', icon='droplets',
+                               srcs=[('ANESTHESIA_CATALOG', 'ANESTHESIA_ORDER')], only={'ivFluid'},
+                               lead='4-2-1 kuralına göre idame sıvı, açlık defisiti ve cerrahi alan kaybı.', topics=None),
+    'kanama-tolerans': dict(key='anes', hub='anesthesia', title='Kanama Tolerans Hesaplayıcı', icon='droplet',
+                            srcs=[('ANESTHESIA_CATALOG', 'ANESTHESIA_ORDER')], only={'bloodLoss'},
+                            lead='Tahmini kan hacmi ve transfüzyon eşiğine göre izin verilen kan kaybı.', topics=None),
     'kan-gazi': dict(key='icu', hub='icu', title='Kan Gazı Analizi', icon=CAT_ICONS.get('bloodGas', 'droplet'),
                      srcs=[('ICU_CATALOG', 'ICU_ORDER'), ('ANESTHESIA_CATALOG', 'ANESTHESIA_ORDER')], only={'bloodGas'},
                      lead='Arter kan gazı sonuçlarının adım adım çözümlenmesi.', topics=None),
@@ -91,6 +101,13 @@ UI.update({
     'catalog.ybuKaloriProtein.keywords': 'beslenme enteral oral mama kalori protein kcal hedef yoğun bakım ybü nepro glucerna oxepa abound nutrison osmolite jevity vital ensure fortimel impact azot ideal düzeltilmiş ağırlık espen',
 })
 CAT_ICONS['nutrition'] = 'utensils'
+CAT_ICONS['ivFluid'], CAT_ICONS['bloodLoss'] = 'droplets', 'droplet'
+UI.update({
+    'category.ivFluid': 'İntraoperatif sıvı',
+    'category.bloodLoss': 'Kanama toleransı',
+    'catalog.maintenanceFluid.title': 'İntraoperatif Sıvı Hesabı',
+    'catalog.allowableBloodLoss.title': 'Kanama Tolerans Hesaplayıcı',
+})
 EXTRA = {'anes:Kan sulandırıcıya göre Spinal veya blok yapalım mı?': [('regional', [
     dict(id='blokZamanlama', icon='clock', cat='regional', calc='blokZamanlama', href='blok-zamanlama/')])],
     'anes:Rejyonel Anestezi': [('regional', [
@@ -98,9 +115,9 @@ EXTRA = {'anes:Kan sulandırıcıya göre Spinal veya blok yapalım mı?': [('re
     dict(id='lastProtocol', icon='siren', cat='regional', calc='lastProtocol', href='rejyonel/last-protokolu/'),
 ])], 'icu:YBÜ Kalori-Protein Hesaplama Aracı': [('nutrition', [
     dict(id='ybuKaloriProtein', icon='utensils', cat='nutrition', calc='ybuKaloriProtein', href='ybu-kalori-protein/')])]}
-SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'yogun-bakim', 'blok-zamanlama', 'rejyonel', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari', 'ybu-kalori-protein')}
+SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'yogun-bakim', 'blok-zamanlama', 'rejyonel', 'intraoperatif-sivi', 'kanama-tolerans', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari', 'ybu-kalori-protein')}
 # Bu kategoriler kendi sayfalarına sahiptir (kategori bağlantısı doğrudan sayfaya gider).
-CAT_PAGE = {'regional': 'rejyonel', 'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
+CAT_PAGE = {'ivFluid': 'intraoperatif-sivi', 'bloodLoss': 'kanama-tolerans', 'regional': 'rejyonel', 'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
 
 # Alt başlıklar (parent): sol listede ayrı satır olarak görünmez; üst başlığın panelinde ve sayfasında listelenir.
 def kids(sl):
@@ -285,7 +302,7 @@ for s in SECTIONS.values():
     for cat_name, ord_name in s['srcs']:
         items = [x for x in catalog(cat_name) if x['cat'] in s.get('only', COL) and x['cat'] not in s.get('skip', ())]
         s['items'] += items
-        for c in order(ord_name):
+        for c in order(ord_name) + [c for c in CAT_OVERRIDE.values() if c not in order(ord_name)]:
             g = [x for x in items if x['cat'] == c]
             if g:
                 s['groups'].append((c, g))
@@ -351,6 +368,10 @@ SEO = {
     'ybu-kalori-protein/': ('YBÜ Kalori-Protein Hesaplama Aracı (Enteral Beslenme) — Anestezim',
                             'Enteral, oral ve modüler beslenme ürünlerinden alınan günlük kalori ve proteini hesaplayın; mevcut, ideal (Devine) veya düzeltilmiş ağırlığa göre kg başına hedefle karşılaştırın.'),
     'rejyonel/last-protokolu/': ('LAST Protokolü ve Lipid Emülsiyonu Dozu — Anestezim', None),
+    'intraoperatif-sivi/': ('İntraoperatif Sıvı Hesabı: İdame Sıvı ve Açık Kaybı — Anestezim',
+                            '4-2-1 kuralına göre saatlik idame sıvı, açlık defisiti ve cerrahi alan kaybı hesaplayıcısı.'),
+    'kanama-tolerans/': ('Kanama Tolerans Hesaplayıcı: İzin Verilen Kan Kaybı — Anestezim',
+                         'Tahmini kan hacmi ve hedef hematokrite göre izin verilen kan kaybı ve transfüzyon eşiği hesaplayıcısı.'),
     'anestezi-skorlari/': ('Anestezi Skorları: LEMON, MACOCHA, El-Ganzouri — Anestezim',
                            'Zor havayolu öngörüsü için LEMON, MACOCHA, Wilson risk skoru ve El-Ganzouri (SARI) hesaplayıcıları.'),
     'yogun-bakim-skorlari/': ('Yoğun Bakım Skorları: SOFA, APACHE II, qSOFA — Anestezim',
@@ -382,7 +403,11 @@ def head(title, desc, root, canon, noindex=False):
 <meta property="og:type" content="website"><meta property="og:site_name" content="Anestezim"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:locale" content="tr_TR">{'' if noindex else f'<meta property="og:url" content="{url}">'}
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}">
 {f'<script type="application/ld+json">{JSONLD}</script>' if canon == '' and not noindex else ''}
-<link rel="icon" href="{root}assets/img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Anestezim"><meta name="application-name" content="Anestezim">
 {FONTS}
 <link rel="stylesheet" href="{root}assets/css/tokens.css">
 <link rel="stylesheet" href="{root}assets/css/site.css">
@@ -431,7 +456,7 @@ def footer(root):
         <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span class="bt"><span>Anestezim<b>.com</b></span><small>Dr. Enes Hopan</small></span></a>
         <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
       </div>
-      <div><h3>{E(SECTIONS['anestezi']['title'])}</h3><ul>{col('anestezi', 'blok-zamanlama', 'rejyonel', 'anestezi-skorlari')}</ul></div>
+      <div><h3>{E(SECTIONS['anestezi']['title'])}</h3><ul>{col('anestezi', 'blok-zamanlama', 'rejyonel', 'intraoperatif-sivi', 'kanama-tolerans', 'anestezi-skorlari')}</ul></div>
       <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}</ul></div>
       <div><h3>Site</h3><ul>
         <li><a href="{root}kilavuzlar/">Kılavuzlar</a></li>
@@ -505,6 +530,9 @@ def fly(sl, sec, root):
         f'<ul>{"".join("<li><a href=\"" + tool_href(x, root) + "\">" + E(t("catalog." + x["id"] + ".title")) + "</a></li>" for x in es)}</ul></details>'
         for c, es in gs)
     return (f'<div class="fly" role="group" aria-label="{E(sec["title"])} araçları"><a class="fly-all" href="{root}{sl}/">{E(sec["title"])} sayfasına git{icon("arrow-right")}</a>{det}</div>')
+
+# Kaldırılan kategori anchor'ları: eski bağlantılar yeni ana başlığa yönlenir (ör. /anestezi/#sivi-kan).
+LEGACY_HASH = {'anestezi': '<script>if(location.hash===\'#sivi-kan\')location.replace(\'../intraoperatif-sivi/\');</script>\n'}
 
 def section_page(slug, s):
     root = '../'
@@ -584,7 +612,7 @@ def section_page(slug, s):
 
 {konular}
 </main>
-''' + footer(root)
+{LEGACY_HASH.get(slug, '')}''' + footer(root)
 
 # ------------------------------------------------------------------ Ana sayfa
 def home_page():

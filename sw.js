@@ -1,5 +1,5 @@
 /* anestezim.com — çevrimdışı (offline) klinik erişim için hafif Service Worker */
-const CACHE = 'anestezim-v2';
+const CACHE = 'anestezim-v3';
 const CORE = [
   '/',
   '/kilavuzlar/',
@@ -18,7 +18,9 @@ const CORE = [
   '/assets/js/search.js',
   '/assets/js/consent.js',
   '/assets/data/araclar.json',
-  '/assets/img/logo.svg'
+  '/assets/img/logo.svg',
+  '/apple-touch-icon.png',
+  '/manifest.webmanifest'
 ];
 
 self.addEventListener('install', (e) => {
