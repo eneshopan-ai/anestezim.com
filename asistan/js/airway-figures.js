@@ -120,3 +120,132 @@
 
   AA.MallampatiEdu = { figure, resultFigure, eduCards, thumb: cls => figure(cls, { labels: false }) };
 })();
+
+/* Anestezi Asistanı — Cormack–Lehane dereceleri için özgün şematik laringoskopi çizimleri ve eğitim kartları.
+ * Çizimler bu proje için sıfırdan hazırlanmış SVG'lerdir (dış kaynaktan kopya değildir).
+ * Görüntü, hastanın başucundan direkt laringoskopiyle bakılmış gibidir: üst taraf anterior (bleyd, dil kökü,
+ * epiglot), alt taraf posterior (aritenoidler, arka farenks duvarı). Oranlar öğretici amaçla sadeleştirilmiştir.
+ * Hesaplama mantığına dokunmaz: yalnızca görsel ve metin üretir. */
+(function () {
+  'use strict';
+  const AA = window.AA;
+  const T = (k, p) => AA.T(k, p);
+  const esc = s => AA.UI.esc(s);
+  const rich = s => AA.UI.rich(s);
+
+  // Epiglot serbest kenarının y konumu (dil kökü + epiglot bu çizgiye kadar iner, arkasındakileri örter).
+  // Derece 4'te epiglot da görülmez: yalnızca dil kökü / yumuşak doku.
+  const EDGE = { g1: 58, g2a: 96, g2b: 124, g3: 156, g4: 190 };
+  // Derecelere göre görülen yapılar (Cormack & Lehane 1984; Yentis & Lee 1998).
+  // cords: 2 = tamamı, 1 = arka bölümü, 3 = en fazla arka uç, 0 = görülmez.
+  const VISIBLE = {
+    g1: { epiglottis: 1, antComm: 1, cords: 2, arytenoids: 1 },
+    g2a: { epiglottis: 1, antComm: 0, cords: 1, arytenoids: 1 },
+    g2b: { epiglottis: 1, antComm: 0, cords: 3, arytenoids: 1 },
+    g3: { epiglottis: 1, antComm: 0, cords: 0, arytenoids: 0 },
+    g4: { epiglottis: 0, antComm: 0, cords: 0, arytenoids: 0 }
+  };
+  const STRUCTS = ['epiglottis', 'antComm', 'cords', 'arytenoids'];
+  const GRADES = ['g1', 'g2a', 'g2b', 'g3', 'g4'];
+  let uid = 0;
+
+  /** Laringoskopik görüntünün şematik çizimi. g: 'g1'..'g4'; labels: etiketler gösterilsin mi. */
+  function figure(g, { labels = true } = {}) {
+    const n = ++uid, E = EDGE[g], v = VISIBLE[g];
+    const clip = 'cl-v-' + n, gclip = 'cl-g-' + n, grad = 'cl-b-' + n;
+    const vb = labels ? '-150 4 540 182' : '38 14 164 162';
+    const L = k => T('airway.cormack.fig.' + k);
+    const title = T('airway.cormack.option.' + g);
+    const desc = T('airway.cormack.fig.alt.' + g);
+    const aperture = 'M120 66 L104 128 Q120 134 136 128 Z';
+    let s = '<svg class="mf-svg" viewBox="' + vb + '" role="img" aria-labelledby="cl-t' + n + ' cl-d' + n + '" xmlns="http://www.w3.org/2000/svg">' +
+      '<title id="cl-t' + n + '">' + esc(title) + '</title><desc id="cl-d' + n + '">' + esc(desc) + '</desc>' +
+      '<defs><clipPath id="' + clip + '"><circle cx="120" cy="95" r="72"/></clipPath>' +
+      '<clipPath id="' + gclip + '"><path d="' + aperture + '"/></clipPath>' +
+      '<linearGradient id="' + grad + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDE2E8"/><stop offset="1" stop-color="#9EA7B2"/></linearGradient></defs>' +
+      // laringoskop görüş alanı çerçevesi
+      '<circle cx="120" cy="95" r="79" fill="#23262C"/>' +
+      '<g clip-path="url(#' + clip + ')">' +
+        '<rect x="40" y="16" width="160" height="160" fill="#3B0E19"/>' +
+        // arka farenks duvarı ve özofagus girişi
+        '<ellipse cx="120" cy="172" rx="92" ry="34" fill="#7A2838"/>' +
+        '<ellipse cx="120" cy="160" rx="16" ry="4" fill="#2A0A12"/>' +
+        // ariepiglottik plikalar ve vestibül
+        '<path d="M76 58 Q70 110 96 146 Q120 160 144 146 Q170 110 164 58 Z" fill="#D9727C"/>' +
+        '<path d="M86 62 Q82 108 102 138 Q120 148 138 138 Q158 108 154 62 Z" fill="#B8505C"/>' +
+        // vestibüler (yalancı) kordlar
+        '<path d="M112 64 L96 128 M128 64 L144 128" stroke="#E08A92" stroke-width="9" stroke-linecap="round"/>' +
+        // glottik açıklık ve trakea halkaları
+        '<path d="' + aperture + '" fill="#1A060C"/>' +
+        '<g clip-path="url(#' + gclip + ')" fill="none" stroke="#4E1C28" stroke-width="3">' +
+          '<path d="M104 92 Q120 88 136 92"/><path d="M102 106 Q120 102 138 106"/><path d="M100 120 Q120 116 140 120"/></g>' +
+        // gerçek vokal kordlar
+        '<path d="M119 66 L103 127 M121 66 L137 127" stroke="#F6EFE9" stroke-width="5" stroke-linecap="round"/>' +
+        // aritenoidler ve interaritenoid bölge
+        '<path d="M106 139 Q120 146 134 139" fill="none" stroke="#C9606A" stroke-width="3"/>' +
+        '<ellipse cx="101" cy="136" rx="10" ry="8" fill="#EFA3A8" stroke="#C9606A" stroke-width="1.5"/>' +
+        '<ellipse cx="139" cy="136" rx="10" ry="8" fill="#EFA3A8" stroke="#C9606A" stroke-width="1.5"/>' +
+        // dil kökü (anterior doku): epiglot kenarına kadar iner
+        '<path d="M30 0 L210 0 L210 ' + (E - 14) + ' Q120 ' + (E - 2) + ' 30 ' + (E - 14) + ' Z" fill="#E07F86"/>' +
+        '<path d="M120 30 L120 ' + Math.max(40, E - 34) + '" stroke="#C9606A" stroke-width="2" stroke-linecap="round" opacity=".5"/>' +
+        // epiglot
+        (v.epiglottis ? '<path d="M72 ' + (E - 30) + ' Q72 ' + (E - 6) + ' 96 ' + (E - 2) + ' Q120 ' + (E + 4) + ' 144 ' + (E - 2) + ' Q168 ' + (E - 6) + ' 168 ' + (E - 30) + ' Z" fill="#F0B0B2" stroke="#C9606A" stroke-width="1.5"/>' +
+          '<path d="M80 ' + (E - 13) + ' Q120 ' + (E + 2) + ' 160 ' + (E - 13) + '" fill="none" stroke="#FAD6D4" stroke-width="2" stroke-linecap="round"/>' : '') +
+        // laringoskop bleydi
+        '<path d="M40 0 L200 0 L200 28 Q120 42 40 28 Z" fill="url(#' + grad + ')" stroke="#8A939E" stroke-width="1.2"/>' +
+        '<path d="M64 30 Q120 38 176 30" fill="none" stroke="#F4F6F8" stroke-width="1.6" opacity=".8"/>' +
+      '</g>';
+    if (labels) {
+      const lab = (key, ax, ay, side, ly) => {
+        const x2 = side === 'l' ? 4 : 236, tx = side === 'l' ? 0 : 240;
+        return '<g><path d="M' + ax + ' ' + ay + ' L' + (side === 'l' ? 24 : 216) + ' ' + ly + ' L' + x2 + ' ' + ly + '" fill="none"/>' +
+          '<circle cx="' + ax + '" cy="' + ay + '" r="2.6"/>' +
+          '<text x="' + tx + '" y="' + (ly + 4) + '" text-anchor="' + (side === 'l' ? 'end' : 'start') + '">' + esc(L(key)) + '</text></g>';
+      };
+      s += '<g class="mf-labels">' +
+        lab('blade', 160, 24, 'r', 20) +
+        (g === 'g4' ? lab('softTissue', 150, 110, 'r', 100) : g !== 'g1' ? lab('tongue', 156, E - 32, 'r', E - 30) : '') +
+        (v.epiglottis ? lab('epiglottis', 92, E - 8, 'l', E - 12) : '') +
+        (v.antComm ? lab('antComm', 120, 67, 'l', 70) : '') +
+        (v.cords === 2 ? lab('glottis', 116, 108, 'l', 104) : '') +
+        (v.cords === 2 ? lab('cords', 131, 104, 'r', 96) : v.cords === 1 ? lab('cordsPost', 134, 116, 'r', 112) : '') +
+        (v.arytenoids ? lab('arytenoids', 141, 138, 'r', 140) : '') +
+        (g !== 'g4' ? lab('wall', 160, 162, 'r', 164) : '') +
+        '</g>';
+    }
+    return s + '</svg>';
+  }
+
+  const tick = on => on ? '<span class="mf-y" aria-label="' + esc(T('airway.cormack.edu.seen')) + '">✓</span>' : '<span class="mf-n" aria-label="' + esc(T('airway.cormack.edu.notSeen')) + '">–</span>';
+  const cell = (g, st) => {
+    const val = VISIBLE[g][st];
+    if (st === 'cords' && val === 1) return '<span class="mf-p">' + esc(T('airway.cormack.edu.partPost')) + '</span>';
+    if (st === 'cords' && val === 3) return '<span class="mf-p">' + esc(T('airway.cormack.edu.tipOnly')) + '</span>';
+    return tick(!!val);
+  };
+
+  /** Seçili derecenin büyük, etiketli çizimi (sonuç kartına). */
+  function resultFigure(g) {
+    return '<figure class="mf-big">' + figure(g) +
+      '<figcaption><b>' + esc(T('airway.cormack.option.' + g)) + '</b> · ' + esc(T('airway.cormack.optionDetail.' + g)) + '</figcaption></figure>';
+  }
+
+  /** Eğitim kartları: derecelendirme tekniği, yapı tablosu, klinik anlam ve sınırlılıklar. */
+  function eduCards(card, sectionHeader, tint) {
+    const step = i => '<li><span class="mf-num">' + i + '</span><span>' + rich(T('airway.cormack.edu.step' + i)) + '</span></li>';
+    const technique = card(sectionHeader({ title: T('airway.cormack.edu.techTitle'), subtitle: T('airway.cormack.edu.techSub'), icon: 'stethoscope', tint }) +
+      '<ol class="mf-steps">' + [1, 2, 3, 4, 5].map(step).join('') + '</ol>' +
+      '<p class="mf-p2">' + rich(T('airway.cormack.edu.history')) + '</p>');
+    const table = card(sectionHeader({ title: T('airway.cormack.edu.tableTitle'), subtitle: T('airway.cormack.edu.tableSub'), icon: 'table', tint }) +
+      '<div class="mf-gallery g5">' + GRADES.map(g => '<figure>' + figure(g, { labels: false }) + '<figcaption>' + esc(T('airway.cormack.option.' + g)) + '</figcaption></figure>').join('') + '</div>' +
+      '<div class="mf-tw"><table class="mf-t"><thead><tr><th scope="col">' + esc(T('airway.cormack.edu.structure')) + '</th>' +
+      GRADES.map(g => '<th scope="col">' + esc(T('airway.cormack.option.' + g)) + '</th>').join('') + '</tr></thead><tbody>' +
+      STRUCTS.map(st => '<tr><th scope="row">' + esc(T('airway.cormack.fig.' + st)) + '</th>' + GRADES.map(g => '<td>' + cell(g, st) + '</td>').join('') + '</tr>').join('') +
+      '</tbody></table></div><p class="mf-note">' + esc(T('airway.cormack.edu.tableNote')) + '</p>');
+    const evidence = card(sectionHeader({ title: T('airway.cormack.edu.evTitle'), subtitle: T('airway.cormack.edu.evSub'), icon: 'scale', tint }) +
+      '<div class="mf-ev">' + [1, 2, 3, 4].map(i => '<p>' + rich(T('airway.cormack.edu.ev' + i)) + '</p>').join('') + '</div>');
+    return technique + table + evidence;
+  }
+
+  AA.CormackEdu = { figure, resultFigure, eduCards, thumb: g => figure(g, { labels: false }) };
+})();

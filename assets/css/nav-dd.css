@@ -1,0 +1,44 @@
+/* Üst menü açılır başlıkları (Anesteziyoloji, Yoğun Bakım): masaüstünde fareyle üzerine gelince,
+   dokunmatikte ve mobil menüde dokununca aşağı doğru açılır. Hem site sayfalarında hem /asistan'da kullanılır;
+   değişkenler iki tema setinde de çalışacak şekilde yedekli yazılmıştır. tools/build.py → nav_dd() */
+.ndd{position:relative;
+  --dd-bg:var(--surface,#fff);--dd-line:var(--line,var(--hairline,#E4E8EF));--dd-ink:var(--ink,var(--text,#0B1324));
+  --dd-ink2:var(--ink-2,var(--textSecondary,#3A4559));--dd-ink3:var(--ink-3,var(--textTertiary,#6B7689));--dd-tint:var(--bg-tint,var(--sx-tint,#F1F4F8));
+  --c:var(--anes-ink,var(--sx-anes-ink,#0B7268));--cs:var(--anes-soft,var(--sx-anes-soft,#DDF7F2))}
+.ndd.icu{--c:var(--icu-ink,var(--sx-icu-ink,#5B2FD6));--cs:var(--icu-soft,var(--sx-icu-soft,#ECE6FF))}
+.ndd > .ndd-t .ndd-c{width:15px;height:15px;margin-left:-2px;opacity:.7;transition:transform .16s}
+.ndd > .fly{display:none;position:absolute;left:0;top:calc(100% + 8px);margin:0;width:360px;max-height:calc(100vh - 96px);overflow:auto;overscroll-behavior:contain;
+  z-index:80;padding:14px;background:var(--dd-bg);border:1px solid var(--dd-line);border-radius:20px;box-shadow:0 24px 48px -12px rgba(16,24,40,.24);text-align:left}
+/* imleç başlıktan panele inerken arada boşluk kalmasın */
+.ndd::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px}
+.ndd.open > .fly{display:block}
+.ndd.open > .ndd-t .ndd-c{transform:rotate(180deg)}
+@media (hover:hover) and (min-width:1081px){
+  .ndd:hover > .fly,.ndd:focus-within > .fly{display:block}
+  .ndd:hover > .ndd-t .ndd-c{transform:rotate(180deg)}
+}
+.ndd .fly-all{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:0 0 8px;border-radius:12px;background:var(--cs);color:var(--c) !important;font-weight:700;font-size:.9rem;text-decoration:none}
+.ndd .fly-all .ic{width:16px;height:16px}
+.ndd .fly details{border-radius:12px}
+.ndd .fly summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;font-weight:700;font-size:.92rem;color:var(--dd-ink)}
+.ndd .fly summary::-webkit-details-marker{display:none}
+.ndd .fly summary:hover,.ndd .fly details[open] > summary{background:var(--dd-tint)}
+.ndd .fly summary:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+.ndd .fly .gi{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--cs);color:var(--c);flex:none}
+.ndd .fly .gi .ic{width:15px;height:15px}
+.ndd .fly summary em{margin-left:auto;font-style:normal;font-size:12px;color:var(--dd-ink3)}
+.ndd .fly .chev{width:16px;height:16px;color:var(--dd-ink3);transition:transform .16s}
+.ndd .fly details[open] .chev{transform:rotate(180deg)}
+.ndd .fly ul{display:block !important;position:static;flex-direction:column;margin:2px 0 8px 18px;padding:0 0 0 14px;border:0;border-left:2px solid var(--dd-line);background:none;box-shadow:none;list-style:none;max-height:none}
+.ndd .fly ul li{margin:0}
+.ndd .fly ul a{display:block;padding:7px 10px;border-radius:10px;font-size:.875rem;font-weight:600;line-height:1.35;color:var(--dd-ink2);text-decoration:none;background:none}
+.ndd .fly ul a:hover,.ndd .fly ul a:focus-visible{background:var(--cs);color:var(--c)}
+.ndd .fly.flat ul{margin:2px 0 0;padding:0;border-left:0}
+.ndd .fly.flat ul a{font-size:.95rem;font-weight:700;color:var(--dd-ink);padding:10px 12px}
+/* Mobil / daraltılmış menü: panel başlığın altında, akış içinde açılır */
+@media (max-width:1080px){
+  .ndd > .fly{position:static;width:auto;max-height:none;margin:2px 0 10px;box-shadow:none;border-radius:16px;padding:10px}
+  .ndd::after{display:none}
+  .ndd > .ndd-t{justify-content:space-between}
+}
+@media (prefers-reduced-motion:reduce){.ndd .ndd-c,.ndd .chev{transition:none}}

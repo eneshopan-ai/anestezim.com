@@ -3,7 +3,7 @@
   var nav=document.querySelector('.nav'),btn=document.querySelector('.menu-btn');
   function setOpen(o){if(!nav)return;nav.setAttribute('data-open',o);if(btn)btn.setAttribute('aria-expanded',o)}
   if(btn)btn.addEventListener('click',function(){setOpen(nav.getAttribute('data-open')!=='true')});
-  if(nav)nav.querySelectorAll('ul a').forEach(function(a){a.addEventListener('click',function(){setOpen(false)})});
+  if(nav)nav.querySelectorAll('ul a').forEach(function(a){if(a.classList.contains('ndd-t'))return;a.addEventListener('click',function(){setOpen(false)})});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav&&nav.getAttribute('data-open')==='true'){setOpen(false);btn&&btn.focus()}});
 
   var els=document.querySelectorAll('.reveal');
