@@ -270,7 +270,7 @@ SEO = {
 JSONLD = json.dumps({'@context': 'https://schema.org', '@graph': [
     {'@type': 'WebSite', '@id': SITE + '#site', 'name': 'Anestezim', 'url': SITE, 'inLanguage': 'tr-TR',
      'publisher': {'@id': SITE + '#yazar'}},
-    {'@type': 'Person', '@id': SITE + '#yazar', 'name': 'Dr. Enes Hopan', 'jobTitle': 'Anestezi uzmanı', 'url': SITE},
+    {'@type': 'Person', '@id': SITE + '#yazar', 'name': 'Dr. Enes Hopan', 'jobTitle': 'Asistan Dr.', 'url': SITE},
 ]}, ensure_ascii=False)
 
 def head(title, desc, root, canon, noindex=False):
@@ -612,9 +612,7 @@ def home_page():
     <div class="reveal">
       <span class="eyebrow">Hakkında</span>
       <h2 id="hak-h">Dr. Enes Hopan</h2>
-      <p class="muted"><strong>Anestezi uzmanı, yazılım ve uygulama tasarımcısı</strong></p>
-      <p>Ameliyathanede ve yoğun bakımda çalışan bir anestezi uzmanıyım. Günlük pratiğimde özellikle opioidlerin ameliyathane ve yoğun bakımdaki kullanımıyla ilgileniyorum.</p>
-      <p>Aynı zamanda yazılım geliştiriyor ve uygulama tasarlıyorum. Bu site, klinikte ihtiyaç duyulan hesaplayıcıları ve skorları hızlı, sade ve kaynaklarına dayalı biçimde tek yerde toplamak için hazırlandı.</p>
+      <p class="muted"><strong>Asistan Dr.</strong></p>
     </div>
   </div>
   <div class="container apps-wrap reveal">
