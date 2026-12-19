@@ -595,6 +595,9 @@
     };
   }
 
+  // Skor sayfalarında araç ile eğitici içeriği ayıran başlık; eğitici bölümler hep sayfanın en altında durur.
+  const eduDivider = () => '<div class="edu-divider" role="separator"><span>' + esc(T('score.eduDivider')) + '</span></div>';
+
   // ================================================================ 5) Zor havayolu skorları
   function airwayScoreScreen(id) {
     const score = AA.AIRWAY[id];
@@ -660,7 +663,9 @@
       topRight: () => resetBtn(score.tint) + infoBtn(id, score.tint),
       body: () => scoreHeader({ name, subtitle: T('airway.' + k + '.subtitle'), ic: score.icon, tint: score.tint, summary: T('airway.' + k + '.summary'),
           extra: score.threshold != null && score.kind === 'sum' ? '<div>' + badge(T('airway.thresholdBadge', { threshold: score.threshold, max: score.maxPoints }), score.tint) + '</div>' : '' }) +
-        items() + result() + (fig ? fig.eduCards(card, sectionHeader, score.tint) : '') + notesCard(T('airway.notesTitle'), notes, score.tint) + UI.warningsCard(output().warnings) + shareButton() +
+        items() + result() + UI.warningsCard(output().warnings) + shareButton() +
+        // Eğitici içerik (çizimler, teknik, notlar, kaynaklar) aracın altında, sayfanın en sonunda.
+        eduDivider() + (fig ? fig.eduCards(card, sectionHeader, score.tint) : '') + notesCard(T('airway.notesTitle'), notes, score.tint) +
         (fig && AA.refsCard ? AA.refsCard(id, score.tint) : '') + UI.footnote(T('airway.' + k + '.reference'), 'book-open'),
       act: {
         pick(el) { sel[el.getAttribute('data-item')] = Number(el.getAttribute('data-value')); persist(); AA.App.render(); },
@@ -778,7 +783,7 @@
       topRight: () => resetBtn(score.tint) + infoBtn(id, score.tint),
       body: () => scoreHeader({ name, subtitle: T('sepsis.' + k + '.subtitle'), ic: score.icon, tint: score.tint, summary: T('sepsis.' + k + '.summary'),
           extra: score.threshold != null && score.showsPoints ? '<div>' + badge(T('airway.thresholdBadge', { threshold: score.threshold, max: score.maxPoints }), score.tint) + '</div>' : '' }) +
-        params() + region('result', result()) + notesCard(T('airway.notesTitle'), notes, score.tint) + region('warnings', regions.warnings()) + shareButton() + UI.footnote(T('sepsis.' + k + '.reference'), 'book-open'),
+        params() + region('result', result()) + region('warnings', regions.warnings()) + shareButton() + eduDivider() + notesCard(T('airway.notesTitle'), notes, score.tint) + UI.footnote(T('sepsis.' + k + '.reference'), 'book-open'),
       regions,
       get(p) { return values[p]; },
       set(p, v) { values[p] = v == null ? 0 : v; persist(); },
@@ -841,7 +846,7 @@
       tint: tool.tint, title: name,
       topRight: () => resetBtn(tool.tint) + infoBtn(id, tool.tint),
       body: () => scoreHeader({ name, subtitle: T('electro.' + k + '.subtitle'), ic: tool.icon, tint: tool.tint, summary: T('electro.' + k + '.summary') }) +
-        inputs() + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + notesCard(T('airway.notesTitle'), notes, tool.tint) + shareButton() + UI.footnote(T('electro.' + k + '.reference'), 'book-open'),
+        inputs() + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + shareButton() + eduDivider() + notesCard(T('airway.notesTitle'), notes, tool.tint) + UI.footnote(T('electro.' + k + '.reference'), 'book-open'),
       regions: { out: results },
       get(p) { return values[p]; },
       set(p, v) { values[p] = v == null ? 0 : v; persist(); },
