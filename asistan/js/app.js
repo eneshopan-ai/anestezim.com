@@ -83,8 +83,10 @@
 
     /** Uygulama içi liste/tercih ekranlarının site karşılığı (yoksa null). */
     sitePage(route) {
-      if (route === 'icu') return '../yogun-bakim/';
-      if (!route || route === 'home' || route === 'anesthesia' || route === 'settings' || route === 'patients' || route.startsWith('p-')) return '../anestezi/';
+      // İngilizce sürümde (/en/asistan/) site kökü /en/ olarak verilir.
+      const root = window.AA_SITE_ROOT || '../';
+      if (route === 'icu') return root + 'yogun-bakim/';
+      if (!route || route === 'home' || route === 'anesthesia' || route === 'settings' || route === 'patients' || route.startsWith('p-')) return root + 'anestezi/';
       return null;
     },
 
@@ -510,8 +512,8 @@
       try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (Settings.appearance === 'system') applyTheme(); }); } catch (e) { /* eski tarayıcı */ }
     }
     try {
-      // Site Türkçe; dil seçimi (eski Tercihler sekmesi) kaldırıldı.
-      await AA.I18n.load('tr');
+      // Dil sayfa adresinden gelir: /asistan/ Türkçe, /en/asistan/ İngilizce (window.AA_LANG = 'en-GB').
+      await AA.I18n.load(window.AA_LANG || 'tr');
     } catch (e) {
       view.innerHTML = '<div class="loading">Language files could not be loaded / Dil dosyaları yüklenemedi.</div>';
       return;

@@ -2,6 +2,11 @@
    Veriyi assets/data/araclar.json dosyasından okur; script etiketi data-root ile site köküne göreli yolu verir. */
 (function(){
   var me=document.currentScript,root=(me&&me.getAttribute('data-root'))||'';
+  /* Dil: <html lang="en"> sayfalarında İngilizce dizin (data-index) ve arayüz metinleri kullanılır. */
+  var idx=(me&&me.getAttribute('data-index'))||root+'assets/data/araclar.json';
+  var EN=(document.documentElement.getAttribute('data-site-lang')||document.documentElement.lang)==='en';
+  var T=EN?{dlg:'Site search',ph:'Search drugs, scores, guidelines or calculators…',ar:'Search',nav:'navigate',op:'open',cl:'close',ld:'Loading…',qa:'Quick access',none:function(q){return 'No results for “'+q+'”. Try a different drug name, score or abbreviation.'}}
+         :{dlg:'Site içi arama',ph:'İlaç, skor, kılavuz veya hesaplayıcı ara…',ar:'Ara',nav:'gezin',op:'aç',cl:'kapat',ld:'Yükleniyor…',qa:'Hızlı erişim',none:function(q){return '“'+q+'” için sonuç yok. Farklı bir ilaç adı, skor veya kısaltma deneyin.'}};
   var data=null,items=[],sel=0,lastFocus=null;
   var norm=function(s){return (s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i')};
   var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -13,25 +18,25 @@
     k.textContent=mac?'⌘K':'Ctrl K';k.setAttribute('aria-label',mac?'Command K':'Control K');k.hidden=!!touch;
   });
   var el=document.createElement('div');
-  el.className='palette';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Site içi arama');
+  el.className='palette';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',T.dlg);
   el.innerHTML='<div class="pal"><div class="pal-in"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'+
-    '<input type="search" placeholder="İlaç, skor, kılavuz veya hesaplayıcı ara…" aria-label="Ara" aria-controls="pal-list" autocomplete="off" spellcheck="false"><button type="button" data-close>Esc</button></div>'+
+    '<input type="search" placeholder="'+T.ph+'" aria-label="'+T.ar+'" aria-controls="pal-list" autocomplete="off" spellcheck="false"><button type="button" data-close>Esc</button></div>'+
     '<ul class="pal-list" id="pal-list" role="listbox"></ul>'+
-    '<div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd>gezin</span><span><kbd>↵</kbd>aç</span><span><kbd>Esc</kbd>kapat</span></div></div>';
+    '<div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd>'+T.nav+'</span><span><kbd>↵</kbd>'+T.op+'</span><span><kbd>Esc</kbd>'+T.cl+'</span></div></div>';
   document.body.appendChild(el);
   var input=el.querySelector('input'),list=el.querySelector('.pal-list');
   function load(){
     if(data)return Promise.resolve(data);
-    return fetch(root+'assets/data/araclar.json').then(function(r){return r.json()}).then(function(d){data=d;d.items.forEach(function(i){i._q=norm(i.t+' '+i.s+' '+i.k+' '+i.c+' '+i.sec)});return d});
+    return fetch(idx).then(function(r){return r.json()}).then(function(d){data=d;d.items.forEach(function(i){i._q=norm(i.t+' '+i.s+' '+i.k+' '+i.c+' '+i.sec)});return d});
   }
   function render(){
     var q=norm(input.value.trim()),out;
-    if(!data){list.innerHTML='<li class="pal-empty">Yükleniyor…</li>';return}
-    if(!q){out=data.items.filter(function(i){return i.featured});list.innerHTML='<li class="pal-head" role="presentation">Hızlı erişim</li>'}
+    if(!data){list.innerHTML='<li class="pal-empty">'+T.ld+'</li>';return}
+    if(!q){out=data.items.filter(function(i){return i.featured});list.innerHTML='<li class="pal-head" role="presentation">'+T.qa+'</li>'}
     else{var w=q.split(/\s+/);out=data.items.filter(function(i){return w.every(function(x){return i._q.indexOf(x)>-1})});list.innerHTML=''}
     items=out.slice(0,40);sel=0;
-    if(!items.length){list.innerHTML='<li class="pal-empty">“'+esc(input.value)+'” için sonuç yok. Farklı bir ilaç adı, skor veya kısaltma deneyin.</li>';return}
-    list.innerHTML+=items.map(function(i,n){return '<li><a role="option" id="po-'+n+'" href="'+root+i.u+'" style="--c:'+i.col+';--cs:'+i.soft+'"'+(n===0?' aria-selected="true"':'')+'><span class="ti">'+i.ic+'</span><span><b>'+esc(i.t)+'</b><small>'+esc(i.s)+'</small></span><em>'+esc(i.sec)+'</em></a></li>'}).join('');
+    if(!items.length){list.innerHTML='<li class="pal-empty">'+T.none(esc(input.value))+'</li>';return}
+    list.innerHTML+=items.map(function(i,n){return '<li><a role="option" id="po-'+n+'" href="'+(i.u.charAt(0)==='/'?i.u:root+i.u)+'" style="--c:'+i.col+';--cs:'+i.soft+'"'+(n===0?' aria-selected="true"':'')+'><span class="ti">'+i.ic+'</span><span><b>'+esc(i.t)+'</b><small>'+esc(i.s)+'</small></span><em>'+esc(i.sec)+'</em></a></li>'}).join('');
     input.setAttribute('aria-activedescendant','po-0');
   }
   function move(d){var a=list.querySelectorAll('a[role=option]');if(!a.length)return;a[sel].removeAttribute('aria-selected');sel=(sel+d+a.length)%a.length;a[sel].setAttribute('aria-selected','true');a[sel].scrollIntoView({block:'nearest'});input.setAttribute('aria-activedescendant','po-'+sel)}

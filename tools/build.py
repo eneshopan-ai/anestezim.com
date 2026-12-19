@@ -5,12 +5,24 @@
 assets/data/araclar.json. Araç adları, alt başlıklar, kategoriler ve ikonlar
 asistan/js/data.js, asistan/i18n/tr.json ve asistan/js/icons.js dosyalarından okunur;
 burada tıbbi içerik yazılmaz. Asistan kataloğu değişince: python3 tools/build.py
+
+İngilizce sürüm (2026-12-19): aynı sayfalar en/<slug>/ altında üretilir (L('tr', 'en') metinleri, SECTIONS_EN,
+SEO_EN, UI_EN = asistan/i18n/en-GB.json). Hesaplayıcılar en/asistan/index.html kopyasında İngilizce açılır.
+Dil düğmesi (TR/EN) tema düğmesinin solundadır; seçim localStorage 'lang' anahtarında tutulur. Türkçe adresler değişmez.
+Henüz İngilizcesi olmayan sayfalar (blok-zamanlama, ybu-kalori-protein, etkilesim-atlasi) /en/ sayfalarından Türkçe
+adreslerine bağlanır (fix_urls).
 """
 import json, re, html, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = (ROOT / 'asistan/js/data.js').read_text(encoding='utf-8')
 UI = json.loads((ROOT / 'asistan/i18n/tr.json').read_text(encoding='utf-8'))['ui']
+# İngilizce sürüm (/en/): araç adları ve kategoriler asistanın en-GB çevirisinden okunur.
+UI_EN = json.loads((ROOT / 'asistan/i18n/en-GB.json').read_text(encoding='utf-8'))['ui']
+LANG = 'tr'  # set_lang() ile 'en' yapılır; L(tr, en) o anki dildeki metni döndürür
+
+def L(tr, en):
+    return en if LANG == 'en' else tr
 _ic = (ROOT / 'asistan/js/icons.js').read_text(encoding='utf-8')
 ICONS = json.loads(_ic[_ic.index('{'):_ic.rindex('}') + 1])
 # Lucide (ISC) — asistan/js/icons.js'te olmayan, yalnız site kabuğunda kullanılan ikonlar
@@ -120,6 +132,31 @@ UI.update({
     'catalog.maintenanceFluid.title': 'İntraoperatif Sıvı Hesabı',
     'catalog.allowableBloodLoss.title': 'Kanama Tolerans Hesaplayıcı',
 })
+# İngilizce karşılıklar (asistan en-GB çevirisinde olmayan site anahtarları). Tıbbi içerik: Türkçe metnin sadık çevirisi.
+UI_EN.update({
+    'category.regional': 'Regional anaesthesia',
+    'catalog.lokalDoz.title': 'Local anaesthetic dose calculator',
+    'catalog.lokalDoz.subtitle': 'mg and mg/kg from concentration and volume · weight only',
+    'catalog.lokalDoz.keywords': 'local anaesthetic anesthetic bupivacaine levobupivacaine ropivacaine lidocaine mepivacaine prilocaine mg mg/kg block regional dose',
+    'catalog.blokZamanlama.title': 'Spinal or block on anticoagulants?',
+    'catalog.blokZamanlama.subtitle': 'YES/NO for spinal, epidural, catheter and blocks · earliest date and time',
+    'catalog.blokZamanlama.keywords': 'anticoagulant antiplatelet antithrombotic doac apixaban rivaroxaban dabigatran enoxaparin lmwh heparin warfarin aspirin clopidogrel spinal epidural neuraxial catheter block timing esaic esra regional',
+    'category.interaction': 'Drug interactions',
+    'catalog.etkilesimAtlasi.title': 'Interaction Atlas: drug–drug interaction checker',
+    'catalog.etkilesimAtlasi.subtitle': 'Medication list · all pairs · major/moderate/minor · DDInter 2.0 and FDA labels',
+    'catalog.etkilesimAtlasi.keywords': 'drug interaction interactions ddi ddinter fda label major contraindicated cyp3a4 qt warfarin clarithromycin amiodarone polypharmacy',
+    'catalog.lastProtocol.title': 'LAST protocol',
+    'catalog.lastProtocol.subtitle': 'Local anaesthetic systemic toxicity · lipid emulsion doses',
+    'catalog.lastProtocol.keywords': 'last local anaesthetic anesthetic systemic toxicity lipid emulsion asra seizure cardiac arrest regional',
+    'category.nutrition': 'Nutrition',
+    'catalog.ybuKaloriProtein.title': 'ICU Calorie-Protein Calculator',
+    'catalog.ybuKaloriProtein.subtitle': 'Calories and protein from feeds · per-kg target',
+    'catalog.ybuKaloriProtein.keywords': 'nutrition enteral oral feed calorie protein kcal target intensive care icu nepro glucerna oxepa abound nutrison osmolite jevity vital ensure fortimel impact nitrogen ideal adjusted weight espen',
+    'category.ivFluid': 'Intraoperative fluids',
+    'category.bloodLoss': 'Blood loss tolerance',
+    'catalog.maintenanceFluid.title': 'Intraoperative Fluid Calculator',
+    'catalog.allowableBloodLoss.title': 'Allowable Blood Loss Calculator',
+})
 EXTRA = {'anes:Kan sulandırıcıya göre Spinal veya blok yapalım mı?': [('regional', [
     dict(id='blokZamanlama', icon='clock', cat='regional', calc='blokZamanlama', href='blok-zamanlama/')])],
     'anes:Rejyonel Anestezi': [('regional', [
@@ -132,6 +169,32 @@ EXTRA = {'anes:Kan sulandırıcıya göre Spinal veya blok yapalım mı?': [('re
 SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'yogun-bakim', 'blok-zamanlama', 'rejyonel', 'etkilesim-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari', 'ybu-kalori-protein')}
 # Bu kategoriler kendi sayfalarına sahiptir (kategori bağlantısı doğrudan sayfaya gider).
 CAT_PAGE = {'ivFluid': 'intraoperatif-sivi', 'bloodLoss': 'kanama-tolerans', 'regional': 'rejyonel', 'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
+
+# Ana başlıkların İngilizce adları ve açıklamaları (/en/ sayfaları)
+SECTIONS_EN = {
+    'anestezi': ('Anaesthesiology', 'Dose calculators, airway assessment and emergency tools for the operating theatre.'),
+    'yogun-bakim': ('Intensive Care', 'Infusion dose calculations, fluid–electrolyte, respiratory and renal replacement tools.'),
+    'blok-zamanlama': ('Spinal or block on anticoagulants?', 'YES/NO and the earliest date and time, based on the anticoagulant or antiplatelet drug the patient takes.'),
+    'rejyonel': ('Regional Anaesthesia', 'Block timing in patients on antithrombotic drugs, local anaesthetic dose calculator and LAST protocol.'),
+    'etkilesim-atlasi': ('Drug Interactions', 'Interaction, severity and mechanism for every drug pair in the patient’s medication list (DDInter 2.0, FDA labels).'),
+    'intraoperatif-sivi': ('Intraoperative Fluid Calculator', 'Maintenance fluid, fasting deficit and surgical losses by the 4-2-1 rule.'),
+    'kanama-tolerans': ('Allowable Blood Loss Calculator', 'Allowable blood loss based on estimated blood volume and the transfusion threshold.'),
+    'kan-gazi': ('Blood Gas Analysis', 'Step-by-step interpretation of arterial blood gas results.'),
+    'anestezi-skorlari': ('Anaesthesia Scores', 'Scores and indices used in anaesthesia practice.'),
+    'yogun-bakim-skorlari': ('Intensive Care Scores', 'Sepsis, organ dysfunction, early warning and other intensive care scores.'),
+    'ybu-kalori-protein': ('ICU Calorie-Protein Calculator', 'Sums daily calories and protein from enteral, oral and modular products and compares them with a per-kg target.'),
+}
+HBAR_SHORT_EN = {'anestezi': 'Anaesthesia', 'blok-zamanlama': 'Block Timing', 'intraoperatif-sivi': 'Intraoperative Fluids', 'kanama-tolerans': 'Blood Loss', 'ybu-kalori-protein': 'ICU Calorie-Protein'}
+# İngilizce sürümü olan sayfalar (site köküne göre yol). Olmayanlara /en/ sayfalarından Türkçe sayfaya bağlantı verilir.
+EN_PAGES = set()
+
+def set_lang(lang):
+    """Üretimi verilen dile geçirir: başlık adları/açıklamaları ve metin tablosu değişir."""
+    global LANG
+    LANG = lang
+    for sl, sec in SECTIONS.items():
+        sec.setdefault('_tr', (sec['title'], sec['lead']))
+        sec['title'], sec['lead'] = SECTIONS_EN[sl] if lang == 'en' else sec['_tr']
 
 # Alt başlıklar (parent): sol listede ayrı satır olarak görünmez; üst başlığın panelinde ve sayfasında listelenir.
 def kids(sl):
@@ -340,7 +403,7 @@ for slug, s in SECTIONS.items():
     s['ready'] = [x for x in s['items'] if x['calc']]
 
 def t(key, default=''):
-    return UI.get(key, default)
+    return (UI_EN if LANG == 'en' else UI).get(key, default)
 
 def tool_href(x, root):
     return root + (x['href'] if x.get('href') else 'asistan/#c-' + x['calc'])
@@ -407,19 +470,50 @@ SEO = {
     'kilavuzlar/': ('Anestezi ve Yoğun Bakım Kılavuzları (PDF) — Anestezim',
                     'Morbid obezite, yaşlı hasta farmakolojisi, ARDS, PADIS, postpartum kanama ve diğer konularda anestezi ve yoğun bakım kılavuzları, PDF olarak.'),
 }
+SEO_EN = {
+    '': ('Anestezim — Anaesthesia and Intensive Care Calculators',
+         'Dose calculators, clinical scores, blood gas analysis, block timing in anticoagulated patients and PDF guidelines for anaesthesia and intensive care in one place.'),
+    'anestezi/': ('Anaesthesia Dose Calculators and Tools — Anestezim',
+                  'Drug dose calculators, airway assessment and emergency tools for the operating theatre; every tool opens straight to the calculator.'),
+    'yogun-bakim/': ('Intensive Care Calculators and Infusion Doses — Anestezim',
+                     'Infusion dose calculations, fluid–electrolyte, respiratory and renal replacement calculators for quick access in the ICU.'),
+    'kan-gazi/': ('Blood Gas Analysis and Interpretation — Anestezim',
+                  'Step-by-step interpretation of arterial blood gas results: the six-step Boston approach, anion gap, Winters’ formula, delta ratio and the Stewart method.'),
+    'rejyonel/': ('Regional Anaesthesia: Block Timing, LA Dose, LAST — Anestezim',
+                  'Block timing in patients on antithrombotic drugs, a local anaesthetic dose calculator and the LAST (local anaesthetic systemic toxicity) protocol.'),
+    'rejyonel/lokal-anestezik-doz/': ('Local Anaesthetic Dose Calculator (mg and mg/kg) — Anestezim',
+                                      'Total milligrams and mg/kg from local anaesthetic concentration and volume; patient weight only.'),
+    'rejyonel/last-protokolu/': ('LAST Protocol and Lipid Emulsion Dose — Anestezim', None),
+    'intraoperatif-sivi/': ('Intraoperative Fluid Calculator: Maintenance and Deficit — Anestezim',
+                            'Hourly maintenance fluid, fasting deficit and surgical losses by the 4-2-1 rule.'),
+    'kanama-tolerans/': ('Allowable Blood Loss Calculator — Anestezim',
+                         'Allowable blood loss and transfusion threshold from estimated blood volume and target haematocrit.'),
+    'anestezi-skorlari/': ('Anaesthesia Scores: LEMON, MACOCHA, El-Ganzouri — Anestezim',
+                           'Calculators for difficult airway prediction (LEMON, MACOCHA, Wilson risk score, El-Ganzouri/SARI) and other anaesthesia scores.'),
+    'yogun-bakim-skorlari/': ('Intensive Care Scores: SOFA, APACHE II, qSOFA — Anestezim',
+                              'Calculators for SOFA, SOFA-2, qSOFA, APACHE II, NEWS2, CAM-ICU, CPOT, mNUTRIC and other intensive care scores.'),
+    'kilavuzlar/': ('Anaesthesia and Intensive Care Guidelines (PDF) — Anestezim',
+                    'Anaesthesia and intensive care guidance documents (in Turkish) on morbid obesity, older patients, ARDS, PADIS, postpartum haemorrhage and more, as PDFs.'),
+}
 # Ana sayfadaki yapılandırılmış veri: yalnızca sitede açıkça yazan bilgiler.
 JSONLD = json.dumps({'@context': 'https://schema.org', '@graph': [
     {'@type': 'WebSite', '@id': SITE + '#site', 'name': 'Anestezim', 'url': SITE, 'inLanguage': 'tr-TR',
      'publisher': {'@id': SITE + '#yazar'}},
     {'@type': 'Person', '@id': SITE + '#yazar', 'name': 'Dr. Enes Hopan', 'jobTitle': 'Asistan Dr.', 'url': SITE},
 ]}, ensure_ascii=False)
+JSONLD_EN = json.dumps({'@context': 'https://schema.org', '@graph': [
+    {'@type': 'WebSite', '@id': SITE + 'en/#site', 'name': 'Anestezim', 'url': SITE + 'en/', 'inLanguage': 'en',
+     'publisher': {'@id': SITE + '#yazar'}},
+    {'@type': 'Person', '@id': SITE + '#yazar', 'name': 'Dr. Enes Hopan', 'jobTitle': 'Resident Physician', 'url': SITE},
+]}, ensure_ascii=False)
 
 def head(title, desc, root, canon, noindex=False):
-    if not noindex and canon in SEO:
-        title, desc = SEO[canon][0], SEO[canon][1] or desc
-    url = SITE + canon
+    seo = SEO_EN if LANG == 'en' else SEO
+    if not noindex and canon in seo:
+        title, desc = seo[canon][0], seo[canon][1] or desc
+    url = SITE + L('', 'en/') + canon
     return f'''<!doctype html>
-<html lang="tr" class="no-js">
+<html lang="{L('tr', 'en')}" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -428,9 +522,10 @@ def head(title, desc, root, canon, noindex=False):
 <meta name="description" content="{E(desc)}">
 <meta name="theme-color" content="#F8FAFD">
 {'<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{url}">'}
-<meta property="og:type" content="website"><meta property="og:site_name" content="Anestezim"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:locale" content="tr_TR">{'' if noindex else f'<meta property="og:url" content="{url}">'}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Anestezim"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:locale" content="{L('tr_TR', 'en_GB')}">{'' if noindex else f'<meta property="og:url" content="{url}">'}
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}">
-{f'<script type="application/ld+json">{JSONLD}</script>' if canon == '' and not noindex else ''}
+{f'<script type="application/ld+json">{L(JSONLD, JSONLD_EN)}</script>' if canon == '' and not noindex else ''}
+<!--ALT-->
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -446,12 +541,13 @@ def head(title, desc, root, canon, noindex=False):
 <script>document.documentElement.className='js';try{{var _t=localStorage.getItem('theme');if(_t==='dark'||_t==='light')document.documentElement.setAttribute('data-theme',_t)}}catch(e){{}}</script>
 <script src="{root}assets/js/site.js" defer></script>
 <script src="{root}assets/js/nav-dd.js" defer></script>
-<script src="{root}assets/js/search.js" data-root="{root}" defer></script>
+<script src="{root}assets/js/lang.js" defer></script>
+<script src="{root}assets/js/search.js" data-root="{root}" data-index="/assets/data/{L('araclar', 'araclar-en')}.json" defer></script>
 {BEACON}
 </head>
 <body>
 <!-- Bu dosya tools/build.py ile üretilir; elle düzenlemeyin. -->
-<a class="skip" href="#icerik">İçeriğe geç</a>
+<a class="skip" href="#icerik">{L('İçeriğe geç', 'Skip to content')}</a>
 '''
 
 # Üst menüde Kılavuzlar'ın solunda duran, fareyle üzerine gelince (dokunmatikte dokununca) aşağı açılan ana başlıklar.
@@ -492,16 +588,16 @@ def hbar(root, current=None):
     for sl, sec in top_sections():
         on = current == sl or (current in SECTIONS and SECTIONS[current].get('parent') == sl)
         f = fly(sl, sec, root)
-        short = HBAR_SHORT.get(sl)
+        short = (HBAR_SHORT_EN if LANG == 'en' else HBAR_SHORT).get(sl)
         lab = f' aria-label="{E(sec["title"])}" title="{E(sec["title"])}"' if short else ''
         lis.append(f'<li class="hb {sec["key"]}"><a class="hb-t" href="{main_href(sl, sec, root)}"{lab}{" aria-current=\"page\"" if on else ""}>'
                    f'<span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(short or sec["title"])}</span>'
                    f'{icon("chevron-down", "ic hb-c") if f else ""}</a>{f}</li>')
-    for h, l, ic, k in ((f'{root}kilavuzlar/', 'Kılavuzlar', 'book-open', 'kilavuzlar'), (f'{home}#hakkinda', 'Hakkında', 'user', None),
-                        (f'{root}iletisim/', 'İletişim', 'mail', 'iletisim')):
+    for h, l, ic, k in ((f'{root}kilavuzlar/', L('Kılavuzlar', 'Guidelines'), 'book-open', 'kilavuzlar'), (f'{home}#hakkinda', L('Hakkında', 'About'), 'user', None),
+                        (f'{root}iletisim/', L('İletişim', 'Contact'), 'mail', 'iletisim')):
         lis.append(f'<li class="hb site"><a class="hb-t" href="{h}"{" aria-current=\"page\"" if k and k == current else ""}>'
                    f'<span class="sd">{icon(ic)}</span><span class="nm">{l}</span></a></li>')
-    return f'''<nav class="hbar" aria-label="Ana başlıklar">
+    return f'''<nav class="hbar" aria-label="{L('Ana başlıklar', 'Main sections')}">
   <div class="container">
     <ul>
       {chr(10).join(lis)}
@@ -515,21 +611,22 @@ def nav(root, current=None, bar=False):
     """bar=True: başlıklar bantta (hbar) olduğundan üst menü yalnız logo, tema ve aramadan oluşur (çift gösterim yok)."""
     home = root or './'
     # 'Hesaplayıcılar' sekmesi Enes'in isteğiyle kaldırıldı (2026-12-18); /anestezi/ adresi ve sol liste duruyor.
-    items = [(f'{root}kilavuzlar/', 'Kılavuzlar', 'kilavuzlar'),
-             (f'{home}#hakkinda', 'Hakkında', None), (f'{root}iletisim/', 'İletişim', 'iletisim')]
+    items = [(f'{root}kilavuzlar/', L('Kılavuzlar', 'Guidelines'), 'kilavuzlar'),
+             (f'{home}#hakkinda', L('Hakkında', 'About'), None), (f'{root}iletisim/', L('İletişim', 'Contact'), 'iletisim')]
     cur = current
     lis = nav_dd(root, current) + '\n' + '\n'.join(f'      <li><a href="{h}"{" aria-current=\"page\"" if k and k == cur else ""}>{l}</a></li>' for h, l, k in items)
     moon = '<svg class="ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
     sun = '<svg class="ic ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
-    return f'''<nav class="nav" aria-label="Ana menü" data-open="false">
+    return f'''<nav class="nav" aria-label="{L('Ana menü', 'Main menu')}" data-open="false">
   <div class="container">
     <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span class="bt"><span>Anestezim<b>.com</b></span><small>Dr. Enes Hopan</small></span></a>
     {'' if bar else f'''<ul id="menu">
 {lis}
     </ul>'''}
-    <button class="theme-btn" type="button" data-theme-toggle aria-label="Temayı değiştir" title="Açık / Koyu tema">{moon}{sun}</button>
-    <button class="search-btn" type="button" data-search-open aria-label="Sitede ara">{icon("search")}<span class="lbl">Ara</span><kbd data-kbd hidden>Ctrl K</kbd></button>
-    {'' if bar else f'<button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç">{icon("list")}</button>'}
+    <!--LANGBTN-->
+    <button class="theme-btn" type="button" data-theme-toggle aria-label="{L('Temayı değiştir', 'Toggle theme')}" title="{L('Açık / Koyu tema', 'Light / dark theme')}">{moon}{sun}</button>
+    <button class="search-btn" type="button" data-search-open aria-label="{L('Sitede ara', 'Search the site')}">{icon("search")}<span class="lbl">{L('Ara', 'Search')}</span><kbd data-kbd hidden>Ctrl K</kbd></button>
+    {'' if bar else f'<button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="{L("Menüyü aç", "Open menu")}">{icon("list")}</button>'}
   </div>
 </nav>
 ''' + (hbar(root, current) if bar else '')
@@ -543,18 +640,19 @@ def footer(root):
     <div class="f-grid">
       <div>
         <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span class="bt"><span>Anestezim<b>.com</b></span><small>Dr. Enes Hopan</small></span></a>
-        <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
+        <p>{L("İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.", "Content is for general information only and does not replace examination, diagnosis or treatment. The calculators are decision-support tools, not an approved medical device. In an emergency, call your local emergency number (112 in Türkiye).")}</p>
       </div>
       <div><h3>{E(SECTIONS['anestezi']['title'])}</h3><ul>{col('anestezi', 'blok-zamanlama', 'rejyonel', 'etkilesim-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'anestezi-skorlari')}</ul></div>
-      <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}</ul></div>
+      <div><h3>{E(SECTIONS['yogun-bakim']['title'])}</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}</ul></div>
       <div><h3>Site</h3><ul>
-        <li><a href="{root}kilavuzlar/">Kılavuzlar</a></li>
-        <li><a href="{home}#hakkinda">Hakkında</a></li>
-        <li><a href="{root}iletisim/">İletişim</a></li>
-        <li><a href="{root}gizlilik/">Gizlilik ve Çerez Politikası</a></li>
-        <li><button class="cc-open" type="button" data-consent-open>Çerez tercihleri</button></li></ul></div>
+        <li><a href="{root}kilavuzlar/">{L('Kılavuzlar', 'Guidelines')}</a></li>
+        <li><a href="{home}#hakkinda">{L('Hakkında', 'About')}</a></li>
+        <li><a href="{root}iletisim/">{L('İletişim', 'Contact')}</a></li>
+        <li><a href="{root}gizlilik/">{L('Gizlilik ve Çerez Politikası', 'Privacy and Cookie Policy')}</a></li>
+        <li><button class="cc-open" type="button" data-consent-open>{L('Çerez tercihleri', 'Cookie preferences')}</button></li>
+        <li><a href="/" hreflang="tr" lang="tr" data-lang-set="tr">Türkçe</a> · <a href="/en/" hreflang="en" lang="en" data-lang-set="en">English</a></li></ul></div>
     </div>
-    <div class="f-bottom"><span>© <span data-year>2026</span> anestezim.com</span><span>İkonlar: Lucide (ISC lisansı)</span></div>
+    <div class="f-bottom"><span>© <span data-year>2026</span> anestezim.com</span><span>{L('İkonlar: Lucide (ISC lisansı)', 'Icons: Lucide (ISC licence)')}</span></div>
   </div>
 </footer>
 </body>
@@ -564,8 +662,8 @@ def footer(root):
 def notice():
     return f'''<aside class="notice reveal" role="note">
       <span class="n-ic">{icon("shield-alert")}</span>
-      <div><strong>Hesaplayıcılar karar destek amaçlıdır.</strong>
-      <p>Onaylı bir tıbbi cihaz değildir ve klinik değerlendirmenin yerini almaz. Doz ve tedavi kararları hastanın durumu, kurum protokolleri ve güncel kılavuzlar gözetilerek hekim tarafından verilir. Her hesaplayıcının kaynakçası kendi bilgi ekranındadır.</p></div>
+      <div><strong>{L('Hesaplayıcılar karar destek amaçlıdır.', 'The calculators are for decision support.')}</strong>
+      <p>{L('Onaylı bir tıbbi cihaz değildir ve klinik değerlendirmenin yerini almaz. Doz ve tedavi kararları hastanın durumu, kurum protokolleri ve güncel kılavuzlar gözetilerek hekim tarafından verilir. Her hesaplayıcının kaynakçası kendi bilgi ekranındadır.', 'They are not an approved medical device and do not replace clinical judgement. Dose and treatment decisions are made by the physician, taking into account the patient’s condition, institutional protocols and current guidelines. Each calculator lists its references on its own information screen.')}</p></div>
     </aside>'''
 
 # ------------------------------------------------------------------ Bölüm sayfaları
@@ -592,8 +690,8 @@ def fly_kids(sl, root, current=None):
     out = ''
     for k in kids(sl):
         ks = SECTIONS[k]
-        out += (f'<div class="fly-kid {ks["key"]}"><span class="fly-kid-h">Alt başlık</span>'
-                f'<a class="fly-all" href="{root}{k}/"{" aria-current=\"page\"" if k == current else ""}><span class="fk-t">{icon(ks["icon"])}{E(ks["title"])}</span><em>{len(ks["ready"])} araç</em>{icon("arrow-right")}</a>'
+        out += (f'<div class="fly-kid {ks["key"]}"><span class="fly-kid-h">{L("Alt başlık", "Subsection")}</span>'
+                f'<a class="fly-all" href="{root}{k}/"{" aria-current=\"page\"" if k == current else ""}><span class="fk-t">{icon(ks["icon"])}{E(ks["title"])}</span><em>{len(ks["ready"])} {L("araç", "tools")}</em>{icon("arrow-right")}</a>'
                 f'{fly_details(ks, root)}</div>')
     return out
 
@@ -604,7 +702,7 @@ def fly(sl, sec, root):
     gs = [(c, [x for x in es if x['calc']]) for c, es in sec['groups']]
     gs = [(c, es) for c, es in gs if es]
     if kids(sl):
-        return (f'<div class="fly" role="group" aria-label="{E(sec["title"])} araçları"><a class="fly-all" href="{root}{sl}/">{E(sec["title"])} sayfasına git{icon("arrow-right")}</a>'
+        return (f'<div class="fly" role="group" aria-label="{E(sec["title"])} {L("araçları", "tools")}"><a class="fly-all" href="{root}{sl}/">{L(E(sec["title"]) + " sayfasına git", "Go to " + E(sec["title"]))}{icon("arrow-right")}</a>'
                 f'{fly_details(sec, root)}{fly_kids(sl, root)}</div>')
     if sum(len(es) for _, es in gs) <= 1:
         return ''  # tek araç: açılır panel yok, bağlantı doğrudan araca/sayfaya gider
@@ -612,13 +710,13 @@ def fly(sl, sec, root):
     if one:
         c, es = gs[0]
         lis = ''.join('<li><a href="' + tool_href(x, root) + '">' + E(t("catalog." + x["id"] + ".title")) + '</a></li>' for x in es)
-        return (f'<div class="fly flat" role="group" aria-label="{E(sec["title"])} araçları"><a class="fly-all" href="{root}{sl}/">{E(sec["title"])} sayfasına git{icon("arrow-right")}</a>'
+        return (f'<div class="fly flat" role="group" aria-label="{E(sec["title"])} {L("araçları", "tools")}"><a class="fly-all" href="{root}{sl}/">{L(E(sec["title"]) + " sayfasına git", "Go to " + E(sec["title"]))}{icon("arrow-right")}</a>'
                 f'<ul style="--c:{COL[c][0]};--cs:{COL[c][1]}">{lis}</ul></div>')
     det = ''.join(
         f'<details{" open" if one else ""} style="--c:{COL[c][0]};--cs:{COL[c][1]}"><summary><span class="gi">{icon(CAT_ICONS.get(c, "circle-dot"))}</span>{E(t("category." + c))}<em>{len(es)}</em>{icon("chevron-down", "ic chev")}</summary>'
         f'<ul>{"".join("<li><a href=\"" + tool_href(x, root) + "\">" + E(t("catalog." + x["id"] + ".title")) + "</a></li>" for x in es)}</ul></details>'
         for c, es in gs)
-    return (f'<div class="fly" role="group" aria-label="{E(sec["title"])} araçları"><a class="fly-all" href="{root}{sl}/">{E(sec["title"])} sayfasına git{icon("arrow-right")}</a>{det}</div>')
+    return (f'<div class="fly" role="group" aria-label="{E(sec["title"])} {L("araçları", "tools")}"><a class="fly-all" href="{root}{sl}/">{L(E(sec["title"]) + " sayfasına git", "Go to " + E(sec["title"]))}{icon("arrow-right")}</a>{det}</div>')
 
 # Kaldırılan kategori anchor'ları: eski bağlantılar yeni ana başlığa yönlenir (ör. /anestezi/#sivi-kan).
 LEGACY_HASH = {'anestezi': '<script>if(location.hash===\'#sivi-kan\')location.replace(\'../intraoperatif-sivi/\');</script>\n'}
@@ -639,9 +737,9 @@ def section_page(slug, s):
     chips = (cats(s) if len(s['groups']) > 1 else '') + ''.join(kid_link(k) for k in kids(owner))
     if s.get('parent'):
         chips = kid_link(owner).replace(' class="kid', ' class="kid up', 1) + chips
-    sec_nav = f'<ul class="sec-cats" aria-label="Bu bölümdeki kategoriler ve alt başlıklar">{chips}</ul>' if chips else ''
+    sec_nav = f'<ul class="sec-cats" aria-label="{L("Bu bölümdeki kategoriler ve alt başlıklar", "Categories and subsections in this section")}">{chips}</ul>' if chips else ''
     groups = '\n'.join(f'''<div class="group" id="{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">
-        <div class="group-h"><span class="gi">{icon(CAT_ICONS.get(c, "circle-dot"))}</span><h2>{E(t("category." + c))}</h2><span>{len(res)} araç</span></div>
+        <div class="group-h"><span class="gi">{icon(CAT_ICONS.get(c, "circle-dot"))}</span><h2>{E(t("category." + c))}</h2><span>{len(res)} {L("araç", "tools")}</span></div>
         <div class="tools">{"".join(tool_card(x, root) for x in res)}</div>
       </div>''' for c, es in s['groups'] if (res := [x for x in es if x['calc']]))
     k = s['key']
@@ -651,37 +749,37 @@ def section_page(slug, s):
 <header class="page-hero {k}">
   <div class="mesh" aria-hidden="true"></div>
   <div class="container">
-    <nav class="crumbs" aria-label="Konum"><a href="../">Ana sayfa</a>{icon("chevron-right")}{f'<a href="../{s["parent"]}/">{E(SECTIONS[s["parent"]]["title"])}</a>' + icon("chevron-right") if s.get("parent") else ""}<span aria-current="page">{E(s["title"])}</span></nav>
+    <nav class="crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="../">{L('Ana sayfa', 'Home')}</a>{icon("chevron-right")}{f'<a href="../{s["parent"]}/">{E(SECTIONS[s["parent"]]["title"])}</a>' + icon("chevron-right") if s.get("parent") else ""}<span aria-current="page">{E(s["title"])}</span></nav>
     <div class="ph-grid">
       <div>
-        <span class="eyebrow">{E(SECTIONS[s["parent"]]["title"]) + " · alt başlık" if s.get("parent") else "Bölüm"}</span>
+        <span class="eyebrow">{E(SECTIONS[s["parent"]]["title"]) + L(" · alt başlık", " · subsection") if s.get("parent") else L("Bölüm", "Section")}</span>
         <h1>{E(s["title"])}</h1>
         <p class="lead">{E(s["lead"])}</p>
         <div class="ph-actions">
-          <a class="btn btn-{k}" href="#{SLUG[s["groups"][0][0]]}">Araçlara git{icon("arrow-right")}</a>
+          <a class="btn btn-{k}" href="#{SLUG[s["groups"][0][0]]}">{L('Araçlara git', 'Go to tools')}{icon("arrow-right")}</a>
         </div>
       </div>
-      <div class="ph-stats"><div><b>{ready}</b><span>hazır araç</span></div><div><b>{ncat}</b><span>kategori</span></div></div>
+      <div class="ph-stats"><div><b>{ready}</b><span>{L('hazır araç', 'tools')}</span></div><div><b>{ncat}</b><span>{L('kategori', 'categories')}</span></div></div>
     </div>
   </div>
 </header>
 
-<section aria-label="{E(s["title"])} araçları" style="--c:var(--{k}-ink)">
+<section aria-label="{E(s["title"])} {L('araçları', 'tools')}" style="--c:var(--{k}-ink)">
   <div class="container">
     <div>
       {sec_nav}
       <div class="filter">
         {icon("search")}
-        <label class="sr-only" for="q">{E(s["title"])} araçlarında ara</label>
-        <input id="q" type="search" placeholder="{E(s["title"])} araçlarında ara: ilaç, skor, kısaltma…" autocomplete="off" spellcheck="false">
-        <button class="clear" type="button" aria-label="Aramayı temizle">{icon("x")}</button>
+        <label class="sr-only" for="q">{L(E(s["title"]) + ' araçlarında ara', 'Search ' + E(s["title"]) + ' tools')}</label>
+        <input id="q" type="search" placeholder="{L(E(s["title"]) + ' araçlarında ara: ilaç, skor, kısaltma…', 'Search ' + E(s["title"]) + ' tools: drug, score, abbreviation…')}" autocomplete="off" spellcheck="false">
+        <button class="clear" type="button" aria-label="{L('Aramayı temizle', 'Clear search')}">{icon("x")}</button>
       </div>
 {groups}
       <div class="empty" role="status">
         <div class="e-ic">{icon("search")}</div>
-        <h3>“<span data-q-echo></span>” için araç bulunamadı</h3>
-        <p>Farklı bir ilaç adı, skor veya kısaltma deneyin.</p>
-        <button class="btn btn-ghost" type="button" data-clear-filter>Aramayı temizle</button>
+        <h3>{L('“<span data-q-echo></span>” için araç bulunamadı', 'No tools found for “<span data-q-echo></span>”')}</h3>
+        <p>{L('Farklı bir ilaç adı, skor veya kısaltma deneyin.', 'Try a different drug name, score or abbreviation.')}</p>
+        <button class="btn btn-ghost" type="button" data-clear-filter>{L('Aramayı temizle', 'Clear search')}</button>
       </div>
       {notice()}
     </div>
@@ -712,8 +810,8 @@ def home_page():
         <div class="a-top"><span class="a-ic">{icon(s["icon"])}</span>{icon("arrow-up-right")}</div>
         <h3>{E(s["title"])}</h3>
         <p>{E(s["lead"])}</p>
-        <ul aria-label="Öne çıkanlar">{tags}</ul>
-        <div class="a-foot"><span class="count">{len(s["ready"])}<small>hazır araç</small></span><span class="link-arrow">Araçlara git{icon("arrow-right")}</span></div>
+        <ul aria-label="{L('Öne çıkanlar', 'Highlights')}">{tags}</ul>
+        <div class="a-foot"><span class="count">{len(s["ready"])}<small>{L('hazır araç', 'tools')}</small></span><span class="link-arrow">{L('Araçlara git', 'Go to tools')}{icon("arrow-right")}</span></div>
       </a>'''
 
     def cat_tile(c):
@@ -730,12 +828,12 @@ def home_page():
       </div>'''
 
     quick_items = [
-        ('blok-zamanlama/', 'Blok zamanlama', COL['regional'][0], COL['regional'][1]),
-        ('rejyonel/last-protokolu/', 'LAST protokolü', COL['emergency'][0], COL['emergency'][1]),
-        ('asistan/#c-norepinephrineInfusion', 'Noradrenalin', COL['vasoactive'][0], COL['vasoactive'][1]),
-        ('asistan/#c-sugammadexReversal', 'Sugammadeks', COL['neuromuscular'][0], COL['neuromuscular'][1]),
-        ('kan-gazi/', 'Kan gazı', COL['bloodGas'][0], COL['bloodGas'][1]),
-        ('kilavuzlar/', 'Kılavuzlar', '#0B7268', '#DDF7F2'),
+        ('blok-zamanlama/', L('Blok zamanlama', 'Block timing'), COL['regional'][0], COL['regional'][1]),
+        ('rejyonel/last-protokolu/', L('LAST protokolü', 'LAST protocol'), COL['emergency'][0], COL['emergency'][1]),
+        ('asistan/#c-norepinephrineInfusion', L('Noradrenalin', 'Noradrenaline'), COL['vasoactive'][0], COL['vasoactive'][1]),
+        ('asistan/#c-sugammadexReversal', L('Sugammadeks', 'Sugammadex'), COL['neuromuscular'][0], COL['neuromuscular'][1]),
+        ('kan-gazi/', L('Kan gazı', 'Blood gas'), COL['bloodGas'][0], COL['bloodGas'][1]),
+        ('kilavuzlar/', L('Kılavuzlar', 'Guidelines'), '#0B7268', '#DDF7F2'),
     ]
     quick = ''.join(f'<a class="tag" href="{u}" style="--c:{c};--cs:{cs}">{E(lbl)}</a>' for u, lbl, c, cs in quick_items)
 
@@ -746,28 +844,28 @@ def home_page():
 
     vc, vcs = COL['vasoactive']
     ic, ics = COL['infusion']
-    return head('Anestezim — Anestezi ve Yoğun Bakım', 'Anestezi ve yoğun bakım için hesaplayıcılar, skorlar, hasta bilgilendirme ve mesleki yazılar.', root, '') + nav(root, bar=True) + f'''
+    return head(L('Anestezim — Anestezi ve Yoğun Bakım', 'Anestezim — Anaesthesia and Intensive Care'), L('Anestezi ve yoğun bakım için hesaplayıcılar, skorlar, hasta bilgilendirme ve mesleki yazılar.', 'Calculators and scores for anaesthesia and intensive care.'), root, '') + nav(root, bar=True) + f'''
 <main id="icerik">
 <header class="hero">
   <div class="mesh" aria-hidden="true"></div>
   <div class="container">
     <div class="hero-grid">
     <div class="reveal">
-      <span class="pill"><i>{len(unique)}</i>hesaplayıcı tek yerde</span>
-      <h1>Ameliyathaneden yoğun bakıma, <span class="grad">hızlı ve net hesaplar.</span></h1>
-      <p class="lead">Anestezi ve yoğun bakım için doz hesaplayıcıları, klinik skorlar ve kan gazı araçları.</p>
-      <button class="hero-search" type="button" data-search-open aria-label="Hesaplayıcı ara">{icon("search")}<span>İlaç, skor veya hesaplayıcı ara…</span><kbd data-kbd hidden>Ctrl K</kbd></button>
-      <div class="quick"><small>Hızlı erişim:</small>{quick}</div>
+      <span class="pill"><i>{len(unique)}</i>{L('hesaplayıcı tek yerde', 'calculators in one place')}</span>
+      <h1>{L('Ameliyathaneden yoğun bakıma, <span class="grad">hızlı ve net hesaplar.</span>', 'From the operating theatre to the ICU, <span class="grad">fast and clear calculations.</span>')}</h1>
+      <p class="lead">{L('Anestezi ve yoğun bakım için doz hesaplayıcıları, klinik skorlar ve kan gazı araçları.', 'Dose calculators, clinical scores and blood gas tools for anaesthesia and intensive care.')}</p>
+      <button class="hero-search" type="button" data-search-open aria-label="{L('Hesaplayıcı ara', 'Search calculators')}">{icon("search")}<span>{L('İlaç, skor veya hesaplayıcı ara…', 'Search drugs, scores or calculators…')}</span><kbd data-kbd hidden>Ctrl K</kbd></button>
+      <div class="quick"><small>{L('Hızlı erişim:', 'Quick access:')}</small>{quick}</div>
       <div class="stats">
-        <div><b>{len(unique)}</b><span>hesaplayıcı</span></div>
-        <div><b>{len(top_sections())}</b><span>ana başlık</span></div>
-        <div><b>{len(cats_all)}</b><span>kategori</span></div>
-        <div><b>2</b><span>arayüz dili (TR, EN)</span></div>
+        <div><b>{len(unique)}</b><span>{L('hesaplayıcı', 'calculators')}</span></div>
+        <div><b>{len(top_sections())}</b><span>{L('ana başlık', 'sections')}</span></div>
+        <div><b>{len(cats_all)}</b><span>{L('kategori', 'categories')}</span></div>
+        <div><b>2</b><span>{L('arayüz dili (TR, EN)', 'languages (TR, EN)')}</span></div>
       </div>
     </div>
     <div class="showcase reveal" aria-hidden="true">
       <div class="sc-card sc-main">
-        <header><span class="sc-ic" style="--c:{vc};--cs:{vcs}">{icon("heart-plus")}</span><div><b>{E(t("category.vasoactive"))}</b><small>Yoğun Bakım</small></div></header>
+        <header><span class="sc-ic" style="--c:{vc};--cs:{vcs}">{icon("heart-plus")}</span><div><b>{E(t("category.vasoactive"))}</b><small>{E(I["title"])}</small></div></header>
         {sc_row("norepinephrine")}{sc_row("vasopressin")}{sc_row("dobutamine")}
       </div>
       <div class="sc-card sc-float">
@@ -776,7 +874,7 @@ def home_page():
         <p>{E(t("catalog.propofol.subtitle"))}</p>
         <svg class="wave" viewBox="0 0 240 42" preserveAspectRatio="none"><path stroke="#0FA89A" d="M0 30h30l5-4 5 4h18l4 6 5-30 5 36 4-12h26l6-6 8 6h30l5-4 5 4h18l4 6 5-30 5 36 4-12h22"/></svg>
       </div>
-      <div class="sc-card sc-badge"><i></i>Hasta verisi cihazdan çıkmaz</div>
+      <div class="sc-card sc-badge"><i></i>{L('Hasta verisi cihazdan çıkmaz', 'Patient data never leaves the device')}</div>
     </div>
     </div>
   </div>
@@ -785,9 +883,9 @@ def home_page():
 <section class="band" aria-labelledby="kat-h">
   <div class="container">
     <div class="section-head reveal"><div>
-      <span class="eyebrow" style="--c:var(--icu-ink)">Kategoriler</span>
-      <h2 id="kat-h">Kategoriye göre göz atın</h2>
-      <p>Her kategori, ilgili başlıktaki araç listesine götürür.</p>
+      <span class="eyebrow" style="--c:var(--icu-ink)">{L('Kategoriler', 'Categories')}</span>
+      <h2 id="kat-h">{L('Kategoriye göre göz atın', 'Browse by category')}</h2>
+      <p>{L('Her kategori, ilgili başlıktaki araç listesine götürür.', 'Each category takes you to the tool list in the relevant section.')}</p>
     </div></div>
     <div class="cats">
       {"".join(cat_tile(c) for c in cats_all)}
@@ -795,12 +893,12 @@ def home_page():
   </div>
 </section>
 
-<section aria-label="Bilgilendirme notu">
+<section aria-label="{L('Bilgilendirme notu', 'Information note')}">
   <div class="container">
     <aside class="notice reveal" role="note">
       <span class="n-ic">{icon("triangle-alert")}</span>
-      <div><strong>Bu sitedeki bilgiler genel bilgilendirme amaçlıdır.</strong>
-      <p>Muayene, tanı ve tedavinin yerini tutmaz. Kendi durumunuz için hekiminize danışın. Acil durumlarda 112'yi arayın.</p></div>
+      <div><strong>{L('Bu sitedeki bilgiler genel bilgilendirme amaçlıdır.', 'The information on this site is for general information only.')}</strong>
+      <p>{L("Muayene, tanı ve tedavinin yerini tutmaz. Kendi durumunuz için hekiminize danışın. Acil durumlarda 112'yi arayın.", 'It does not replace examination, diagnosis or treatment. Consult your doctor about your own situation. In an emergency, call your local emergency number (112 in Türkiye).')}</p></div>
     </aside>
   </div>
 </section>
@@ -808,17 +906,17 @@ def home_page():
 <section id="hakkinda" aria-labelledby="hak-h" class="band">
   <div class="container about">
     <div class="reveal">
-      <span class="eyebrow">Hakkında</span>
+      <span class="eyebrow">{L('Hakkında', 'About')}</span>
       <h2 id="hak-h">Dr. Enes Hopan</h2>
-      <p class="muted"><strong>Asistan Dr.</strong></p>
+      <p class="muted"><strong>{L('Asistan Dr.', 'Resident Physician')}</strong></p>
     </div>
   </div>
   <div class="container apps-wrap reveal">
-    <h3>App Store'daki uygulamalarım</h3>
+    <h3>{L("App Store'daki uygulamalarım", 'My apps on the App Store')}</h3>
     <div class="apps">
-      <a class="app" href="https://apps.apple.com/tr/app/yandal-anestezi-ydus-haz%C4%B1rl%C4%B1k/id6840138145" target="_blank" rel="noopener noreferrer"><img src="assets/img/apps/yandal.png" alt="" width="64" height="64" loading="lazy"><span><b>Yandal Anestezi: YDUS Hazırlık</b><small>Anesteziyoloji yan dal sınavı için bilgi kartları ve sorular</small></span>{icon("arrow-right", "ic go")}</a>
-      <a class="app" href="https://apps.apple.com/tr/app/folio-notes-colorful-notebook/id6812507667" target="_blank" rel="noopener noreferrer"><img src="assets/img/apps/folio.png" alt="" width="64" height="64" loading="lazy"><span><b>Folio Notes: Colorful Notebook</b><small>Renkli notlar ve widget'lar</small></span>{icon("arrow-right", "ic go")}</a>
-      <a class="app" href="https://apps.apple.com/tr/app/lugat-i-ngilizce-kelime/id6813183074" target="_blank" rel="noopener noreferrer"><img src="assets/img/apps/lugat.png" alt="" width="64" height="64" loading="lazy"><span><b>Lugat: İngilizce Kelime</b><small>İngilizce kelime ve akademik tıbbi İngilizce</small></span>{icon("arrow-right", "ic go")}</a>
+      <a class="app" href="https://apps.apple.com/tr/app/yandal-anestezi-ydus-haz%C4%B1rl%C4%B1k/id6840138145" target="_blank" rel="noopener noreferrer"><img src="assets/img/apps/yandal.png" alt="" width="64" height="64" loading="lazy"><span><b>Yandal Anestezi: YDUS Hazırlık</b><small>{L('Anesteziyoloji yan dal sınavı için bilgi kartları ve sorular', 'Flashcards and questions for the Turkish anaesthesiology subspecialty exam (YDUS)')}</small></span>{icon("arrow-right", "ic go")}</a>
+      <a class="app" href="https://apps.apple.com/tr/app/folio-notes-colorful-notebook/id6812507667" target="_blank" rel="noopener noreferrer"><img src="assets/img/apps/folio.png" alt="" width="64" height="64" loading="lazy"><span><b>Folio Notes: Colorful Notebook</b><small>{L("Renkli notlar ve widget'lar", 'Colourful notes and widgets')}</small></span>{icon("arrow-right", "ic go")}</a>
+      <a class="app" href="https://apps.apple.com/tr/app/lugat-i-ngilizce-kelime/id6813183074" target="_blank" rel="noopener noreferrer"><img src="assets/img/apps/lugat.png" alt="" width="64" height="64" loading="lazy"><span><b>Lugat: İngilizce Kelime</b><small>{L('İngilizce kelime ve akademik tıbbi İngilizce', 'English vocabulary and academic medical English')}</small></span>{icon("arrow-right", "ic go")}</a>
     </div>
   </div>
 </section>
@@ -827,11 +925,11 @@ def home_page():
   <div class="container">
     <div class="cta-band reveal">
       <div>
-        <h2 id="il-h">Soru ve iş birliği için yazın</h2>
-        <p>Bu kanal tıbbi danışmanlık için değildir; öneri, düzeltme ve iş birliği talepleri içindir.</p>
+        <h2 id="il-h">{L('Soru ve iş birliği için yazın', 'Get in touch for questions and collaboration')}</h2>
+        <p>{L('Bu kanal tıbbi danışmanlık için değildir; öneri, düzeltme ve iş birliği talepleri içindir.', 'This channel is not for medical advice; it is for suggestions, corrections and collaboration requests.')}</p>
       </div>
       <div class="contact">
-        <div class="c-item"><small>E-posta</small><a href="mailto:eneshopan@outlook.com">eneshopan@outlook.com</a></div>
+        <div class="c-item"><small>{L('E-posta', 'Email')}</small><a href="mailto:eneshopan@outlook.com">eneshopan@outlook.com</a></div>
       </div>
     </div>
   </div>
@@ -869,16 +967,17 @@ REF = {
     'neal2021': ('Neal JM, Neal EJ, Weinberg GL. American Society of Regional Anesthesia and Pain Medicine Local Anesthetic Systemic Toxicity checklist: 2020 version. Reg Anesth Pain Med. 2021;46(1):81.', 'https://rapm.bmj.com/content/46/1/81'),
 }
 
-def tool_page(slug, title, lead, body, script='', wide=False, direct=False, key='anes', eyebrow='Rejyonel Anestezi'):
+def tool_page(slug, title, lead, body, script='', wide=False, direct=False, key='anes', eyebrow=None):
+    eyebrow = eyebrow or SECTIONS['rejyonel']['title']
     root = '../' if direct else '../../'
-    crumb = '' if direct else f'<a href="../">Rejyonel Anestezi</a>{icon("chevron-right")}'
+    crumb = '' if direct else f'<a href="../">{E(SECTIONS["rejyonel"]["title"])}</a>{icon("chevron-right")}'
     home_href = '../' if direct else '../../'
     return head(f'{title} — Anestezim', lead, root, slug + '/') + nav(root, slug.split('/')[0]) + f"""
 <main id="icerik">
 <header class="page-hero {key}">
   <div class="mesh" aria-hidden="true"></div>
   <div class="container">
-    <nav class="crumbs" aria-label="Konum"><a href="{home_href}">Ana sayfa</a>{icon("chevron-right")}{crumb}<span aria-current="page">{E(title)}</span></nav>
+    <nav class="crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="{home_href}">{L('Ana sayfa', 'Home')}</a>{icon("chevron-right")}{crumb}<span aria-current="page">{E(title)}</span></nav>
     <span class="eyebrow">{E(eyebrow)}</span>
     <h1>{E(title)}</h1>
     <p class="lead">{E(lead)}</p>
@@ -895,45 +994,53 @@ def tool_page(slug, title, lead, body, script='', wide=False, direct=False, key=
 def cite(k): return f'<a href="{REF[k][1]}" target="_blank" rel="noopener noreferrer">'
 
 def local_dose_page():
-    agents = ['Bupivakain', 'Levobupivakain', 'Ropivakain', 'Lidokain', 'Mepivakain', 'Prilokain']
-    opts = ''.join(f'<option{" selected" if a == "Ropivakain" else ""}>{a}</option>' for a in agents)
+    agents = L(['Bupivakain', 'Levobupivakain', 'Ropivakain', 'Lidokain', 'Mepivakain', 'Prilokain'],
+               ['Bupivacaine', 'Levobupivacaine', 'Ropivacaine', 'Lidocaine', 'Mepivacaine', 'Prilocaine'])
+    opts = ''.join(f'<option{" selected" if a in ("Ropivakain", "Ropivacaine") else ""}>{a}</option>' for a in agents)
     body = f"""    <section class="card calc" id="hesap">
-      <h2>Lokal anestezik doz hesaplayıcı</h2>
-      <p class="muted">Konsantrasyon ve hacimden toplam miligram ve mg/kg hesaplar. Bilateral bloklarda dozlar toplanır. Yalnızca kilo gerekir; yaş ve boy istenmez.</p>
+      <h2>{L('Lokal anestezik doz hesaplayıcı', 'Local anaesthetic dose calculator')}</h2>
+      <p class="muted">{L('Konsantrasyon ve hacimden toplam miligram ve mg/kg hesaplar. Bilateral bloklarda dozlar toplanır. Yalnızca kilo gerekir; yaş ve boy istenmez.', 'Calculates total milligrams and mg/kg from concentration and volume. Doses are added together for bilateral blocks. Only weight is needed; age and height are not required.')}</p>
       <div class="form-grid">
-        <div class="field"><label for="agent">Ajan</label><select id="agent">{opts}</select></div>
+        <div class="field"><label for="agent">{L('Ajan', 'Agent')}</label><select id="agent">{opts}</select></div>
         <div class="grid-2">
-          <div class="field"><label for="pct">Konsantrasyon (%)</label><input id="pct" inputmode="decimal" value="0.375" autocomplete="off"></div>
-          <div class="field"><label for="vol">Hacim / taraf (mL)</label><input id="vol" inputmode="decimal" value="20" autocomplete="off"></div>
+          <div class="field"><label for="pct">{L('Konsantrasyon (%)', 'Concentration (%)')}</label><input id="pct" inputmode="decimal" value="0.375" autocomplete="off"></div>
+          <div class="field"><label for="vol">{L('Hacim / taraf (mL)', 'Volume per side (mL)')}</label><input id="vol" inputmode="decimal" value="20" autocomplete="off"></div>
         </div>
         <div class="grid-2">
-          <div class="field"><label for="kg">Ağırlık (kg)</label><input id="kg" inputmode="decimal" value="70" autocomplete="off"></div>
-          <div class="field"><span class="lbl" id="sd-l">Taraf</span>
-            <div class="seg" role="group" aria-labelledby="sd-l"><button type="button" data-sides="1" aria-pressed="true">Tek</button><button type="button" data-sides="2" aria-pressed="false">Bilateral</button></div></div>
+          <div class="field"><label for="kg">{L('Ağırlık (kg)', 'Weight (kg)')}</label><input id="kg" inputmode="decimal" value="70" autocomplete="off"></div>
+          <div class="field"><span class="lbl" id="sd-l">{L('Taraf', 'Sides')}</span>
+            <div class="seg" role="group" aria-labelledby="sd-l"><button type="button" data-sides="1" aria-pressed="true">{L('Tek', 'Single')}</button><button type="button" data-sides="2" aria-pressed="false">{L('Bilateral', 'Bilateral')}</button></div></div>
         </div>
       </div>
       <div class="result" aria-live="polite">
-        <div class="metric"><span>Toplam doz</span><b id="r-mg">—</b><span id="r-sub">değerleri girin</span></div>
-        <div class="metric"><span>Ağırlığa göre</span><b id="r-kg">—</b><span>mg/kg</span></div>
+        <div class="metric"><span>{L('Toplam doz', 'Total dose')}</span><b id="r-mg">—</b><span id="r-sub">{L('değerleri girin', 'enter values')}</span></div>
+        <div class="metric"><span>{L('Ağırlığa göre', 'Weight-based')}</span><b id="r-kg">—</b><span>mg/kg</span></div>
       </div>
-      <div class="callout warn"><strong>Sabit bir "maksimum doz" yoktur</strong>
-        Ders kitaplarındaki maksimum doz önerileri kanıta dayalı değildir; güvenli doz bloğun yerine (emilim hızı) ve hastaya ait faktörlere (yaş, kalp/karaciğer/böbrek fonksiyonu, gebelik, kas kütlesi) göre belirlenmelidir. Kurumunuzun protokolünü esas alın. {cite('rosenberg2004')}Rosenberg ve ark., 2004</a></div>
-      <p class="muted small">Formül: mg/mL = % × 10; toplam mg = mg/mL × hacim × taraf sayısı; mg/kg = toplam mg ÷ ağırlık. Kaynak: <a href="{REF['rosenberg2004'][1]}" target="_blank" rel="noopener noreferrer">{E(REF['rosenberg2004'][0])}</a></p>
-      <p><a class="btn btn-ghost" href="../last-protokolu/">LAST protokolü{icon("arrow-right")}</a></p>
+      <div class="callout warn"><strong>{L('Sabit bir "maksimum doz" yoktur', 'There is no fixed "maximum dose"')}</strong>
+        {L('Ders kitaplarındaki maksimum doz önerileri kanıta dayalı değildir; güvenli doz bloğun yerine (emilim hızı) ve hastaya ait faktörlere (yaş, kalp/karaciğer/böbrek fonksiyonu, gebelik, kas kütlesi) göre belirlenmelidir. Kurumunuzun protokolünü esas alın.', 'Textbook maximum dose recommendations are not evidence-based; a safe dose should be determined by the block site (rate of absorption) and patient factors (age, cardiac/hepatic/renal function, pregnancy, muscle mass). Follow your institutional protocol.')} {cite('rosenberg2004')}{L('Rosenberg ve ark., 2004', 'Rosenberg et al., 2004')}</a></div>
+      <p class="muted small">{L('Formül: mg/mL = % × 10; toplam mg = mg/mL × hacim × taraf sayısı; mg/kg = toplam mg ÷ ağırlık. Kaynak:', 'Formula: mg/mL = % × 10; total mg = mg/mL × volume × number of sides; mg/kg = total mg ÷ weight. Reference:')} <a href="{REF['rosenberg2004'][1]}" target="_blank" rel="noopener noreferrer">{E(REF['rosenberg2004'][0])}</a></p>
+      <p><a class="btn btn-ghost" href="../last-protokolu/">{L('LAST protokolü', 'LAST protocol')}{icon("arrow-right")}</a></p>
     </section>"""
     script = '<script src="../../assets/js/regional.js" defer></script>'
-    return tool_page('rejyonel/lokal-anestezik-doz', 'Lokal anestezik doz hesaplayıcı', 'Konsantrasyon ve hacimden toplam miligram ve mg/kg, yalnızca kilo ile.', body, script)
+    return tool_page('rejyonel/lokal-anestezik-doz', L('Lokal anestezik doz hesaplayıcı', 'Local anaesthetic dose calculator'), L('Konsantrasyon ve hacimden toplam miligram ve mg/kg, yalnızca kilo ile.', 'Total milligrams and mg/kg from concentration and volume, using weight only.'), body, script)
 
 def last_page():
-    steps = ['Enjeksiyonu durdur, yardım çağır.', 'Lipid emülsiyonunu (%20) ve LAST kitini iste.',
+    steps = L(['Enjeksiyonu durdur, yardım çağır.', 'Lipid emülsiyonunu (%20) ve LAST kitini iste.',
              'Havayolu yönetimi: %100 oksijen ile ventilasyon; hipoksi ve asidozu önle.',
              'Nöbet kontrolü: benzodiazepin tercih edilir. Kardiyovasküler instabilite varsa propofolden kaçın.',
              'Kardiyak arrestte KPR başlat; epinefrini düşük dozlarda (≤1 µg/kg) kullan; vazopressin, kalsiyum kanal blokerleri, beta blokerler ve lokal anesteziklerden kaçın.',
              'Lipid emülsiyonu bolus ve infüzyonunu başlat (aşağıdaki doz tablosu).',
              'En yakın kardiyopulmoner bypass / ECMO olanağı olan merkezi bilgilendir.',
-             'İzlem: kardiyovasküler olay sonrası en az 4–6 saat, yalnızca sınırlı SSS bulguları sonrası en az 2 saat.']
+             'İzlem: kardiyovasküler olay sonrası en az 4–6 saat, yalnızca sınırlı SSS bulguları sonrası en az 2 saat.'],
+            ['Stop injecting and call for help.', 'Ask for lipid emulsion (20%) and the LAST kit.',
+             'Airway management: ventilate with 100% oxygen; prevent hypoxia and acidosis.',
+             'Seizure control: benzodiazepines are preferred. Avoid propofol if there is cardiovascular instability.',
+             'In cardiac arrest, start CPR; use epinephrine in small doses (≤1 µg/kg); avoid vasopressin, calcium channel blockers, beta blockers and local anaesthetics.',
+             'Start the lipid emulsion bolus and infusion (see the dosing table below).',
+             'Alert the nearest facility with cardiopulmonary bypass / ECMO capability.',
+             'Monitoring: at least 4–6 hours after a cardiovascular event, at least 2 hours after limited CNS signs only.'])
     chk = ''.join(f'<li><label><input type="checkbox"><span>{E(x)}</span></label></li>' for x in steps)
-    refs = ''.join(f'<li><span class="n">{i+1}</span><span>{E(REF[k][0])}<br><a class="verify" href="{REF[k][1]}" target="_blank" rel="noopener noreferrer">Doğrula</a></span></li>'
+    refs = ''.join(f'<li><span class="n">{i+1}</span><span>{E(REF[k][0])}<br><a class="verify" href="{REF[k][1]}" target="_blank" rel="noopener noreferrer">{L('Doğrula', 'Verify')}</a></span></li>'
                    for i, k in enumerate(['neal2018', 'barrington2013', 'neal2021']))
     body = f"""    <div class="callout danger"><strong>Acil durum</strong> Bu sayfa kurumunuzun LAST protokolünün ve ASRA kontrol listesinin yerine geçmez; hızlı başvuru içindir.</div>
     <div class="card prose">
@@ -962,7 +1069,35 @@ def last_page():
       <p class="muted small">Yönetim adımları ve lipid dozları ASRA LAST kontrol listesinin 2020 sürümüne (kaynak 3) dayanır; resmi kontrol listesi ASRA tarafından eğitim ve klinik kullanım için ücretsiz yayımlanmaktadır.</p>
       <p><a class="btn btn-ghost" href="../lokal-anestezik-doz/">Lokal anestezik doz hesaplayıcı{icon("arrow-right")}</a></p>
     </div>"""
-    return tool_page('rejyonel/last-protokolu', 'LAST protokolü', 'Lokal anestezik sistemik toksisitesi: tanı, lipid emülsiyonu dozları, resüsitasyon değişiklikleri.', body)
+    body_en = f"""    <div class="callout danger"><strong>Emergency</strong> This page does not replace your institution’s LAST protocol or the ASRA checklist; it is for quick reference.</div>
+    <div class="card prose">
+      <h2>Signs and symptoms</h2>
+      <ul>
+        <li>CNS: perioral numbness, metallic taste, tinnitus, agitation, confusion, seizures, loss of consciousness.</li>
+        <li>Cardiovascular: initially hypertension/tachycardia; then bradycardia, hypotension, conduction disturbances, ventricular arrhythmias, asystole.</li>
+        <li>Recent case reports show a trend towards delayed onset (ultrasound guidance, infiltration techniques and continuous infusions); small body size and sarcopenia increase the risk.<sup class="cite">{cite('neal2018')}1</a></sup></li>
+      </ul>
+      <h2>Management checklist</h2>
+      <ul class="checklist">{chk}</ul>
+      <h2>20% lipid emulsion</h2>
+      <dl class="facts">
+        <div class="fact"><dt>&gt; 70 kg</dt><dd>100 mL bolus (over 2–3 min), then 200–250 mL infusion (over 15–20 min)</dd></div>
+        <div class="fact"><dt>&lt; 70 kg</dt><dd>1.5 mL/kg bolus (lean body weight, over 2–3 min), then 0.25 mL/kg/min infusion</dd></div>
+        <div class="fact"><dt>If still unstable</dt><dd>The bolus may be repeated once or twice and the infusion rate may be doubled. Total upper limit approximately 12 mL/kg.</dd></div>
+      </dl>
+      <p class="muted">Propofol is not a substitute for lipid emulsion.</p>
+      <h2>Prevention</h2>
+      <ul>
+        <li>The lowest effective dose appropriate for the block and the patient; aspiration and fractionated injection; communication with the patient and monitoring during and after injection.</li>
+        <li>Ultrasound guidance: in Australian and New Zealand regional anaesthesia registry data (25,336 peripheral nerve blocks), the incidence of LAST was 0.87 per 1000 blocks, and ultrasound use was associated with a lower incidence of LAST.<sup class="cite">{cite('barrington2013')}2</a></sup></li>
+      </ul>
+      <h2>References</h2>
+      <ol class="ref-list">{refs}</ol>
+      <p class="muted small">The management steps and lipid doses are based on the 2020 version of the ASRA LAST checklist (reference 3); the official checklist is published free of charge by ASRA for education and clinical use.</p>
+      <p><a class="btn btn-ghost" href="../lokal-anestezik-doz/">Local anaesthetic dose calculator{icon("arrow-right")}</a></p>
+    </div>"""
+    body = L(body, body_en)
+    return tool_page('rejyonel/last-protokolu', L('LAST protokolü', 'LAST protocol'), L('Lokal anestezik sistemik toksisitesi: tanı, lipid emülsiyonu dozları, resüsitasyon değişiklikleri.', 'Local anaesthetic systemic toxicity: recognition, lipid emulsion doses, modifications to resuscitation.'), body)
 
 
 def blok_zamanlama_page():
@@ -1143,6 +1278,39 @@ def ybu_kalori_protein_page():
     return tool_page('ybu-kalori-protein', 'YBÜ Kalori-Protein Hesaplama Aracı', 'Enteral, oral ve modüler ürünlerden alınan günlük kalori ve proteini toplar; mevcut, ideal ya da düzeltilmiş ağırlık üzerinden kg başına hedefle karşılaştırır.', body, script, wide=True, direct=True, key='icu', eyebrow='Yoğun Bakım')
 
 # ---------------------------------------------------------------- Kılavuzlar
+# Kılavuzların İngilizce başlık ve açıklamaları (/en/kilavuzlar/). PDF belgelerin kendisi Türkçedir; sayfada belirtilir.
+KILAVUZ_EN = {
+    'morbid-obezite-anestezi-ilac-dozlari.pdf': ('Anaesthetic Drug Dosing and Selection in Morbid Obesity', 'TBW, IBW, LBW and AdjBW weight scalars, induction/maintenance/adjuvant drug doses, preoxygenation and ventilation principles.'),
+    'yasli-hastalarda-farmakokinetik-ve-farmakodinamik.pdf': ('Pharmacokinetic and Pharmacodynamic Changes in Older Patients', 'ADME changes in geriatric patients, target-organ sensitivity and a dose-adjustment table for the main anaesthetic drugs.'),
+    'santral-antikolinerjik-sendrom-tani-tedavi.pdf': ('Central Anticholinergic Syndrome (CAS): Diagnosis and Treatment', 'Aetiology of perioperative CAS, hyperactive/hypoactive clinical features, the physostigmine antidote protocol and contraindications.'),
+    'noroaksiyel-anestezide-komorbiditeye-gore-sivi-hemodinami.pdf': ('Fluid and Haemodynamic Management in Neuraxial Anaesthesia by Comorbidity', '4T aetiology, uterotonic/tranexamic acid doses, choice of regional/general anaesthesia, massive transfusion and fibrinogen target.'),
+    'perioperatif-hipotermi-ve-titreme-tedavisi.pdf': ('Inadvertent Perioperative Hypothermia, Complications and Treatment of Shivering', 'Pre-warming and active warming protocol, complications of hypothermia and stepwise treatment of postoperative shivering.'),
+    'ybu-padis-rehberi-agri-ajitasyon-sedasyon-deliryum.pdf': ('ICU PADIS Guide: Pain, Agitation, Sedation and Delirium', 'The 5 core components of PADIS, the ABCDEF bundle, RASS target range, analgosedation and delirium management.'),
+    'ybu-postoperatif-enteral-beslenme-gastrik-intolerans.pdf': ('Enteral Nutrition and Gastric Intolerance in the ICU and after Surgery', 'Early enteral nutrition, calorie/protein targets, postoperative feeding rules and a stepwise GRV/GFI treatment protocol.'),
+    'mekanik-ventilasyon-basinclari-driving-pressure-peep.pdf': ('Airway Pressures (Ppeak, Pplat), Driving Pressure and PEEP Titration', 'Differential diagnosis of Ppeak and Pplat, calculating driving pressure (ΔP < 15 cmH2O) and individualised PEEP titration methods.'),
+    '2024-yeni-kuresel-ards-tani-kriterleri.pdf': ('2024 New Global Definition of ARDS', 'PaO2/FiO2, SpO2/FiO2 and lung ultrasound (LUS) diagnostic criteria for intubated, non-intubated (HFNO/NIV) and resource-limited groups.'),
+    'malign-hipertermi-guncel-kilavuz-ozeti.pdf': ('Malignant Hyperthermia (MH): Summary of Current Guidelines', 'Triggers, early/late clinical signs, dantrolene dosing scheme, secondary complications and MH susceptibility testing (IVCT/genetic).'),
+    'zor-havayolu-ve-zor-entubasyon-kilavuzu.pdf': ('Difficult Airway and Difficult Intubation', 'Predictors of difficult intubation, the LEMON score, Plan A–D algorithm, eFONA and awake intubation/extubation strategy.'),
+    'lokal-anestezik-sistemik-toksisitesi-last-yonetimi.pdf': ('Management of Local Anaesthetic Systemic Toxicity (LAST)', 'CNS/cardiovascular signs, modifications for seizures and arrest, 20% intravenous lipid emulsion dosing table and post-resuscitation monitoring.'),
+    'preeklampsi-tani-tedavi-ve-anestezi-yonetimi.pdf': ('Pre-eclampsia: Diagnostic Criteria, Treatment and Anaesthetic Management', 'Criteria for severe pre-eclampsia, antihypertensive and magnesium sulphate protocol, platelet threshold and choice of neuraxial/general anaesthesia.'),
+    'akciger-volumleri-kapasiteleri-ve-spirogram-grafigi.pdf': ('Lung Volumes, Capacities and the Spirogram', 'The 4 basic lung volumes, 4 lung capacities, the spirogram, normal values and obstructive/restrictive changes.'),
+    'intrakraniyal-cerrahide-preoperatif-intraoperatif-yonetim.pdf': ('Preoperative and Intraoperative Management in Intracranial Surgery', 'CPP/MAP and PaCO2 targets, choice of TIVA/inhalational anaesthesia, osmotherapy (mannitol/hypertonic saline) and management of venous air embolism.'),
+    'masif-transfuzyon-protokolu-mtp-ve-replasman.pdf': ('Massive Transfusion Protocol (MTP) and Replacement', 'MTP activation thresholds, 1:1:1 blood component replacement, fibrinogen/TXA targets and ABO switching rules after emergency group O.'),
+    'kan-transfuzyon-reaksiyonlari-ve-acil-yonetim.pdf': ('Blood Transfusion Reactions and Emergency Management', 'Acute and delayed transfusion reactions, differentiating TRALI from TACO and the BSH first-5-steps response protocol.'),
+    'kardiyak-performans-belirleyicileri-ve-hemodinamik-yonetim.pdf': ('Determinants of Cardiac Performance and Haemodynamic Guide', 'CO/CI/SV/EF formulas, preload/afterload/contractility/lusitropy targets and dynamic fluid responsiveness tests (PPV, SVV, PLR, EEOT).'),
+    'postpartum-kanama-ve-obstetrik-anestezi.pdf': ('Postpartum Haemorrhage (PPH): Definition, Treatment and Anaesthetic Management', '4T aetiology, uterotonic/tranexamic acid doses, choice of regional/general anaesthesia, massive transfusion and fibrinogen target.'),
+    'ybu-weaning-mekanik-ventilasyondan-ayirma.pdf': ('Weaning from Mechanical Ventilation in the ICU', 'WIND classification, SBT readiness and failure criteria, cuff leak test and post-extubation HFNO/NIV support.'),
+}
+
+def kilavuz_l(k):
+    """Kılavuz kaydının o anki dildeki kopyası (başlık ve açıklama)."""
+    if LANG != 'en' or k['dosya'] not in KILAVUZ_EN:
+        return k
+    b, a = KILAVUZ_EN[k['dosya']]
+    return dict(k, baslik=b, aciklama=a)
+
+KONU_EN = {'Anesteziyoloji': 'Anaesthesiology', 'Yoğun Bakım': 'Intensive Care', 'Diğer': 'Other'}
+
 def kilavuz_page():
     root = '../'
     def size(f):
@@ -1156,35 +1324,37 @@ def kilavuz_page():
         if k.get('konu', 'Diğer') not in konular:
             konular.append(k.get('konu', 'Diğer'))
     def card(k):
+        k = kilavuz_l(k)
         meta = ' · '.join(E(str(v)) for v in (k.get('kaynak'), k.get('yil'), size(k['dosya'])) if v)
         return (f'<a class="guide" href="pdf/{E(k["dosya"])}" target="_blank" rel="noopener" data-q="{E(" ".join(str(v) for v in k.values()))}">'
                 f'<span class="g-ic">{icon("file-text")}<small>PDF</small></span>'
                 f'<span class="g-tx"><b>{E(k["baslik"])}</b>{f"<small>{meta}</small>" if meta else ""}{f"<span>{E(k['aciklama'])}</span>" if k.get("aciklama") else ""}</span>'
                 f'{icon("arrow-up-right", "ic go")}</a>')
     if KILAVUZLAR:
-        flt = f'''<div class="filter"><label class="sr-only" for="flt">Kılavuzlarda ara</label>{icon("search")}<input id="flt" type="search" placeholder="Kılavuz adı, kaynak, yıl veya konu yazın (örn. PADIS, ARDS, SOBA)…" autocomplete="off" spellcheck="false"><button class="clear" type="button" aria-label="Aramayı temizle">{icon("x")}</button></div>'''
-        empty = f'''<div class="empty" aria-live="polite"><span class="e-ic">{icon("search")}</span><h3>“<span data-q-echo></span>” için kılavuz bulunamadı</h3><p>Farklı bir anahtar kelime deneyin veya tüm kılavuzları görmek için filtreyi temizleyin.</p><button class="btn btn-ghost" type="button" data-clear-filter>Filtreyi temizle</button></div>'''
-        body = flt + ''.join(f'<div class="g-group"><h2>{E(kn)}</h2><div class="guides">{"".join(card(k) for k in KILAVUZLAR if k.get("konu", "Diğer") == kn)}</div></div>' for kn in konular) + empty
+        flt = f'''<div class="filter"><label class="sr-only" for="flt">{L('Kılavuzlarda ara', 'Search guidelines')}</label>{icon("search")}<input id="flt" type="search" placeholder="{L('Kılavuz adı, kaynak, yıl veya konu yazın (örn. PADIS, ARDS, SOBA)…', 'Type a title, source, year or topic (e.g. PADIS, ARDS, SOBA)…')}" autocomplete="off" spellcheck="false"><button class="clear" type="button" aria-label="{L('Aramayı temizle', 'Clear search')}">{icon("x")}</button></div>'''
+        empty = f'''<div class="empty" aria-live="polite"><span class="e-ic">{icon("search")}</span><h3>{L('“<span data-q-echo></span>” için kılavuz bulunamadı', 'No guidelines found for “<span data-q-echo></span>”')}</h3><p>{L('Farklı bir anahtar kelime deneyin veya tüm kılavuzları görmek için filtreyi temizleyin.', 'Try a different keyword, or clear the filter to see all guidelines.')}</p><button class="btn btn-ghost" type="button" data-clear-filter>{L('Filtreyi temizle', 'Clear filter')}</button></div>'''
+        note = L('', '<aside class="callout" role="note"><strong>Documents in Turkish.</strong> The PDF documents are in Turkish; titles and summaries are shown here in English.</aside>')
+        body = note + flt + ''.join(f'<div class="g-group"><h2>{E(KONU_EN.get(kn, kn) if LANG == "en" else kn)}</h2><div class="guides">{"".join(card(k) for k in KILAVUZLAR if k.get("konu", "Diğer") == kn)}</div></div>' for kn in konular) + empty
     else:
         body = f'''<div class="g-empty">
         <span class="e-ic">{icon("book-open")}</span>
-        <h2>Bu bölümde şu an belge yok</h2>
-        <p>Hesaplayıcılara ve klinik skorlara ana başlıklardan ulaşabilirsiniz.</p>
-        <a class="btn btn-ghost" href="../anestezi/">Hesaplayıcılara göz atın{icon("arrow-right")}</a>
+        <h2>{L('Bu bölümde şu an belge yok', 'There are no documents in this section yet')}</h2>
+        <p>{L('Hesaplayıcılara ve klinik skorlara ana başlıklardan ulaşabilirsiniz.', 'You can reach the calculators and clinical scores from the main sections.')}</p>
+        <a class="btn btn-ghost" href="../anestezi/">{L('Hesaplayıcılara göz atın', 'Browse calculators')}{icon("arrow-right")}</a>
       </div>'''
-    lead = 'Anesteziyoloji ve yoğun bakım kılavuzları, PDF olarak tek yerde.'
-    return head('Kılavuzlar — Anestezim', lead, root, 'kilavuzlar/') + nav(root, 'kilavuzlar') + f'''
+    lead = L('Anesteziyoloji ve yoğun bakım kılavuzları, PDF olarak tek yerde.', 'Anaesthesiology and intensive care guidance documents, as PDFs in one place.')
+    return head(L('Kılavuzlar — Anestezim', 'Guidelines — Anestezim'), lead, root, 'kilavuzlar/') + nav(root, 'kilavuzlar') + f'''
 <main id="icerik">
 <header class="page-hero anes">
   <div class="mesh" aria-hidden="true"></div>
   <div class="container">
-    <nav class="crumbs" aria-label="Konum"><a href="../">Ana sayfa</a>{icon("chevron-right")}<span aria-current="page">Kılavuzlar</span></nav>
-    <span class="eyebrow">Kaynaklar</span>
-    <h1>Kılavuzlar</h1>
+    <nav class="crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="../">{L('Ana sayfa', 'Home')}</a>{icon("chevron-right")}<span aria-current="page">{L('Kılavuzlar', 'Guidelines')}</span></nav>
+    <span class="eyebrow">{L('Kaynaklar', 'Resources')}</span>
+    <h1>{L('Kılavuzlar', 'Guidelines')}</h1>
     <p class="lead">{E(lead)}</p>
   </div>
 </header>
-<section aria-label="Kılavuz listesi">
+<section aria-label="{L('Kılavuz listesi', 'Guideline list')}">
   <div class="container kilavuzlar">
       {body}
   </div>
@@ -1204,7 +1374,7 @@ def info_page(slug, title, eyebrow, lead, body):
 <header class="page-hero anes">
   <div class="mesh" aria-hidden="true"></div>
   <div class="container">
-    <nav class="crumbs" aria-label="Konum"><a href="../">Ana sayfa</a>{icon("chevron-right")}<span aria-current="page">{E(title)}</span></nav>
+    <nav class="crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="../">{L('Ana sayfa', 'Home')}</a>{icon("chevron-right")}<span aria-current="page">{E(title)}</span></nav>
     <span class="eyebrow">{E(eyebrow)}</span>
     <h1>{E(title)}</h1>
     <p class="lead">{E(lead)}</p>
@@ -1238,6 +1408,26 @@ def iletisim_page():
     </ul>
     <p>yazmanız incelemeyi hızlandırır.</p>
     <p>Kişisel verilerinize ilişkin başvurular için de aynı adresi kullanabilirsiniz; ayrıntılar <a href="../gizlilik/">Gizlilik ve Çerez Politikası</a> sayfasındadır.</p>'''
+    if LANG == 'en':
+        body = f'''    <div class="cta-band">
+      <div>
+        <h2>Get in touch for questions and collaboration</h2>
+        <p>You can send an email with suggestions, bug reports, content corrections and collaboration requests.</p>
+      </div>
+      <div class="contact">
+        <div class="c-item"><small>Email</small><a href="mailto:{m}">{m}</a></div>
+      </div>
+    </div>
+    <aside class="callout warn" role="note"><strong>No medical advice is given.</strong>This channel is not for patient assessment or treatment advice. Please do not include any information that could identify a patient (name, national ID number, record number, images, etc.) in your email. In an emergency, call your local emergency number (112 in Türkiye).</aside>
+    <h2>When reporting an error or correction</h2>
+    <ul>
+      <li>the name or address (URL) of the calculator or page,</li>
+      <li>the values you entered and the result you expected,</li>
+      <li>the source you rely on, if any (guideline, article, DOI)</li>
+    </ul>
+    <p>helps us review it faster.</p>
+    <p>You can use the same address for requests about your personal data; details are on the <a href="../gizlilik/">Privacy and Cookie Policy</a> page.</p>'''
+        return info_page('iletisim', 'Contact', 'Get in touch', 'Email address for suggestions, corrections and collaboration requests.', body)
     return info_page('iletisim', 'İletişim', 'Bize ulaşın', 'Öneri, düzeltme ve iş birliği talepleri için e-posta adresi.', body)
 
 def gizlilik_page():
@@ -1260,7 +1450,7 @@ def gizlilik_page():
     <div class="legal-scroll"><table class="legal-t">
       <thead><tr><th scope="col">Kategori</th><th scope="col">Ne için</th><th scope="col">Onay</th></tr></thead>
       <tbody>
-        <tr><td>Zorunlu (tarayıcı depolaması)</td><td>Açık/koyu tema seçimi, çerez tercihiniz, hesaplayıcı ayarları; çevrimdışı kullanım için sayfaların tarayıcı önbelleğinde tutulması (service worker).</td><td>Gerekmez; sitenin çalışması için zorunludur ve sunucuya gönderilmez.</td></tr>
+        <tr><td>Zorunlu (tarayıcı depolaması)</td><td>Açık/koyu tema ve dil seçimi, çerez tercihiniz, hesaplayıcı ayarları; çevrimdışı kullanım için sayfaların tarayıcı önbelleğinde tutulması (service worker).</td><td>Gerekmez; sitenin çalışması için zorunludur ve sunucuya gönderilmez.</td></tr>
         <tr><td>Çerezsiz ziyaret ölçümü</td><td>Cloudflare Web Analytics ile toplu sayfa görüntüleme sayısının ölçülmesi.</td><td>Çerez veya tarayıcı depolaması kullanmaz.</td></tr>
         <tr><td>Reklam çerezleri</td><td>Google AdSense reklamlarının gösterilmesi ve ölçülmesi.</td><td><strong>Yalnızca açık onayınızla.</strong> Varsayılan olarak kapalıdır.</td></tr>
       </tbody>
@@ -1296,7 +1486,69 @@ def gizlilik_page():
 
     <h2>8. Değişiklikler</h2>
     <p>Bu metin, sitede kullanılan hizmetler değiştikçe güncellenir. Güncel sürüm her zaman bu sayfada yayımlanır; üstteki tarih son güncellemeyi gösterir.</p>'''
+    if LANG == 'en':
+        return info_page('gizlilik', 'Privacy and Cookie Policy', 'KVKK / GDPR', 'Which data are processed, what cookies are used for, and your rights.', gizlilik_en(m))
     return info_page('gizlilik', 'Gizlilik ve Çerez Politikası', 'KVKK / GDPR', 'Hangi verilerin işlendiği, çerezlerin ne için kullanıldığı ve haklarınız.', body)
+
+POLITIKA_TARIHI_EN = '18 December 2026'
+
+def gizlilik_en(m):
+    """Gizlilik metninin İngilizce çevirisi. Hukuki açıdan bağlayıcı olan Türkçe metindir (sayfada belirtilir)."""
+    onay = '<strong>only if you select “Accept” in the cookie notice</strong>'
+    if ADSENSE_CLIENT:
+        reklam = f'<p>Advertisements are shown on the site through Google AdSense. The AdSense script and advertising cookies are loaded {onay}. If you reject, the advertising script is never loaded and no feature of the site is restricted.</p>'
+    else:
+        reklam = f'<p>No advertisements are currently shown on the site. If advertising through Google AdSense starts in the future, the AdSense script and advertising cookies will be loaded {onay}. If you reject, the advertising script is never loaded and no feature of the site is restricted.</p>'
+    return f'''    <p class="muted">Last updated: {POLITIKA_TARIHI_EN}</p>
+    <aside class="callout" role="note"><strong>Translation.</strong> This is an English translation for convenience; in case of any discrepancy, the <a href="/gizlilik/" hreflang="tr" lang="tr">Turkish version</a> prevails.</aside>
+    <p>This notice has been prepared to explain to visitors of anestezim.com how personal data are processed and how cookies are used, under the Turkish Personal Data Protection Law No. 6698 (KVKK) and the European Union General Data Protection Regulation (GDPR, 2016/679).</p>
+
+    <h2>1. Data controller and contact</h2>
+    <p>anestezim.com is published by Dr. Enes Hopan. For any questions and requests about this policy and your personal data: <a href="mailto:{m}">{m}</a>.</p>
+
+    <h2>2. Information you enter into the calculators</h2>
+    <p>The calculators and scores run in your browser. Values you enter, such as weight, laboratory values or drug information, are not sent to a server. For convenience the next time you use them, some tools store your settings and the last values you entered only in your own device’s browser storage; the site owner cannot access this information. You can delete it at any time by clearing your browser’s site data. Please do not enter any information that could identify a patient (name, ID number, etc.) into the tools.</p>
+
+    <h2>3. Cookies and information stored in the browser</h2>
+    <div class="legal-scroll"><table class="legal-t">
+      <thead><tr><th scope="col">Category</th><th scope="col">Purpose</th><th scope="col">Consent</th></tr></thead>
+      <tbody>
+        <tr><td>Essential (browser storage)</td><td>Light/dark theme and language choice, your cookie preference, calculator settings; keeping pages in the browser cache for offline use (service worker).</td><td>Not required; essential for the site to work and not sent to a server.</td></tr>
+        <tr><td>Cookieless visit measurement</td><td>Measuring aggregate page views with Cloudflare Web Analytics.</td><td>Does not use cookies or browser storage.</td></tr>
+        <tr><td>Advertising cookies</td><td>Showing and measuring Google AdSense advertisements.</td><td><strong>Only with your explicit consent.</strong> Off by default.</td></tr>
+      </tbody>
+    </table></div>
+    <p>You can change your preference at any time.</p>
+    <p><button class="btn btn-ghost" type="button" data-consent-open>Open cookie preferences</button></p>
+
+    <h2>4. Advertising</h2>
+    {reklam}
+    <p>How Google uses information from sites that use its services: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>.</p>
+
+    <h2>5. Service providers that run the site</h2>
+    <ul>
+      <li><strong>Hosting (GitHub Pages, GitHub Inc.):</strong> Pages are served through GitHub Pages. GitHub may log visitors’ IP addresses for security purposes.</li>
+      <li><strong>Domain and measurement (Cloudflare):</strong> The domain’s DNS service and cookieless visit measurement are provided by Cloudflare. The measurement script transmits technical information such as the page address and browser type to produce aggregate statistics; it does not use cookies.</li>
+      <li><strong>Fonts (Google Fonts):</strong> Fonts are loaded from Google’s servers; in the process your IP address and browser information are transmitted to Google.</li>
+      <li><strong>Optional account (Google Firebase):</strong> If you use the optional account feature of the Anaesthesia Assistant, your email address (or your Google sign-in details) is stored in Firebase Authentication, and your settings and infusion/vasoactive calculator preferences are stored in Cloud Firestore linked to your account. The patient card and patient-specific values are not sent to the cloud. You can delete your account and cloud data from the app’s settings screen.</li>
+    </ul>
+    <p>The servers of these service providers may be located outside Türkiye; the technical data above may therefore be processed abroad.</p>
+
+    <h2>6. Purposes and legal bases of processing</h2>
+    <ul>
+      <li>Providing the site, its security and cookieless aggregate visit measurement: the legitimate interest of the data controller (KVKK Art. 5/2-f; GDPR Art. 6/1-f).</li>
+      <li>Advertising cookies: your explicit consent (KVKK Art. 5/1; GDPR Art. 6/1-a). You can withdraw your consent at any time.</li>
+      <li>Optional account: the service relationship established when you open the account (KVKK Art. 5/2-c; GDPR Art. 6/1-b).</li>
+      <li>Replying to requests and messages you send by email: fulfilling your request.</li>
+    </ul>
+
+    <h2>7. Your rights</h2>
+    <p>Under Article 11 of the KVKK, you have the right to learn whether your personal data are processed; to request information if they have been processed; to learn the purpose of processing and whether they are used in accordance with that purpose; to know the third parties in Türkiye or abroad to whom they are transferred; to request their rectification if they are incomplete or inaccurate; to request their erasure or destruction under the conditions in Article 7 of the KVKK and the notification of these operations to third parties to whom they were transferred; to object to an outcome against you arising from analysis exclusively by automated systems; and to claim compensation if you suffer damage due to unlawful processing.</p>
+    <p>If you are covered by the GDPR, you also have the rights of access, rectification, erasure, restriction of processing, data portability and objection, and the right to withdraw consent you have given.</p>
+    <p>You can send your requests to <a href="mailto:{m}">{m}</a>. Requests are answered within thirty days at the latest, in accordance with Article 13 of the KVKK. Your right to lodge a complaint with the Turkish Personal Data Protection Board or the data protection authority in your country is reserved.</p>
+
+    <h2>8. Changes</h2>
+    <p>This notice is updated as the services used on the site change. The current version is always published on this page; the date at the top shows the last update.</p>'''
 
 def search_json():
     seen = {}
@@ -1310,47 +1562,156 @@ def search_json():
                                    k=t(f"catalog.{x['id']}.keywords"), c=t('category.' + x['cat']), sec=s['title'],
                                    u=x.get('href') or f"asistan/#c-{x['calc']}", col=c, soft=cs, ic=icon(x['icon']),
                                    featured=x['calc'] in FEATURED)
-    pages = [dict(t=sec['title'], s=(f"{SECTIONS[sec['parent']]['title']} alt başlığı" if sec.get('parent') else 'Ana başlık') + f" · {len(sec['ready'])} araç", k=sec['title'].lower() + ' bolum baslik', c='Sayfa', sec='Sayfa', u=sl + '/',
+    SAYFA = L('Sayfa', 'Page')
+    pages = [dict(t=sec['title'], s=(f"{SECTIONS[sec['parent']]['title']} {L('alt başlığı', 'subsection')}" if sec.get('parent') else L('Ana başlık', 'Section')) + f" · {len(sec['ready'])} {L('araç', 'tools')}", k=sec['title'].lower() + L(' bolum baslik', ' section'), c=SAYFA, sec=SAYFA, u=sl + '/',
                   col='#0B7268' if sec['key'] == 'anes' else '#5B2FD6', soft='#DDF7F2' if sec['key'] == 'anes' else '#ECE6FF', ic=icon(sec['icon']), featured=False)
              for sl, sec in SECTIONS.items() if not sec.get('direct')]
-    pages.append(dict(t='Kılavuzlar', s=f"PDF kılavuzlar · {len(KILAVUZLAR)} belge" if KILAVUZLAR else 'PDF kılavuzlar', k='kilavuz kilavuzlar guideline pdf rehber protokol',
-                      c='Sayfa', sec='Sayfa', u='kilavuzlar/', col='#0B7268', soft='#DDF7F2', ic=icon('book-open'), featured=False))
-    for k in KILAVUZLAR:
+    pages.append(dict(t=L('Kılavuzlar', 'Guidelines'), s=L(f"PDF kılavuzlar · {len(KILAVUZLAR)} belge", f"PDF guidelines (Turkish) · {len(KILAVUZLAR)} documents") if KILAVUZLAR else L('PDF kılavuzlar', 'PDF guidelines'), k='kilavuz kilavuzlar guideline guidelines pdf rehber protokol protocol',
+                      c=SAYFA, sec=SAYFA, u='kilavuzlar/', col='#0B7268', soft='#DDF7F2', ic=icon('book-open'), featured=False))
+    for k in map(kilavuz_l, KILAVUZLAR):
         pages.append(dict(
             t=k['baslik'],
             s=' · '.join(str(v) for v in (k.get('kaynak'), k.get('yil'), 'PDF') if v),
             k=f"kilavuz pdf {k.get('konu', '')} {k.get('aciklama', '')}",
-            c=k.get('konu', 'Kılavuz'),
-            sec='Kılavuzlar',
+            c=KONU_EN.get(k.get('konu'), k.get('konu')) if LANG == 'en' else k.get('konu', 'Kılavuz'),
+            sec=L('Kılavuzlar', 'Guidelines'),
             u=f"kilavuzlar/pdf/{k['dosya']}",
             col='#D42A4E',
             soft='#FFE6EC',
             ic=icon('file-text'),
             featured=False,
         ))
-    pages.append(dict(t='İletişim', s='Öneri, düzeltme ve iş birliği', k='iletisim e-posta mail ulasin', c='Sayfa', sec='Sayfa', u='iletisim/', col='#0B7268', soft='#DDF7F2', ic=icon('info'), featured=False))
-    pages.append(dict(t='Gizlilik ve Çerez Politikası', s='KVKK / GDPR aydınlatma metni ve çerez tercihleri', k='gizlilik cerez kvkk gdpr aydinlatma kisisel veri', c='Sayfa', sec='Sayfa', u='gizlilik/', col='#0B7268', soft='#DDF7F2', ic=icon('shield-check'), featured=False))
-    return dict(items=list(seen.values()) + pages)
+    pages.append(dict(t=L('İletişim', 'Contact'), s=L('Öneri, düzeltme ve iş birliği', 'Suggestions, corrections and collaboration'), k='iletisim e-posta mail ulasin contact email', c=SAYFA, sec=SAYFA, u='iletisim/', col='#0B7268', soft='#DDF7F2', ic=icon('info'), featured=False))
+    pages.append(dict(t=L('Gizlilik ve Çerez Politikası', 'Privacy and Cookie Policy'), s=L('KVKK / GDPR aydınlatma metni ve çerez tercihleri', 'KVKK / GDPR privacy notice and cookie preferences'), k='gizlilik cerez kvkk gdpr aydinlatma kisisel veri privacy cookie personal data', c=SAYFA, sec=SAYFA, u='gizlilik/', col='#0B7268', soft='#DDF7F2', ic=icon('shield-check'), featured=False))
+    items = list(seen.values()) + pages
+    if LANG == 'en':  # İngilizcesi olmayan sayfalar Türkçe adrese (site köküne göre mutlak) gider
+        for i in items:
+            path = i['u'].split('#')[0]
+            if '/en/' + path not in EN_PAGES:
+                i['u'] = '/' + i['u']
+    return dict(items=items)
 
-if __name__ == '__main__':
-    out = {'index.html': home_page(), '404.html': page_404()}
+# ---------------------------------------------------------------- İngilizce sürüm (/en/)
+from urllib.parse import urljoin, urlsplit
+
+def lang_btn(target_lang, href, cls='lang-btn'):
+    if target_lang == 'en':
+        return f'<a class="{cls}" href="{href}" hreflang="en" lang="en" data-lang-set="en" aria-label="English" title="English">EN</a>'
+    return f'<a class="{cls}" href="{href}" hreflang="tr" lang="tr" data-lang-set="tr" aria-label="Türkçe" title="Türkçe">TR</a>'
+
+def alt_tags(canon, lang):
+    """hreflang bağlantıları ve kayıtlı dil tercihine göre karşılık sayfaya yönlendiren kısa betik."""
+    tr, en = SITE + canon, SITE + 'en/' + canon
+    other, pref = ('/en/' + canon, 'en') if lang == 'tr' else ('/' + canon, 'tr')
+    return (f'<link rel="alternate" hreflang="tr" href="{tr}"><link rel="alternate" hreflang="en" href="{en}"><link rel="alternate" hreflang="x-default" href="{tr}">\n'
+            f"<script>try{{if(localStorage.getItem('lang')==='{pref}')location.replace('{other}'+location.hash)}}catch(e){{}}</script>")
+
+def fix_urls(txt, doc_dir, asistan=False):
+    """/en/ sayfalarındaki göreli adresleri düzeltir: İngilizcesi olmayan sayfa ve dosyalar (assets, PDF, araçlar)
+    Türkçe adreslerine gider. asistan=True: /asistan/index.html'den üretilen kopya (<base href="/asistan/">)."""
+    def sub(m):
+        attr, v = m.group(1), m.group(2)
+        if re.match(r'(?i)(https?:|//|mailto:|data:|javascript:)', v):
+            return m.group(0)
+        if v.startswith('#') and not asistan:
+            return m.group(0)
+        u = urlsplit(urljoin('https://x' + doc_dir, v))
+        path, frag = u.path, ('#' + u.fragment if u.fragment else '')
+        q = ('?' + u.query) if u.query else ''
+        if path.startswith('/en/'):
+            if path not in EN_PAGES:
+                path = path[3:]
+        elif asistan and '/en' + path in EN_PAGES:
+            path = '/en' + path
+        return f'{attr}="{path}{q}{frag}"'
+    return re.sub(r'\b(href|src)="([^"]*)"', sub, txt)
+
+ASISTAN_EN = [  # /asistan/index.html site çerçevesi metinleri → İngilizce (hesaplayıcı metinleri en-GB.json'dan gelir)
+    ('<html lang="tr" data-theme="light">', '<html lang="en" data-site-lang="en" data-theme="light">'),
+    ('<title>Anestezi Asistanı: Doz Hesaplayıcıları ve Klinik Skorlar</title>', '<title>Anaesthesia Assistant: Dose Calculators and Clinical Scores</title>'),
+    ('content="Ameliyathane ve yoğun bakım için doz hesaplayıcıları ve klinik skorlar: ilaç dozları, infüzyonlar, kan gazı analizi ve skorlar tek uygulamada."',
+     'content="Dose calculators and clinical scores for the operating theatre and intensive care: drug doses, infusions, blood gas analysis and scores in one app."'),
+    ('<link rel="canonical" href="https://anestezim.com/asistan/">', '<link rel="canonical" href="https://anestezim.com/en/asistan/">'),
+    ('content="Anestezi Asistanı — Doz Hesaplayıcıları ve Klinik Skorlar"', 'content="Anaesthesia Assistant — Dose Calculators and Clinical Scores"'),
+    ('>İçeriğe geç<', '>Skip to content<'), ('aria-label="Ana menü"', 'aria-label="Main menu"'),
+    ('>Kılavuzlar</a>', '>Guidelines</a>'), ('>Hakkında</a>', '>About</a>'), ('>İletişim</a>', '>Contact</a>'),
+    ('aria-label="Sitede ara"', 'aria-label="Search the site"'), ('<span class="lbl">Ara</span>', '<span class="lbl">Search</span>'), ('aria-label="Menüyü aç"', 'aria-label="Open menu"'),
+    ('aria-label="Konum"', 'aria-label="Breadcrumb"'), ('>Ana sayfa</a>', '>Home</a>'),
+    ('<span id="sx-crumb">Hesaplayıcılar</span>', '<span id="sx-crumb">Calculators</span>'), ('<h1 id="sx-title">Hesaplayıcılar</h1>', '<h1 id="sx-title">Calculators</h1>'),
+    ('<div class="loading">Anestezi Asistanı…</div>', '<div class="loading">Anaesthesia Assistant…</div>'),
+    ('<p>Eğitim ve araştırma amacıyla hazırlanmıştır; onaylı bir tıbbi cihaz değildir ve klinik değerlendirmenin yerini almaz.</p>',
+     '<p>Prepared for education and research; it is not an approved medical device and does not replace clinical judgement.</p>'),
+    ('<h2>Bölümler</h2>', '<h2>Sections</h2>'), ('>Anesteziyoloji</a></li><li>', '>Anaesthesiology</a></li><li>'), ('>Yoğun Bakım</a></li></ul>', '>Intensive Care</a></li></ul>'),
+    ('>Gizlilik ve Çerez Politikası</a>', '>Privacy and Cookie Policy</a>'), ('>Çerez tercihleri</button>', '>Cookie preferences</button>'),
+    ('<span>İkonlar: Lucide (ISC lisansı)</span>', '<span>Icons: Lucide (ISC licence)</span>'),
+]
+
+def asistan_en(at):
+    for a, b in ASISTAN_EN:
+        if a not in at:
+            raise SystemExit('asistan/index.html: çevrilecek metin bulunamadı: ' + a)
+        at = at.replace(a, b)
+    a0, a1 = '<!-- nav-dd:start (tools/build.py) -->', '<!-- nav-dd:end -->'
+    at = at[:at.index(a0) + len(a0)] + '\n' + nav_dd('/en/') + '\n      ' + at[at.index(a1):]
+    h0, h1 = '<!-- alt:start (tools/build.py) -->', '<!-- alt:end -->'
+    at = at[:at.index(h0) + len(h0)] + '\n' + alt_tags('asistan/', 'en') + '\n' + at[at.index(h1):]
+    at = fix_urls(at, '/asistan/', asistan=True)
+    # <base>: uygulamanın göreli istekleri (i18n/, version.json) /asistan/ klasöründen yapılır
+    at = at.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/asistan/">\n<script>window.AA_LANG = "en-GB"; window.AA_SITE_ROOT = "/en/";</script>', 1)
+    l0, l1 = '<!-- lang:start (tools/build.py) -->', '<!-- lang:end -->'
+    at = at[:at.index(l0) + len(l0)] + lang_btn('tr', '/asistan/', 'sx-lang') + at[at.index(l1):]
+    at = at.replace('data-root="../"', 'data-root="/en/"')
+    at = at.replace('src="/assets/js/search.js" data-root="/en/"', 'src="/assets/js/search.js" data-root="/en/" data-index="/assets/data/araclar-en.json"')
+    return at
+
+def build(lang):
+    set_lang(lang)
+    out = {'index.html': home_page()}
+    if lang == 'tr':
+        out['404.html'] = page_404()
     for slug, s in SECTIONS.items():
         if not s.get('direct'):
             out[f'{slug}/index.html'] = section_page(slug, s)
-    out['blok-zamanlama/index.html'] = blok_zamanlama_page()
-    out['ybu-kalori-protein/index.html'] = ybu_kalori_protein_page()
+    if lang == 'tr':  # bu iki aracın arayüz metinleri JS içinde; İngilizceleri sonraki aşamada
+        out['blok-zamanlama/index.html'] = blok_zamanlama_page()
+        out['ybu-kalori-protein/index.html'] = ybu_kalori_protein_page()
     out['kilavuzlar/index.html'] = kilavuz_page()
     out['iletisim/index.html'] = iletisim_page()
     out['gizlilik/index.html'] = gizlilik_page()
     out['rejyonel/lokal-anestezik-doz/index.html'] = local_dose_page()
     out['rejyonel/last-protokolu/index.html'] = last_page()
+    return out
+
+if __name__ == '__main__':
+    tr_out = build('tr')
+    en_out = build('en')
+    EN_PAGES.update('/en/' + (p[:-10] if p != 'index.html' else '') for p in en_out)
+    EN_PAGES.add('/en/asistan/')
+    en_search = search_json()
+    set_lang('tr')
+    out = {}
+    for p, txt in tr_out.items():
+        canon = '' if p in ('index.html', '404.html') else p[:-10]
+        has = p != '404.html' and p in en_out
+        txt = txt.replace('<!--LANGBTN-->', lang_btn('en', '/en/' + canon if has else '/en/'))
+        out[p] = txt.replace('<!--ALT-->', alt_tags(canon, 'tr') if has else '')
+    for p, txt in en_out.items():
+        canon = '' if p == 'index.html' else p[:-10]
+        txt = txt.replace('<!--LANGBTN-->', lang_btn('tr', '/' + canon)).replace('<!--ALT-->', alt_tags(canon, 'en'))
+        out['en/' + p] = fix_urls(txt, '/en/' + canon)
     for p, txt in out.items():
         f = ROOT / p
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(txt, encoding='utf-8')
-    urls = [''] + sorted([p[:-10] for p in out if p not in ('index.html', '404.html') and p.endswith('index.html')] + ['etkilesim-atlasi/'])
-    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
-         '\n'.join(f'  <url><loc>https://anestezim.com/{u}</loc></url>' for u in urls) + '\n</urlset>\n'
+    urls = [''] + sorted([p[:-10] for p in tr_out if p not in ('index.html', '404.html')] + ['etkilesim-atlasi/'])
+    def sm_url(loc, canon):
+        if canon + 'index.html' not in en_out and not (canon == '' and 'index.html' in en_out):
+            return f'  <url><loc>{loc}</loc></url>'
+        alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{pre}{canon}"/>' for h, pre in (('tr', ''), ('en', 'en/'), ('x-default', '')))
+        return f'  <url><loc>{loc}</loc>{alts}</url>'
+    rows = [sm_url(SITE + u, u) for u in urls] + [sm_url(SITE + 'en/' + u, u) for u in [''] + sorted(p[:-10] for p in en_out if p != 'index.html')]
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + \
+         '\n'.join(rows) + '\n</urlset>\n'
     (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
     if ADSENSE_CLIENT:  # AdSense yetkili satıcı kaydı (ads.txt)
         (ROOT / 'ads.txt').write_text(f"google.com, {ADSENSE_CLIENT.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n", encoding='utf-8')
@@ -1360,10 +1721,21 @@ if __name__ == '__main__':
     a0, a1 = '<!-- nav-dd:start (tools/build.py) -->', '<!-- nav-dd:end -->'
     if a0 in at and a1 in at:
         at = at[:at.index(a0) + len(a0)] + '\n' + nav_dd('../') + '\n      ' + at[at.index(a1):]
+        l0, l1 = '<!-- lang:start (tools/build.py) -->', '<!-- lang:end -->'
+        at = at[:at.index(l0) + len(l0)] + lang_btn('en', '/en/asistan/', 'sx-lang') + at[at.index(l1):]
+        h0, h1 = '<!-- alt:start (tools/build.py) -->', '<!-- alt:end -->'
+        at = at[:at.index(h0) + len(h0)] + '\n' + alt_tags('asistan/', 'tr') + '\n' + at[at.index(h1):]
         ap.write_text(at, encoding='utf-8')
+        # İngilizce hesaplayıcılar: aynı uygulama, /en/asistan/ adresinde en-GB metinleriyle (kopya üretilir, elle düzenlemeyin)
+        set_lang('en')
+        ep = ROOT / 'en/asistan/index.html'
+        ep.parent.mkdir(parents=True, exist_ok=True)
+        ep.write_text(asistan_en(at), encoding='utf-8')
+        set_lang('tr')
     d = ROOT / 'assets/data'
     d.mkdir(parents=True, exist_ok=True)
     (d / 'araclar.json').write_text(json.dumps(search_json(), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    (d / 'araclar-en.json').write_text(json.dumps(en_search, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     for slug, s in SECTIONS.items():
         print(f"{slug}: {len(s['ready'])} hazır, {len(s['items']) - len(s['ready'])} yakında")
     print('arama dizini:', len(search_json()['items']), 'kayıt')
