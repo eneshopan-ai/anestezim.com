@@ -38,12 +38,12 @@ COL = {
     'vasoactive': ('#5B2FD6', '#ECE6FF'), 'fluids': ('#0369A1', '#E0F0FF'), 'airway': ('#047857', '#D8F7E8'),
     'renal': ('#A8380A', '#FFEADB'), 'sepsis': ('#A21CAF', '#FBE6FF'), 'scores': ('#4338CA', '#E3E7FF'),
     'electrolyte': ('#0E7490', '#D6F5FA'), 'bloodGas': ('#1D4ED8', '#DFE9FF'), 'regional': ('#0A6E8A', '#DBF2F8'),
-    'nutrition': ('#5B2FD6', '#ECE6FF'), 'ivFluid': ('#0B7268', '#DDF7F2'), 'bloodLoss': ('#BE123C', '#FFE4EA'),
+    'nutrition': ('#5B2FD6', '#ECE6FF'), 'interaction': ('#B4235A', '#FFE6F0'), 'ivFluid': ('#0B7268', '#DDF7F2'), 'bloodLoss': ('#BE123C', '#FFE4EA'),
 }
 SLUG = {'infusion': 'infuzyon', 'emergency': 'acil', 'neuromuscular': 'noromuskuler', 'vasoactive': 'vazoaktif',
         'fluids': 'sivi-kan', 'airway': 'havayolu', 'renal': 'renal', 'sepsis': 'yogun-bakim-skorlari',
         'scores': 'skorlar', 'electrolyte': 'sivi-elektrolit', 'bloodGas': 'kan-gazi', 'regional': 'rejyonel',
-        'nutrition': 'ybu-kalori-protein', 'ivFluid': 'intraoperatif-sivi', 'bloodLoss': 'kanama-tolerans'}
+        'nutrition': 'ybu-kalori-protein', 'interaction': 'etkilesim-atlasi', 'ivFluid': 'intraoperatif-sivi', 'bloodLoss': 'kanama-tolerans'}
 FEATURED = {'propofolInfusion', 'remifentanilInfusion', 'sugammadexReversal', 'localAnestheticMax',
             'norepinephrineInfusion', 'bloodGasAnalysis', 'sofaScore', 'hyponatremiaCorrection'}
 
@@ -62,10 +62,11 @@ SECTIONS = {
                            lead='Hastanın kullandığı antikoagülan ya da antiagregan ilaca göre EVET/HAYIR ve en erken tarih-saat.', topics=None),
     'rejyonel': dict(key='anes', hub='anesthesia', title='Rejyonel Anestezi', icon='syringe', srcs=[],
                      lead='Antitrombotik ilaç alan hastada blok zamanlaması, lokal anestezik doz hesabı ve LAST protokolü.', topics=None),
-    # Blok Atlası: eneshopan-ai/claude-i-in (blok-atlasi/) React PWA'sı; kaynak tools/blok-atlasi/, derleme tools/build-blok-atlasi.sh → /blok-atlasi/.
-    # build.py bu sayfayı üretmez; yalnızca sol liste, menü, arama ve site haritasına ekler.
-    'blok-atlasi': dict(key='anes', hub='anesthesia', title='Blok Atlası', icon='scan', srcs=[], direct=True,
-                        lead='37 ultrason rehberli rejyonel blok için Türkçe, aranabilir NYSORA rehberi; günün sorusu ve literatür notları.', topics=None),
+    # Etkileşim Atlası: eneshopan-ai/claude-i-in (claude/jolly-hamilton-f80drh, etkilesim-atlasi/) React PWA'sı;
+    # kaynak tools/etkilesim-atlasi/, derleme tools/build-etkilesim-atlasi.sh → /etkilesim-atlasi/.
+    # build.py bu sayfayı üretmez; yalnızca sol liste, arama, alt bilgi ve site haritasına ekler.
+    'etkilesim-atlasi': dict(key='anes', hub='anesthesia', title='İlaç Etkileşimleri', icon='pill', srcs=[], direct=True,
+                             lead='Hastanın ilaç listesindeki her ilaç çifti için etkileşim, şiddet ve mekanizma (DDInter 2.0, FDA prospektüsleri).', topics=None),
     'intraoperatif-sivi': dict(key='anes', hub='anesthesia', title='İntraoperatif Sıvı Hesabı', icon='droplets',
                                srcs=[('ANESTHESIA_CATALOG', 'ANESTHESIA_ORDER')], only={'ivFluid'},
                                lead='4-2-1 kuralına göre idame sıvı, açlık defisiti ve cerrahi alan kaybı.', topics=None),
@@ -96,9 +97,10 @@ UI.update({
     'catalog.blokZamanlama.title': 'Kan sulandırıcıya göre Spinal veya blok yapalım mı?',
     'catalog.blokZamanlama.subtitle': 'Spinal, epidural, kateter ve blok için EVET/HAYIR · en erken tarih ve saat',
     'catalog.blokZamanlama.keywords': 'antikoagülan antiagregan antitrombotik doak apiksaban rivaroksaban dabigatran enoksaparin dmah heparin varfarin aspirin klopidogrel spinal epidural nöroaksiyel kateter blok zamanlama esaic esra rejyonel',
-    'catalog.blokAtlasi.title': 'Blok Atlası',
-    'catalog.blokAtlasi.subtitle': '37 rejyonel blok · NYSORA sayfalarına Türkçe giriş · günün sorusu',
-    'catalog.blokAtlasi.keywords': 'blok atlası nysora ultrason usg rejyonel periferik sinir blok interskalen supraklavikuler aksiller femoral siyatik popliteal adduktor tap esp erector spinae pec serratus quadratus lumborum sono-anatomi',
+    'category.interaction': 'İlaç etkileşimi',
+    'catalog.etkilesimAtlasi.title': 'Etkileşim Atlası: ilaç-ilaç etkileşimi denetimi',
+    'catalog.etkilesimAtlasi.subtitle': 'İlaç listesi · tüm çiftler · majör/orta/minör · DDInter 2.0 ve FDA prospektüsü',
+    'catalog.etkilesimAtlasi.keywords': 'ilaç etkileşimi etkileşim ilac-ilac ddi ddinter fda prospektüs majör kontrendike cyp3a4 qt varfarin klaritromisin amiodaron piyasa adı titck polifarmasi',
     'catalog.lastProtocol.title': 'LAST protokolü',
     'catalog.lastProtocol.subtitle': 'Lokal anestezik sistemik toksisitesi · lipid emülsiyonu dozları',
     'catalog.lastProtocol.keywords': 'last lokal anestezik sistemik toksisite lipid emülsiyonu asra nöbet kardiyak arrest rejyonel',
@@ -108,6 +110,7 @@ UI.update({
     'catalog.ybuKaloriProtein.keywords': 'beslenme enteral oral mama kalori protein kcal hedef yoğun bakım ybü nepro glucerna oxepa abound nutrison osmolite jevity vital ensure fortimel impact azot ideal düzeltilmiş ağırlık espen',
 })
 CAT_ICONS['nutrition'] = 'utensils'
+CAT_ICONS['interaction'] = 'pill'
 CAT_ICONS['ivFluid'], CAT_ICONS['bloodLoss'] = 'droplets', 'droplet'
 UI.update({
     'category.ivFluid': 'İntraoperatif sıvı',
@@ -120,11 +123,11 @@ EXTRA = {'anes:Kan sulandırıcıya göre Spinal veya blok yapalım mı?': [('re
     'anes:Rejyonel Anestezi': [('regional', [
     dict(id='lokalDoz', icon='syringe', cat='regional', calc='lokalDoz', href='rejyonel/lokal-anestezik-doz/'),
     dict(id='lastProtocol', icon='siren', cat='regional', calc='lastProtocol', href='rejyonel/last-protokolu/'),
-])], 'anes:Blok Atlası': [('regional', [
-    dict(id='blokAtlasi', icon='scan', cat='regional', calc='blokAtlasi', href='blok-atlasi/')])],
+])], 'anes:İlaç Etkileşimleri': [('interaction', [
+    dict(id='etkilesimAtlasi', icon='pill', cat='interaction', calc='etkilesimAtlasi', href='etkilesim-atlasi/')])],
     'icu:YBÜ Kalori-Protein Hesaplama Aracı': [('nutrition', [
     dict(id='ybuKaloriProtein', icon='utensils', cat='nutrition', calc='ybuKaloriProtein', href='ybu-kalori-protein/')])]}
-SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'yogun-bakim', 'blok-zamanlama', 'rejyonel', 'blok-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari', 'ybu-kalori-protein')}
+SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'yogun-bakim', 'blok-zamanlama', 'rejyonel', 'etkilesim-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari', 'ybu-kalori-protein')}
 # Bu kategoriler kendi sayfalarına sahiptir (kategori bağlantısı doğrudan sayfaya gider).
 CAT_PAGE = {'ivFluid': 'intraoperatif-sivi', 'bloodLoss': 'kanama-tolerans', 'regional': 'rejyonel', 'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
 
@@ -482,7 +485,7 @@ def footer(root):
         <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span class="bt"><span>Anestezim<b>.com</b></span><small>Dr. Enes Hopan</small></span></a>
         <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
       </div>
-      <div><h3>{E(SECTIONS['anestezi']['title'])}</h3><ul>{col('anestezi', 'blok-zamanlama', 'rejyonel', 'blok-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'anestezi-skorlari')}</ul></div>
+      <div><h3>{E(SECTIONS['anestezi']['title'])}</h3><ul>{col('anestezi', 'blok-zamanlama', 'rejyonel', 'etkilesim-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'anestezi-skorlari')}</ul></div>
       <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}</ul></div>
       <div><h3>Site</h3><ul>
         <li><a href="{root}kilavuzlar/">Kılavuzlar</a></li>
@@ -644,7 +647,7 @@ def section_page(slug, s):
 def home_page():
     root = ''
     A, I = SECTIONS['anestezi'], SECTIONS['yogun-bakim']
-    unique = {x['calc'] for s in SECTIONS.values() for x in s['ready']} - {'blokAtlasi'}  # Blok Atlası hesaplayıcı değil
+    unique = {x['calc'] for s in SECTIONS.values() for x in s['ready']} - {'etkilesimAtlasi'}  # Etkileşim Atlası hesaplayıcı sayılmaz
     cats_all = [c for c in COL if any(x['cat'] == c and x['calc'] for s in SECTIONS.values() for x in s['items'])]
 
     def area(slug):
@@ -1299,7 +1302,7 @@ if __name__ == '__main__':
         f = ROOT / p
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(txt, encoding='utf-8')
-    urls = [''] + sorted([p[:-10] for p in out if p not in ('index.html', '404.html') and p.endswith('index.html')] + ['blok-atlasi/'])
+    urls = [''] + sorted([p[:-10] for p in out if p not in ('index.html', '404.html') and p.endswith('index.html')] + ['etkilesim-atlasi/'])
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
          '\n'.join(f'  <url><loc>https://anestezim.com/{u}</loc></url>' for u in urls) + '\n</urlset>\n'
     (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
