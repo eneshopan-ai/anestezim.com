@@ -42,3 +42,6 @@
   .ndd > .ndd-t{justify-content:space-between}
 }
 @media (prefers-reduced-motion:reduce){.ndd .ndd-c,.ndd .chev{transition:none}}
+
+/* Mobil menüde ek ana başlıklar (tools/build.py → nav_dd): masaüstü üst menüde görünmez */
+@media (min-width:1081px){.ndd-m{display:none !important}}
