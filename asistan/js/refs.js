@@ -78,7 +78,27 @@
     merkel1997: { cite: 'Merkel SI, Voepel-Lewis T, Shayevitz JR, Malviya S. The FLACC: a behavioral scale for scoring postoperative pain in young children. Pediatr Nurs. 1997;23(3):293–297.', pmid: '9220806' },
     malviya2006: { cite: 'Malviya S, Voepel-Lewis T, Burke C, Merkel S, Tait AR. The revised FLACC observational pain tool: improved reliability and validity for pain assessment in children with cognitive impairment. Paediatr Anaesth. 2006;16(3):258–265.', pmid: '16490089' },
     voepellewis2010: { cite: 'Voepel-Lewis T, Zanotti J, Dammeyer JA, Merkel S. Reliability and validity of the face, legs, activity, cry, consolability behavioral tool in assessing acute pain in critically ill patients. Am J Crit Care. 2010;19(1):55–61.', doi: '10.4037/ajcc2010624', pmid: '20045849' },
-    fdaBrevibloc: { cite: 'Baxter Healthcare. BREVIBLOC (esmolol hydrochloride) injection, for intravenous use: prescribing information. U.S. Food and Drug Administration; 2023.', url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/019386s053lbl.pdf' }
+    fdaBrevibloc: { cite: 'Baxter Healthcare. BREVIBLOC (esmolol hydrochloride) injection, for intravenous use: prescribing information. U.S. Food and Drug Administration; 2023.', url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/019386s053lbl.pdf' },
+    aldrete1995: { cite: 'Aldrete JA. The post-anesthesia recovery score revisited. J Clin Anesth. 1995;7(1):89–91.', doi: '10.1016/0952-8180(94)00001-K', pmid: '7772368' },
+    aldrete1970: { cite: 'Aldrete JA, Kroulik D. A postanesthetic recovery score. Anesth Analg. 1970;49(6):924–934.', pmid: '5534693' },
+    apfel1999: { cite: 'Apfel CC, Läärä E, Koivuranta M, Greim CA, Roewer N. A simplified risk score for predicting postoperative nausea and vomiting: conclusions from cross-validations between two centers. Anesthesiology. 1999;91(3):693–700.', doi: '10.1097/00000542-199909000-00022', pmid: '10485781' },
+    gan2020: { cite: 'Gan TJ, Belani KG, Bergese S, et al. Fourth Consensus Guidelines for the Management of Postoperative Nausea and Vomiting. Anesth Analg. 2020;131(2):411–448.', doi: '10.1213/ANE.0000000000004833', pmid: '32467512' },
+    asa2020: { cite: 'American Society of Anesthesiologists. Statement on ASA Physical Status Classification System. Last amended: December 13, 2020.' },
+    mayhew2019: { cite: 'Mayhew D, Mendonca V, Murthy BVS. A review of ASA physical status – historical perspectives and modern developments. Anaesthesia. 2019;74(3):373–379.', doi: '10.1111/anae.14569', pmid: '30648259' },
+    bromage1965: { cite: 'Bromage PR. A comparison of the hydrochloride and carbon dioxide salts of lidocaine and prilocaine in epidural analgesia. Acta Anaesthesiol Scand Suppl. 1965;16:55–69.', doi: '10.1111/j.1399-6576.1965.tb00523.x', pmid: '5322004' },
+    malmstrom2013: { cite: 'Malmstrom TK, Morley JE. SARC-F: a simple questionnaire to rapidly diagnose sarcopenia. J Am Med Dir Assoc. 2013;14(8):531–532.', doi: '10.1016/j.jamda.2013.05.018', pmid: '23810110' },
+    malmstrom2016: { cite: 'Malmstrom TK, Miller DK, Simonsick EM, Ferrucci L, Morley JE. SARC-F: a symptom score to predict persons with sarcopenia at risk for poor functional outcomes. J Cachexia Sarcopenia Muscle. 2016;7(1):28–36.', doi: '10.1002/jcsm.12048', pmid: '27066316' },
+    teasdale1974: { cite: 'Teasdale G, Jennett B. Assessment of coma and impaired consciousness. A practical scale. Lancet. 1974;2(7872):81–84.', doi: '10.1016/S0140-6736(74)91639-0', pmid: '4136544' },
+    teasdale2014: { cite: 'Teasdale G, Maas A, Lecky F, Manley G, Stocchetti N, Murray G. The Glasgow Coma Scale at 40 years: standing the test of time. Lancet Neurol. 2014;13(8):844–854.', doi: '10.1016/S1474-4422(14)70120-6', pmid: '25030516' },
+    jennett1975: { cite: 'Jennett B, Bond M. Assessment of outcome after severe brain damage. Lancet. 1975;1(7905):480–484.', doi: '10.1016/S0140-6736(75)92830-5', pmid: '46957' },
+    ramsay1974: { cite: 'Ramsay MA, Savege TM, Simpson BR, Goodwin R. Controlled sedation with alphaxalone-alphadolone. Br Med J. 1974;2(5920):656–659.', doi: '10.1136/bmj.2.5920.656', pmid: '4835444' },
+    riker1999: { cite: 'Riker RR, Picard JT, Fraser GL. Prospective evaluation of the Sedation-Agitation Scale for adult critically ill patients. Crit Care Med. 1999;27(7):1325–1329.', doi: '10.1097/00003246-199907000-00022', pmid: '10446827' },
+    legall1993: { cite: 'Le Gall JR, Lemeshow S, Saulnier F. A new Simplified Acute Physiology Score (SAPS II) based on a European/North American multicenter study. JAMA. 1993;270(24):2957–2963.', doi: '10.1001/jama.270.24.2957', pmid: '8254858' },
+    marshall1995: { cite: 'Marshall JC, Cook DJ, Christou NV, Bernard GR, Sprung CL, Sibbald WJ. Multiple organ dysfunction score: a reliable descriptor of a complex clinical outcome. Crit Care Med. 1995;23(10):1638–1652.', doi: '10.1097/00003246-199510000-00007', pmid: '7587228' },
+    bellomo2004: { cite: 'Bellomo R, Ronco C, Kellum JA, Mehta RL, Palevsky P; ADQI workgroup. Acute renal failure – definition, outcome measures, animal models, fluid therapy and information technology needs: the Second International Consensus Conference of the Acute Dialysis Quality Initiative (ADQI) Group. Crit Care. 2004;8(4):R204–R212.', doi: '10.1186/cc2872', pmid: '15312219' },
+    mehta2007: { cite: 'Mehta RL, Kellum JA, Shah SV, et al. Acute Kidney Injury Network: report of an initiative to improve outcomes in acute kidney injury. Crit Care. 2007;11(2):R31.', doi: '10.1186/cc5713', pmid: '17331245' },
+    mehran2004: { cite: 'Mehran R, Aymong ED, Nikolsky E, et al. A simple risk score for prediction of contrast-induced nephropathy after percutaneous coronary intervention: development and initial validation. J Am Coll Cardiol. 2004;44(7):1393–1399.', doi: '10.1016/j.jacc.2004.06.068', pmid: '15464318' },
+    cederholm2019: { cite: 'Cederholm T, Jensen GL, Correia MITD, et al. GLIM criteria for the diagnosis of malnutrition – a consensus report from the global clinical nutrition community. Clin Nutr. 2019;38(1):1–9.', doi: '10.1016/j.clnu.2018.08.002', pmid: '30181091' },
   };
 
   const CALC_REFS = {
@@ -121,7 +141,22 @@
     sofa2Score: ['ranzani2025', 'moreno2025'],
     milrinoneInfusion: ['milrinoneLabel', 'cuffe2002', 'mathew2021'],
     flaccScore: ['merkel1997', 'malviya2006', 'voepellewis2010'],
-    esmololInfusion: ['fdaBrevibloc']
+    esmololInfusion: ['fdaBrevibloc'],
+    aldreteScore: ['aldrete1995', 'aldrete1970'],
+    apfelScore: ['apfel1999', 'gan2020'],
+    asaClass: ['asa2020', 'mayhew2019'],
+    bromageScore: ['bromage1965'],
+    sarcFScore: ['malmstrom2013', 'malmstrom2016'],
+    gcsScore: ['teasdale1974', 'teasdale2014'],
+    gosScore: ['jennett1975'],
+    ramsayScore: ['ramsay1974'],
+    sasScore: ['riker1999'],
+    saps2Score: ['legall1993'],
+    modsScore: ['marshall1995'],
+    rifleScore: ['bellomo2004'],
+    akinScore: ['mehta2007'],
+    mehranScore: ['mehran2004'],
+    glimCriteria: ['cederholm2019']
   };
 
   const link = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;text-decoration:none;margin-right:12px">' + esc(label) + ' ↗</a>';
