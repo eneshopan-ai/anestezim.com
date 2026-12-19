@@ -473,6 +473,23 @@ html[data-theme="dark"] .theme-btn .ic-sun{display:block}
   html:not([data-theme="light"]) .theme-btn .ic-sun{display:block}
 }
 
+/* Dil düğmesi (TR / EN): tema düğmesinin hemen solunda, aynı boyut ve biçimde */
+.lang-btn{width:42px;height:42px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);color:var(--ink-2);display:grid;place-items:center;box-shadow:var(--sh-1);flex:none;text-decoration:none;font:700 .8125rem/1 var(--f-sans);letter-spacing:.04em;transition:border-color var(--d-fast),box-shadow var(--d-fast),color var(--d-fast)}
+.lang-btn:hover{border-color:var(--line-strong);box-shadow:var(--sh-2);color:var(--ink)}
+.lang-btn:focus-visible,.theme-btn:focus-visible{outline:2px solid var(--anes-ink,#0B7268);outline-offset:2px}
+.nav .lang-btn+.theme-btn{margin-left:calc(var(--s-2,8px) - var(--s-4,16px))}
+/* Dar telefonlarda logo + dil + tema + arama (+ menü) tek satıra sığsın */
+@media (max-width:480px){
+  .nav .container{gap:5px}
+  .nav .lang-btn+.theme-btn{margin-left:0}
+  .nav .lang-btn,.nav .theme-btn,.nav .search-btn,.nav .menu-btn{width:36px;height:36px;flex:none}
+  .nav .lang-btn{font-size:.75rem}
+  .nav .brand{min-width:0;gap:8px;font-size:1.12rem}
+  .nav .brand img{width:32px;height:32px}
+  .nav .container:has(.menu-btn) .brand{font-size:1.02rem}
+}
+@media (max-width:359px){.nav .brand small{display:none}.nav .brand{font-size:.92rem;gap:6px}.nav .brand img{width:28px;height:28px}.nav .container:has(.menu-btn) .brand .bt{display:none}}
+
 /* Koyu tema ince ayarları */
 html[data-theme="dark"] .mesh{background:radial-gradient(38% 50% at 8% 12%,rgba(15,168,154,.16) 0,transparent 70%),radial-gradient(34% 46% at 92% 6%,rgba(124,77,255,.16) 0,transparent 70%),radial-gradient(30% 40% at 70% 100%,rgba(255,138,61,.1) 0,transparent 70%)}
 html[data-theme="dark"] .mesh::after{background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px)}

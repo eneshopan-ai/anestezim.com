@@ -1,5 +1,5 @@
 /* anestezim.com — çevrimdışı (offline) klinik erişim için hafif Service Worker */
-const CACHE = 'anestezim-v4';
+const CACHE = 'anestezim-v5';
 const CORE = [
   '/',
   '/kilavuzlar/',
@@ -19,6 +19,8 @@ const CORE = [
   '/assets/js/search.js',
   '/assets/js/consent.js',
   '/assets/js/nav-dd.js',
+  '/assets/js/lang.js',
+  '/en/',
   '/assets/data/araclar.json',
   '/assets/img/logo.svg',
   '/apple-touch-icon.png',
