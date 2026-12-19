@@ -466,6 +466,18 @@ def nav_dd(root, current=None):
         panel = fly(sl, sec, root).replace('<div class="fly', '<div class="fly ndd-p', 1)
         out.append(f'      <li class="ndd {sec["key"]}"><a class="ndd-t" href="{root}{sl}/" aria-haspopup="true" aria-expanded="false"'
                    f'{" aria-current=\"page\"" if on else ""}>{E(sec["title"])}{icon("chevron-down", "ic ndd-c")}</a>{panel}</li>')
+    # Mobil (☰) menüde sitedeki diğer tüm ana başlıklar da listelenir (Enes, 2026-12-19); masaüstü üst menüde gizli (nav-dd.css .ndd-m)
+    for sl, sec in top_sections():
+        if sl in NAV_DD:
+            continue
+        on = current == sl
+        f = fly(sl, sec, root)
+        cur = ' aria-current="page"' if on else ''
+        if f:
+            out.append(f'      <li class="ndd ndd-m {sec["key"]}"><a class="ndd-t" href="{main_href(sl, sec, root)}" aria-haspopup="true" aria-expanded="false"{cur}>'
+                       f'{E(sec["title"])}{icon("chevron-down", "ic ndd-c")}</a>{f.replace("<div class=\"fly", "<div class=\"fly ndd-p", 1)}</li>')
+        else:
+            out.append(f'      <li class="ndd-m {sec["key"]}"><a href="{main_href(sl, sec, root)}"{cur}>{E(sec["title"])}</a></li>')
     return '\n'.join(out)
 
 # Bantta eşit boyutlu karolara sığmayan uzun başlıkların kısa adları (tam ad aria-label/title'da kalır)
