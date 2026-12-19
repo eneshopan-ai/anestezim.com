@@ -26,7 +26,8 @@ Başlık: **Plus Jakarta Sans** 600–800; gövde: **Inter** 400–800 (Google F
 
 ## Bileşenler
 - **Nav**: yapışkan, buzlu cam; bölüm renk noktaları; arama düğmesi (kısayol ipucu platforma göre: Mac'te ⌘K, Windows/Linux'ta Ctrl K; dokunmatik cihazlarda gizli); ilk öğe Kılavuzlar; 1080px altında açılır menü.
-- **Sol liste**: sıra `SECTIONS` sırasıdır; en üstte Anesteziyoloji, hemen altında Yoğun Bakım (ayrı ana başlık). İsteğe bağlı `parent` alanı bir başlığı başka bir başlığın paneline alt başlık olarak taşır (şu an kullanılmıyor).
+- **Başlık bandı** (`hbar`, 2026-12-19): sitedeki tüm başlıklar (bölümler + Kılavuzlar, Hakkında, İletişim) ana sayfa ve bölüm sayfalarında üst menünün hemen altında yan yana çipler hâlinde durur, sığmayan alt satıra sarar. Sol dikey liste kaldırıldı; bu sayfalarda üst menü yalnız logo, tema ve aramadır (çift gösterim yok). Paneli olan çip masaüstünde fareyle başlığın altında, dokunmatikte dokununca bandın altında tam genişlikte açılır. Bölüm sayfasının kategori/alt başlık kısayolları içerik üstünde `.sec-cats` çipleridir. Diğer sayfalarda (araçlar, Kılavuzlar, İletişim, /asistan) üst menü aynen durur.
+- **Başlık sırası**: sıra `SECTIONS` sırasıdır; en üstte Anesteziyoloji, hemen altında Yoğun Bakım (ayrı ana başlık). İsteğe bağlı `parent` alanı bir başlığı başka bir başlığın paneline alt başlık olarak taşır (şu an kullanılmıyor).
 - **Kılavuzlar** (`/kilavuzlar/`): PDF'ler `kilavuzlar/pdf/` içine konur ve `tools/build.py` → `KILAVUZLAR` listesine eklenir.
 - **Arama paleti** (`palette.css`, `search.js`): `role=dialog`, `listbox` + `aria-activedescendant`, ↑↓/Enter/Esc; boşken "Hızlı erişim" listesi.
 - **Hero**: pastel degrade hale (`.mesh`), büyük başlık, arama alanı, hızlı erişim etiketleri, istatistikler, gerçek katalogdan örnek kartlar (`.showcase`).
