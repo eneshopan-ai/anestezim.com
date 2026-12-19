@@ -311,7 +311,16 @@ def cat_href(c, slug, root=''):
         return f'{root}{slug}/'
     return f'{root}{CAT_PAGE[c]}/' if c in CAT_PAGE else f'{root}{slug}/#{SLUG[c]}'
 
-for s in SECTIONS.values():
+# Birden çok başlıkta listelenen araçlar (2026-12-19, Enes): asıl yerleri Yoğun Bakım Skorları'dır, oradan silinmez;
+# Anestezi Skorları listesinin sonuna da eklenir. Araç sayfası tektir (aynı /asistan/#c-... adresi); hesaplayıcı
+# sayıları ve arama dizini 'calc' alanına göre tekilleştirildiği için çift sayılmaz.
+# Biçim: başlık -> [(katalog, [giriş kimlikleri, sırayla], o başlıktaki kategori)]
+SHARED = {
+    'anestezi-skorlari': [('ICU_CATALOG', ['bromage', 'ramsay', 'sas', 'aldrete'], 'scores')],
+}
+
+for slug, s in SECTIONS.items():
+    s['slug'] = slug
     s['items'], s['groups'] = [], []
     for cat_name, ord_name in s['srcs']:
         items = [x for x in catalog(cat_name) if x['cat'] in s.get('only', COL) and x['cat'] not in s.get('skip', ())]
@@ -320,6 +329,11 @@ for s in SECTIONS.values():
             g = [x for x in items if x['cat'] == c]
             if g:
                 s['groups'].append((c, g))
+    for cat_name, ids, c in SHARED.get(s['slug'], ()):
+        by_id = {x['id']: x for x in catalog(cat_name)}
+        shared = [dict(by_id[i], cat=c) for i in ids]
+        s['items'] += shared
+        s['groups'] = [(gc, g + shared) if gc == c else (gc, g) for gc, g in s['groups']]
     for c, extra in EXTRA.get(s['key'] + ':' + s['title'], []):
         s['items'] += extra
         s['groups'].append((c, extra))
