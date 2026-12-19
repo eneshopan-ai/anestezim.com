@@ -730,9 +730,10 @@
     const output = () => E.calculate(score, values);
     const bandOf = out => score.bands.find(b => b.key === out.bandKey);
     const val = it => values[it.key] ?? E.defaultValue(it);
-    const resultLabel = () => T(score.logic === 'sum' ? 'airway.totalScore' : score.logic === 'camICU' ? 'sepsis.result.assessment' : 'sepsis.result.risk');
-    const resultValue = out => score.logic === 'camICU' ? T('sepsis.camicu.result.' + (out.algorithmicResultKey || 'negative')) : String(out.total);
-    const resultUnit = () => score.logic === 'sum' ? '/ ' + score.maxPoints : score.logic === 'camICU' ? '' : '%';
+    const resultLabel = () => T(score.resultLabel || (score.showsPoints ? 'airway.totalScore' : score.logic === 'camICU' ? 'sepsis.result.assessment' : 'sepsis.result.risk'));
+    const resultValue = out => score.valueText ? score.valueText(out, values) : score.valueKeys ? T('sepsis.' + k + '.value.' + out.total)
+      : score.logic === 'camICU' ? T('sepsis.camicu.result.' + (out.algorithmicResultKey || 'negative')) : String(out.total);
+    const resultUnit = () => score.resultUnit != null ? score.resultUnit : score.showsPoints ? '/ ' + score.maxPoints : score.logic === 'camICU' ? '' : '%';
 
     const pointsText = it => '+' + (output().itemPoints[it.key] ?? 0);
     const params = () => {
@@ -762,6 +763,7 @@
         accessory: band ? badge(T('sepsis.' + k + '.band.' + band.key + '.title'), band.tint) : '' });
       html += UI.bigResult({ label: resultLabel(), value: resultValue(out), unit: resultUnit(), caption: band ? T('sepsis.' + k + '.band.' + band.key + '.detail') : '', tint: band ? band.tint : score.tint });
       if (band) html += '<div class="verdict" style="' + tintStyle(band.tint) + '"><b>' + esc(T('sepsis.' + k + '.band.' + band.key + '.title')) + '</b><p>' + UI.rich(T('sepsis.' + k + '.band.' + band.key + '.detail')) + '</p></div>';
+      if (out.extraKey) html += '<div class="panel faint"><p style="margin:0;font-size:13px;line-height:1.5">' + UI.rich(T(out.extraKey, out.extraParams)) + '</p></div>';
       if (score.showsPoints) {
         html += '<div class="panel faint" style="gap:2px">' + score.items.map(it => '<div class="inforow" style="padding:3px 0"><span class="l" style="font-size:12px">' + esc(T('sepsis.' + k + '.item.' + it.key)) + '</span><span class="v" style="font-size:13px;' + ((out.itemPoints[it.key] || 0) > 0 ? '--vt:' + UI.tintVar(score.tint) : '--vt:var(--textTertiary)') + '">+' + (out.itemPoints[it.key] || 0) + '</span></div>').join('') + '</div>';
       }
@@ -775,6 +777,7 @@
       if (score.showsPoints) score.items.forEach(it => lines.push(T('sepsis.' + k + '.item.' + it.key) + ': +' + (out.itemPoints[it.key] || 0)));
       lines.push(resultLabel() + ': ' + resultValue(out) + (resultUnit() ? ' ' + resultUnit() : ''));
       if (band) lines.push(T('sepsis.' + k + '.band.' + band.key + '.title'));
+      if (out.extraKey) lines.push(T(out.extraKey, out.extraParams).replace(/\*\*/g, ''));
       return shareLines(lines);
     };
     const notes = Array.from({ length: score.noteCount }, (_, i) => T('sepsis.' + k + '.note' + (i + 1)));
@@ -783,7 +786,7 @@
       topRight: () => resetBtn(score.tint) + infoBtn(id, score.tint),
       body: () => scoreHeader({ name, subtitle: T('sepsis.' + k + '.subtitle'), ic: score.icon, tint: score.tint, summary: T('sepsis.' + k + '.summary'),
           extra: score.threshold != null && score.showsPoints ? '<div>' + badge(T('airway.thresholdBadge', { threshold: score.threshold, max: score.maxPoints }), score.tint) + '</div>' : '' }) +
-        params() + region('result', result()) + region('warnings', regions.warnings()) + shareButton() + eduDivider() + notesCard(T('airway.notesTitle'), notes, score.tint) + UI.footnote(T('sepsis.' + k + '.reference'), 'book-open'),
+        params() + region('result', result()) + region('warnings', regions.warnings()) + shareButton() + eduDivider() + notesCard(T('airway.notesTitle'), notes, score.tint) + UI.footnote(T('sepsis.' + k + '.reference'), 'book-open') + (AA.refsCard ? AA.refsCard(id, score.tint) : ''),
       regions,
       get(p) { return values[p]; },
       set(p, v) { values[p] = v == null ? 0 : v; persist(); },

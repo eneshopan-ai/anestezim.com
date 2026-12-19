@@ -496,12 +496,190 @@
       // Yedi maddenin aritmetik toplamı 14'e ulaşabilir (Pugin'in altı maddesi + Singh 2000'in infiltrat ilerlemesi)
       bands: [sband('low', 0, 6, 'success'), sband('high', 7, 14, 'danger')],
       maxPoints: 14, threshold: 7, noteCount: 5
+    },
+    // ---------------------------------------------------------------- Anestezi: derlenme, PONV, fiziksel durum, motor blok, sarkopeni
+    // Modifiye Aldrete (Aldrete 1995; özgün skor Aldrete ve Kroulik 1970): beş alan × 0–2
+    aldreteScore: {
+      id: 'aldreteScore', key: 'aldrete', icon: 'bed-double', tint: 'success',
+      items: [
+        item('activity', choice(opt('act2', 2), opt('act1', 1), opt('act0', 0))),
+        item('respiration', choice(opt('resp2', 2), opt('resp1', 1), opt('resp0', 0))),
+        item('circulation', choice(opt('circ2', 2), opt('circ1', 1), opt('circ0', 0))),
+        item('consciousness', choice(opt('cons2', 2), opt('cons1', 1), opt('cons0', 0))),
+        item('spo2', choice(opt('sat2', 2), opt('sat1', 1), opt('sat0', 0)))
+      ],
+      bands: [sband('notReady', 0, 8, 'warning'), sband('ready', 9, 10, 'success')],
+      maxPoints: 10, threshold: null, noteCount: 4, showsSepsisWarnings: false
+    },
+    // Basitleştirilmiş Apfel skoru (Apfel 1999): dört risk etkeni
+    apfelScore: {
+      id: 'apfelScore', key: 'apfel', icon: 'list-ordered', tint: 'tertiary',
+      items: [item('female', toggle(1)), item('nonSmoker', toggle(1)), item('history', toggle(1)), item('opioids', toggle(1))],
+      bands: [sband('r0', 0, 0, 'success'), sband('r1', 1, 1, 'success'), sband('r2', 2, 2, 'warning'), sband('r3', 3, 3, 'danger'), sband('r4', 4, 4, 'danger')],
+      maxPoints: 4, threshold: null, noteCount: 4, showsSepsisWarnings: false
+    },
+    // ASA fiziksel durum sınıflaması (ASA House of Delegates, son değişiklik 13.12.2020)
+    asaClass: {
+      id: 'asaClass', key: 'asa', icon: 'clipboard-check', tint: 'info',
+      items: [
+        item('level', choice(...[1, 2, 3, 4, 5, 6].map(n => opt('c' + n, n)))),
+        item('emergency', toggle(0))
+      ],
+      bands: [1, 2, 3, 4, 5, 6].map(n => sband('c' + n, n, n, n <= 2 ? 'success' : n === 3 ? 'warning' : 'danger')),
+      maxPoints: 6, threshold: null, noteCount: 4, showsSepsisWarnings: false,
+      showsPoints: false, resultLabel: 'sepsis.result.class', resultUnit: '',
+      valueText: (out, values) => 'ASA ' + ['I', 'II', 'III', 'IV', 'V', 'VI'][AA.clamp(out.total, 1, 6) - 1] + ((values.emergency || 0) > 0 && out.total < 6 ? 'E' : '')
+    },
+    // Bromage skoru (Bromage 1965): alt ekstremite motor blok derecesi
+    bromageScore: {
+      id: 'bromageScore', key: 'bromage', icon: 'footprints', tint: 'secondary',
+      items: [item('level', choice(opt('b0', 0), opt('b1', 1), opt('b2', 2), opt('b3', 3)))],
+      bands: [sband('b0', 0, 0, 'success'), sband('b1', 1, 1, 'info'), sband('b2', 2, 2, 'warning'), sband('b3', 3, 3, 'danger')],
+      maxPoints: 3, threshold: null, noteCount: 4, showsSepsisWarnings: false,
+      showsPoints: false, resultLabel: 'sepsis.result.grade', resultUnit: '/ 3'
+    },
+    // SARC-F (Malmstrom ve Morley 2013): beş soru × 0–2
+    sarcFScore: {
+      id: 'sarcFScore', key: 'sarcf', icon: 'person-standing', tint: 'warning',
+      items: [
+        item('strength', choice(opt('s0', 0), opt('s1', 1), opt('s2', 2))),
+        item('walking', choice(opt('w0', 0), opt('w1', 1), opt('w2', 2))),
+        item('chair', choice(opt('c0', 0), opt('c1', 1), opt('c2', 2))),
+        item('stairs', choice(opt('st0', 0), opt('st1', 1), opt('st2', 2))),
+        item('falls', choice(opt('f0', 0), opt('f1', 1), opt('f2', 2)))
+      ],
+      bands: [sband('low', 0, 3, 'success'), sband('high', 4, 10, 'danger')],
+      maxPoints: 10, threshold: null, noteCount: 4, showsSepsisWarnings: false
+    },
+    // ---------------------------------------------------------------- Yoğun bakım: bilinç, sedasyon, prognoz, organ disfonksiyonu, ABH, beslenme
+    // Glasgow Koma Skalası (Teasdale ve Jennett 1974; Teasdale 2014)
+    gcsScore: {
+      id: 'gcsScore', key: 'gcs', icon: 'brain', tint: 'tertiary',
+      items: [
+        item('eye', choice(opt('e4', 4), opt('e3', 3), opt('e2', 2), opt('e1', 1))),
+        item('verbal', choice(opt('v5', 5), opt('v4', 4), opt('v3', 3), opt('v2', 2), opt('v1', 1))),
+        item('motor', choice(opt('m6', 6), opt('m5', 5), opt('m4', 4), opt('m3', 3), opt('m2', 2), opt('m1', 1)))
+      ],
+      bands: [sband('severe', 3, 8, 'danger'), sband('moderate', 9, 12, 'warning'), sband('mild', 13, 15, 'success')],
+      maxPoints: 15, threshold: null, noteCount: 5, showsSepsisWarnings: false
+    },
+    // Glasgow Sonuç Skalası (Jennett ve Bond 1975)
+    gosScore: {
+      id: 'gosScore', key: 'gos', icon: 'clipboard-list', tint: 'info',
+      items: [item('level', choice(opt('g5', 5), opt('g4', 4), opt('g3', 3), opt('g2', 2), opt('g1', 1)))],
+      bands: [sband('g1', 1, 1, 'danger'), sband('g2', 2, 2, 'danger'), sband('g3', 3, 3, 'warning'), sband('g4', 4, 4, 'info'), sband('g5', 5, 5, 'success')],
+      maxPoints: 5, threshold: null, noteCount: 4, showsSepsisWarnings: false,
+      showsPoints: false, resultLabel: 'sepsis.result.category', resultUnit: '/ 5'
+    },
+    // Ramsay sedasyon skalası (Ramsay 1974)
+    ramsayScore: {
+      id: 'ramsayScore', key: 'ramsay', icon: 'moon-star', tint: 'secondary',
+      items: [item('level', Object.assign(choice(...[1, 2, 3, 4, 5, 6].map(n => opt('r' + n, n))), { defaultIndex: 1 }))],
+      bands: [sband('r1', 1, 1, 'warning'), sband('r2', 2, 2, 'success'), sband('r3', 3, 3, 'success'), sband('r4', 4, 4, 'info'), sband('r5', 5, 5, 'warning'), sband('r6', 6, 6, 'danger')],
+      maxPoints: 6, threshold: null, noteCount: 4, showsSepsisWarnings: false,
+      showsPoints: false, resultLabel: 'sepsis.result.level', resultUnit: '/ 6'
+    },
+    // Riker Sedasyon-Ajitasyon Skalası (Riker 1999)
+    sasScore: {
+      id: 'sasScore', key: 'sas', icon: 'activity', tint: 'warning',
+      items: [item('level', Object.assign(choice(...[7, 6, 5, 4, 3, 2, 1].map(n => opt('s' + n, n))), { defaultIndex: 3 }))],
+      bands: [sband('s1', 1, 1, 'danger'), sband('s2', 2, 2, 'warning'), sband('s3', 3, 3, 'info'), sband('s4', 4, 4, 'success'), sband('s5', 5, 5, 'info'), sband('s6', 6, 6, 'warning'), sband('s7', 7, 7, 'danger')],
+      maxPoints: 7, threshold: null, noteCount: 4, showsSepsisWarnings: false,
+      showsPoints: false, resultLabel: 'sepsis.result.level', resultUnit: '/ 7'
+    },
+    // SAPS II (Le Gall 1993): 12 fizyolojik değişken + yaş + kronik hastalık + yatış tipi; ilk 24 saatin en kötü değerleri
+    saps2Score: {
+      id: 'saps2Score', key: 'saps2', icon: 'chart-column', tint: 'danger',
+      items: [
+        item('age', num(N, 60, 16, 110, 1, [br(N, 40, 0), br(40, 60, 7), br(60, 70, 12), br(70, 75, 15), br(75, 80, 16), br(80, N, 18)])),
+        item('heartRate', num('unit.perMin', 90, 0, 250, 1, [br(N, 40, 11), br(40, 70, 2), br(70, 120, 0), br(120, 160, 4), br(160, N, 7)])),
+        item('systolic', num('mmHg', 120, 0, 300, 1, [br(N, 70, 13), br(70, 100, 5), br(100, 200, 0), br(200, N, 2)])),
+        item('temperature', num('°C', 37, 25, 45, 0.1, [br(N, 39, 0), br(39, N, 3)])),
+        item('oxygenation', choice(opt('notVentilated', 0), opt('pf200', 6), opt('pf100', 9), opt('pfUnder100', 11))),
+        item('urine', choice(opt('uo1000', 0), opt('uo500', 4), opt('uoUnder500', 11))),
+        item('bun', num('mg/dL', 20, 0, 300, 1, [br(N, 28, 0), br(28, 84, 6), br(84, N, 10)])),
+        item('leukocytes', num('×10³/µL', 10, 0, 200, 0.1, [br(N, 1, 12), br(1, 20, 0), br(20, N, 3)])),
+        item('potassium', num('mmol/L', 4.2, 1, 10, 0.1, [br(N, 3, 3), br(3, 5, 0), br(5, N, 3)])),
+        item('sodium', num('mmol/L', 140, 90, 200, 1, [br(N, 125, 5), br(125, 145, 0), br(145, N, 1)])),
+        item('bicarbonate', num('mmol/L', 24, 1, 60, 1, [br(N, 15, 6), br(15, 20, 3), br(20, N, 0)])),
+        item('bilirubin', num('mg/dL', 0.8, 0, 50, 0.1, [br(N, 4, 0), br(4, 6, 4), br(6, N, 9)])),
+        item('gcs', num(N, 15, 3, 15, 1, [br(N, 6, 26), br(6, 9, 13), br(9, 11, 7), br(11, 14, 5), br(14, N, 0)])),
+        item('chronic', choice(opt('none', 0), opt('metastatic', 9), opt('hematologic', 10), opt('aids', 17))),
+        item('admission', choice(opt('scheduledSurgical', 0), opt('medical', 6), opt('unscheduledSurgical', 8)))
+      ],
+      bands: [sband('m10', 0, 29, 'success'), sband('m25', 30, 40, 'info'), sband('m50', 41, 51, 'warning'), sband('m100', 52, 163, 'danger')],
+      maxPoints: 163, threshold: null, noteCount: 5, logic: 'saps2', showsSepsisWarnings: false, showsPoints: true
+    },
+    // MODS (Marshall 1995): altı organ sistemi × 0–4; kreatinin ve bilirubin mg/dL girilir, µmol/L'ye çevrilerek puanlanır
+    modsScore: {
+      id: 'modsScore', key: 'mods', icon: 'layers', tint: 'danger',
+      items: [
+        item('pf', num('mmHg', 350, 20, 700, 5, [])),
+        item('creatinine', num('mg/dL', 0.9, 0, 20, 0.1, [])),
+        item('bilirubin', num('mg/dL', 0.8, 0, 50, 0.1, [])),
+        item('heartRate', num('unit.perMin', 80, 20, 250, 1, [])),
+        item('cvp', num('mmHg', 8, 0, 40, 1, [])),
+        item('map', num('mmHg', 80, 20, 200, 1, [])),
+        item('platelets', num('×10³/µL', 200, 0, 1000, 1, [])),
+        item('gcs', num(N, 15, 3, 15, 1, []))
+      ],
+      bands: [sband('b0', 0, 8, 'success'), sband('b9', 9, 12, 'info'), sband('b13', 13, 16, 'warning'), sband('b17', 17, 20, 'danger'), sband('b21', 21, 24, 'danger')],
+      maxPoints: 24, threshold: null, noteCount: 5, logic: 'mods', showsSepsisWarnings: false, showsPoints: true
+    },
+    // RIFLE (ADQI, Bellomo 2004): kreatinin/GFR ve idrar çıkışı ölçütlerinden daha ağır olanı; Loss/ESKD süreye göre
+    rifleScore: {
+      id: 'rifleScore', key: 'rifle', icon: 'bean', tint: 'danger',
+      items: [
+        item('creatinine', choice(opt('crNone', 0), opt('crRisk', 1), opt('crInjury', 2), opt('crFailure', 3))),
+        item('urine', choice(opt('uoNone', 0), opt('uoRisk', 1), opt('uoInjury', 2), opt('uoFailure', 3))),
+        item('outcome', choice(opt('outNone', 0), opt('outLoss', 4), opt('outEskd', 5)))
+      ],
+      bands: [sband('none', 0, 0, 'success'), sband('risk', 1, 1, 'info'), sband('injury', 2, 2, 'warning'), sband('failure', 3, 3, 'danger'), sband('loss', 4, 4, 'danger'), sband('eskd', 5, 5, 'danger')],
+      maxPoints: 5, threshold: null, noteCount: 4, logic: 'max', showsSepsisWarnings: false,
+      resultLabel: 'sepsis.result.class', resultUnit: '', valueKeys: true
+    },
+    // AKIN (Mehta 2007): 48 saat içinde; kreatinin ve idrar çıkışı ölçütlerinden daha ağır olanı
+    akinScore: {
+      id: 'akinScore', key: 'akin', icon: 'bean', tint: 'warning',
+      items: [
+        item('creatinine', choice(opt('crNone', 0), opt('cr1', 1), opt('cr2', 2), opt('cr3', 3))),
+        item('urine', choice(opt('uoNone', 0), opt('uo1', 1), opt('uo2', 2), opt('uo3', 3)))
+      ],
+      bands: [sband('none', 0, 0, 'success'), sband('s1', 1, 1, 'info'), sband('s2', 2, 2, 'warning'), sband('s3', 3, 3, 'danger')],
+      maxPoints: 3, threshold: null, noteCount: 4, logic: 'max', showsSepsisWarnings: false,
+      resultLabel: 'sepsis.result.stage', resultUnit: '', valueKeys: true
+    },
+    // Mehran kontrast nefropatisi risk skoru (Mehran 2004)
+    mehranScore: {
+      id: 'mehranScore', key: 'mehran', icon: 'test-tube', tint: 'info',
+      items: [
+        item('hypotension', toggle(5)), item('iabp', toggle(5)), item('chf', toggle(5)), item('age', toggle(4)),
+        item('anemia', toggle(3)), item('diabetes', toggle(3)),
+        item('contrast', num('mL', 0, 0, 1500, 10, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(n => br(n === 0 ? N : n * 100, n === 14 ? N : (n + 1) * 100, n)))),
+        item('renal', choice(opt('renalNone', 0), opt('creatinine', 4), opt('egfr4060', 2), opt('egfr2040', 4), opt('egfrUnder20', 6)))
+      ],
+      bands: [sband('low', 0, 5, 'success'), sband('moderate', 6, 10, 'info'), sband('high', 11, 15, 'warning'), sband('veryHigh', 16, 60, 'danger')],
+      maxPoints: 45, threshold: null, noteCount: 4, showsSepsisWarnings: false
+    },
+    // GLIM malnütrisyon tanı ölçütleri (Cederholm 2019): ≥1 fenotipik + ≥1 etiyolojik ölçüt; evre fenotipik ölçütlerin şiddetine göre
+    glimCriteria: {
+      id: 'glimCriteria', key: 'glim', icon: 'utensils', tint: 'success',
+      items: [
+        item('weightLoss', choice(opt('wlNone', 0), opt('wlModerate', 1), opt('wlSevere', 2))),
+        item('bmi', choice(opt('bmiNone', 0), opt('bmiModerate', 1), opt('bmiSevere', 2))),
+        item('muscle', choice(opt('mmNone', 0), opt('mmModerate', 1), opt('mmSevere', 2))),
+        item('intake', toggle(0)), item('inflammation', toggle(0))
+      ],
+      bands: [sband('none', 0, 0, 'success'), sband('incomplete', 1, 1, 'info'), sband('stage1', 2, 2, 'warning'), sband('stage2', 3, 3, 'danger')],
+      maxPoints: 3, threshold: null, noteCount: 4, logic: 'glim', showsSepsisWarnings: false,
+      resultLabel: 'sepsis.result.assessment', resultUnit: '', valueKeys: true
+
     }
   };
   for (const s of Object.values(SCORES)) {
     s.logic = s.logic || 'sum';
     if (s.showsSepsisWarnings === undefined) s.showsSepsisWarnings = true;
-    s.showsPoints = s.logic === 'sum';
+    if (s.showsPoints === undefined) s.showsPoints = s.logic === 'sum';
     s.bandFor = total => s.bands.find(b => inRange(b.range, total)) || s.bands[s.bands.length - 1];
   }
   for (const a of Object.values(AIRWAY)) {
@@ -638,8 +816,7 @@
     entry('macocha', 'bed-double', 'danger', 'scores', 'macochaScore'),
     entry('flacc', 'baby', 'pink', 'scores', 'flaccScore'),
     entry('tubeSize', 'lungs', 'success', 'airway', null),
-    entry('tidalVolume', 'wind', 'accentSoft', 'airway', null),
-    entry('apfel', 'list-ordered', 'tertiary', 'scores', null)
+    entry('tidalVolume', 'wind', 'accentSoft', 'airway', null)
   ];
   AA.ANESTHESIA_ORDER = ['infusion', 'emergency', 'neuromuscular', 'vasoactive', 'fluids', 'airway', 'renal', 'sepsis', 'scores', 'electrolyte', 'bloodGas'];
 
@@ -670,6 +847,21 @@
     entry('cfs', 'footprints', 'info', 'sepsis', 'clinicalFrailtyScale'),
     entry('mnutric', 'utensils', 'success', 'sepsis', 'mNutricScore'),
     entry('charlson', 'clipboard-list', 'tertiary', 'sepsis', 'charlsonIndex'),
+    entry('gcs', 'brain', 'tertiary', 'sepsis', 'gcsScore'),
+    entry('gos', 'clipboard-list', 'info', 'sepsis', 'gosScore'),
+    entry('ramsay', 'moon-star', 'secondary', 'sepsis', 'ramsayScore'),
+    entry('sas', 'activity', 'warning', 'sepsis', 'sasScore'),
+    entry('saps2', 'chart-column', 'danger', 'sepsis', 'saps2Score'),
+    entry('mods', 'layers', 'danger', 'sepsis', 'modsScore'),
+    entry('rifle', 'bean', 'danger', 'sepsis', 'rifleScore'),
+    entry('akin', 'bean', 'warning', 'sepsis', 'akinScore'),
+    entry('mehran', 'test-tube', 'info', 'sepsis', 'mehranScore'),
+    entry('glim', 'utensils', 'success', 'sepsis', 'glimCriteria'),
+    entry('aldrete', 'bed-double', 'success', 'sepsis', 'aldreteScore'),
+    entry('apfel', 'list-ordered', 'tertiary', 'sepsis', 'apfelScore'),
+    entry('asa', 'clipboard-check', 'info', 'sepsis', 'asaClass'),
+    entry('bromage', 'footprints', 'secondary', 'sepsis', 'bromageScore'),
+    entry('sarcf', 'person-standing', 'warning', 'sepsis', 'sarcFScore'),
     entry('icuVentilation', 'lungs', 'info', 'airway', null),
     entry('bloodgas', 'lungs', 'tertiary', 'bloodGas', 'bloodGasAnalysis'),
     entry('hyponatremia', 'droplets', 'blue', 'electrolyte', 'hyponatremiaCorrection'),

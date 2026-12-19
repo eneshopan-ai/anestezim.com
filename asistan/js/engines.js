@@ -446,7 +446,7 @@
   // ================================================================ Parametre tabanlı skorlar
   const bracketContains = (b, v) => !(b.lower != null && v < b.lower) && !(b.upper != null && v >= b.upper);
   const ParameterScoreEngine = {
-    defaultValue(item) { return item.input.type === 'numeric' ? item.input.defaultValue : 0; },
+    defaultValue(item) { return item.input.type === 'numeric' ? item.input.defaultValue : (item.input.defaultIndex || 0); },
     points(item, value) {
       const inp = item.input;
       if (inp.type === 'numeric') { const b = inp.brackets.find(x => bracketContains(x, value)); return b ? b.points : 0; }
@@ -464,6 +464,10 @@
       }
       if (score.logic === 'camICU') return ParameterScoreEngine.camICU(score, values, itemPoints);
       if (score.logic === 'preDeliric') return ParameterScoreEngine.preDeliric(score, values, itemPoints);
+      if (score.logic === 'saps2') return ParameterScoreEngine.saps2(score, values, itemPoints, total);
+      if (score.logic === 'mods') return ParameterScoreEngine.mods(score, values, itemPoints);
+      if (score.logic === 'max') return ParameterScoreEngine.maxGrade(score, values, itemPoints);
+      if (score.logic === 'glim') return ParameterScoreEngine.glim(score, values, itemPoints);
 
       const band = score.bandFor(total);
       const above = score.threshold != null ? total >= score.threshold : false;
@@ -493,6 +497,59 @@
       r.push(W(0, T('sepsis.warn.trend.title'), T('sepsis.warn.trend.message')));
       const total = Object.values(itemPoints).reduce((a, b) => a + b, 0);
       return { total, itemPoints, bandKey: key, isAboveThreshold: key === 'positive', singleParameterAlert: false, warnings: bySeverity(r), percent: null, algorithmicResultKey: key };
+    },
+
+    /** Ortak sonuç paketi (yalnızca eğilim uyarısı) — eklenen skorlar için. */
+    plain(score, total, itemPoints, extra) {
+      const band = score.bandFor(total);
+      const r = [W(0, T('sepsis.warn.trend.title'), T('sepsis.warn.trend.message'))];
+      return Object.assign({ total, itemPoints, bandKey: band ? band.key : null, isAboveThreshold: false, singleParameterAlert: false, warnings: bySeverity(r), percent: null, algorithmicResultKey: null }, extra || {});
+    },
+
+    /** SAPS II (Le Gall 1993): toplam puan + hastane mortalitesi.
+     *  logit = −7,7631 + 0,0737 × SAPS II + 0,9971 × ln(SAPS II + 1); olasılık = e^logit / (1 + e^logit). */
+    saps2(score, values, itemPoints, total) {
+      const logit = -7.7631 + 0.0737 * total + 0.9971 * Math.log(total + 1);
+      const percent = 100 / (1 + Math.exp(-logit));
+      return ParameterScoreEngine.plain(score, total, itemPoints, { percent, extraKey: 'sepsis.saps2.mortality', extraParams: { percent: Fmt.decimal(percent, 1) } });
+    },
+
+    /** MODS (Marshall 1995). Kreatinin (×88,4) ve bilirubin (×17,1) µmol/L'ye çevrilir;
+     *  basınca göre düzeltilmiş kalp hızı (PAR) = KH × SVB / OAB. Aralık sınırları yayındaki gibi "≤" ile uygulanır. */
+    mods(score, values, itemPoints) {
+      const v = k => { const x = values[k]; if (x != null) return x; const it = score.items.find(i => i.key === k); return it ? it.input.defaultValue : 0; };
+      const grade = (x, cuts) => { let p = 0; for (const c of cuts) if (x > c) p++; return p; };   // cuts artan; her aşılan sınır +1
+      const gradeDown = (x, cuts) => { let p = 0; for (const c of cuts) if (x <= c) p++; return p; }; // cuts azalan; ≤ sınır +1
+      const pf = v('pf'), cr = v('creatinine') * 88.4, bili = v('bilirubin') * 17.1;
+      const map = v('map'), par = map > 0 ? v('heartRate') * v('cvp') / map : 0;
+      const plt = v('platelets'), gcs = v('gcs');
+      const pts = {
+        pf: gradeDown(pf, [300, 225, 150, 75]),
+        creatinine: grade(cr, [100, 200, 350, 500]),
+        bilirubin: grade(bili, [20, 60, 120, 240]),
+        heartRate: grade(par, [10, 15, 20, 30]), cvp: 0, map: 0,
+        platelets: gradeDown(plt, [120, 80, 50, 20]),
+        gcs: gcs >= 15 ? 0 : gcs >= 13 ? 1 : gcs >= 10 ? 2 : gcs >= 7 ? 3 : 4
+      };
+      const total = Object.values(pts).reduce((a, b) => a + b, 0);
+      return ParameterScoreEngine.plain(score, total, pts, { extraKey: 'sepsis.mods.derived', extraParams: {
+        cr: Fmt.decimal(cr, 0), bili: Fmt.decimal(bili, 0), par: Fmt.decimal(par, 1) } });
+    },
+
+    /** RIFLE / AKIN: kreatinin ve idrar ölçütlerinden en ağır olanı sınıfı belirler. */
+    maxGrade(score, values, itemPoints) {
+      const total = Math.max(0, ...Object.values(itemPoints));
+      return ParameterScoreEngine.plain(score, total, itemPoints);
+    },
+
+    /** GLIM (Cederholm 2019): ≥1 fenotipik + ≥1 etiyolojik ölçüt → malnütrisyon;
+     *  herhangi bir fenotipik ölçüt ağır eşikteyse evre 2, değilse evre 1. total: 0 yok, 1 eksik, 2 evre 1, 3 evre 2. */
+    glim(score, values, itemPoints) {
+      const ph = ['weightLoss', 'bmi', 'muscle'].map(k => Math.trunc(values[k] || 0));
+      const anyPh = ph.some(x => x > 0), severe = ph.some(x => x >= 2);
+      const anyEt = (values.intake || 0) > 0 || (values.inflammation || 0) > 0;
+      const total = anyPh && anyEt ? (severe ? 3 : 2) : (anyPh || anyEt) ? 1 : 0;
+      return ParameterScoreEngine.plain(score, total, itemPoints);
     },
 
     /** PRE-DELIRIC (van den Boogaard 2012) — yayınlanan regresyon katsayıları. */
