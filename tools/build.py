@@ -468,6 +468,9 @@ def nav_dd(root, current=None):
                    f'{" aria-current=\"page\"" if on else ""}>{E(sec["title"])}{icon("chevron-down", "ic ndd-c")}</a>{panel}</li>')
     return '\n'.join(out)
 
+# Bantta eşit boyutlu karolara sığmayan uzun başlıkların kısa adları (tam ad aria-label/title'da kalır)
+HBAR_SHORT = {'blok-zamanlama': 'Blok Zamanlama', 'kanama-tolerans': 'Kanama Toleransı', 'ybu-kalori-protein': 'YBÜ Kalori-Protein'}
+
 def hbar(root, current=None):
     """Başlık bandı (2026-12-19, Enes): sitedeki tüm başlıklar üst menünün hemen altında yan yana, sığmazsa alt satıra
     sarar. Eski sol 'Ana başlıklar' listesinin ve üst menü bağlantılarının yerini alır (ana sayfa ve bölüm sayfaları).
@@ -477,8 +480,10 @@ def hbar(root, current=None):
     for sl, sec in top_sections():
         on = current == sl or (current in SECTIONS and SECTIONS[current].get('parent') == sl)
         f = fly(sl, sec, root)
-        lis.append(f'<li class="hb {sec["key"]}"><a class="hb-t" href="{main_href(sl, sec, root)}"{" aria-current=\"page\"" if on else ""}>'
-                   f'<span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span>'
+        short = HBAR_SHORT.get(sl)
+        lab = f' aria-label="{E(sec["title"])}" title="{E(sec["title"])}"' if short else ''
+        lis.append(f'<li class="hb {sec["key"]}"><a class="hb-t" href="{main_href(sl, sec, root)}"{lab}{" aria-current=\"page\"" if on else ""}>'
+                   f'<span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(short or sec["title"])}</span>'
                    f'{icon("chevron-down", "ic hb-c") if f else ""}</a>{f}</li>')
     for h, l, ic, k in ((f'{root}kilavuzlar/', 'Kılavuzlar', 'book-open', 'kilavuzlar'), (f'{home}#hakkinda', 'Hakkında', 'user', None),
                         (f'{root}iletisim/', 'İletişim', 'mail', 'iletisim')):
