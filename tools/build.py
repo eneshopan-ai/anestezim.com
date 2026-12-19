@@ -13,6 +13,8 @@ DATA = (ROOT / 'asistan/js/data.js').read_text(encoding='utf-8')
 UI = json.loads((ROOT / 'asistan/i18n/tr.json').read_text(encoding='utf-8'))['ui']
 _ic = (ROOT / 'asistan/js/icons.js').read_text(encoding='utf-8')
 ICONS = json.loads(_ic[_ic.index('{'):_ic.rindex('}') + 1])
+# Lucide (ISC) — asistan/js/icons.js'te olmayan, yalnız site kabuğunda kullanılan ikonlar
+ICONS.setdefault('mail', '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>')
 E = html.escape
 
 def icon(name, cls='ic'):
@@ -466,7 +468,34 @@ def nav_dd(root, current=None):
                    f'{" aria-current=\"page\"" if on else ""}>{E(sec["title"])}{icon("chevron-down", "ic ndd-c")}</a>{panel}</li>')
     return '\n'.join(out)
 
-def nav(root, current=None):
+def hbar(root, current=None):
+    """Başlık bandı (2026-12-19, Enes): sitedeki tüm başlıklar üst menünün hemen altında yan yana, sığmazsa alt satıra
+    sarar. Eski sol 'Ana başlıklar' listesinin ve üst menü bağlantılarının yerini alır (ana sayfa ve bölüm sayfaları).
+    Paneli olan başlıklar masaüstünde fareyle, dokunmatikte dokununca kategori + araç panelini (fly) açar."""
+    home = root or './'
+    lis = []
+    for sl, sec in top_sections():
+        on = current == sl or (current in SECTIONS and SECTIONS[current].get('parent') == sl)
+        f = fly(sl, sec, root)
+        lis.append(f'<li class="hb {sec["key"]}"><a class="hb-t" href="{main_href(sl, sec, root)}"{" aria-current=\"page\"" if on else ""}>'
+                   f'<span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span>'
+                   f'{icon("chevron-down", "ic hb-c") if f else ""}</a>{f}</li>')
+    for h, l, ic, k in ((f'{root}kilavuzlar/', 'Kılavuzlar', 'book-open', 'kilavuzlar'), (f'{home}#hakkinda', 'Hakkında', 'user', None),
+                        (f'{root}iletisim/', 'İletişim', 'mail', 'iletisim')):
+        lis.append(f'<li class="hb site"><a class="hb-t" href="{h}"{" aria-current=\"page\"" if k and k == current else ""}>'
+                   f'<span class="sd">{icon(ic)}</span><span class="nm">{l}</span></a></li>')
+    return f'''<nav class="hbar" aria-label="Ana başlıklar">
+  <div class="container">
+    <ul>
+      {chr(10).join(lis)}
+    </ul>
+    <div class="hb-panel" hidden></div>
+  </div>
+</nav>
+'''
+
+def nav(root, current=None, bar=False):
+    """bar=True: başlıklar bantta (hbar) olduğundan üst menü yalnız logo, tema ve aramadan oluşur (çift gösterim yok)."""
     home = root or './'
     # 'Hesaplayıcılar' sekmesi Enes'in isteğiyle kaldırıldı (2026-12-18); /anestezi/ adresi ve sol liste duruyor.
     items = [(f'{root}kilavuzlar/', 'Kılavuzlar', 'kilavuzlar'),
@@ -478,15 +507,15 @@ def nav(root, current=None):
     return f'''<nav class="nav" aria-label="Ana menü" data-open="false">
   <div class="container">
     <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span class="bt"><span>Anestezim<b>.com</b></span><small>Dr. Enes Hopan</small></span></a>
-    <ul id="menu">
+    {'' if bar else f'''<ul id="menu">
 {lis}
-    </ul>
+    </ul>'''}
     <button class="theme-btn" type="button" data-theme-toggle aria-label="Temayı değiştir" title="Açık / Koyu tema">{moon}{sun}</button>
     <button class="search-btn" type="button" data-search-open aria-label="Sitede ara">{icon("search")}<span class="lbl">Ara</span><kbd data-kbd hidden>Ctrl K</kbd></button>
-    <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç">{icon("list")}</button>
+    {'' if bar else f'<button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç">{icon("list")}</button>'}
   </div>
 </nav>
-'''
+''' + (hbar(root, current) if bar else '')
 
 def footer(root):
     home = root or './'
@@ -584,29 +613,23 @@ def section_page(slug, s):
     def cats(sec):
         return ''.join(f'<li><a href="#{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">{E(t("category." + c))}<em>{sum(1 for x in es if x["calc"])}</em></a></li>'
                        for c, es in sec['groups'] if any(x['calc'] for x in es))
-    def kid_link(k, href):
+    def kid_link(k):
         ks = SECTIONS[k]
-        return (f'<li class="kid {ks["key"]}"><a href="{href}"{" aria-current=\"page\" class=\"on\"" if k == slug else ""}>'
-                f'<span class="kd">{icon(ks["icon"])}</span>{E(ks["title"])}<em>{len(ks["ready"])}</em></a></li>')
-    def main_item(sl, sec):
-        on = sl == slug
-        sub = ''
-        if on and (len(s['groups']) > 1 or kids(sl)):
-            sub = ('<ul class="sub" aria-label="Bu bölümdeki kategoriler ve alt başlıklar">' + (cats(s) if len(s['groups']) > 1 else '')
-                   + ''.join(kid_link(k, f'{root}{k}/') for k in kids(sl)) + '</ul>')
-        elif s.get('parent') == sl:
-            sub = ('<ul class="sub" aria-label="Alt başlıklar">' + ''.join(kid_link(k, '#icerik' if k == slug else f'{root}{k}/') for k in kids(sl))
-                   + (cats(s) if len(s['groups']) > 1 else '') + '</ul>')
-        return (f'<li class="{sec["key"]}"><a class="main" href="{"#icerik" if on else main_href(sl, sec, root)}"{" aria-current=\"page\"" if on else ""}>'
-                f'<span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{row_count(sl)}</em></a>{sub}{"" if on else fly(sl, sec, root)}</li>')
-    side = '\n'.join(main_item(sl, sec) for sl, sec in top_sections())
+        return (f'<li class="kid {ks["key"]}"><a href="{"#icerik" if k == slug else root + k + "/"}"{" aria-current=\"page\" class=\"on\"" if k == slug else ""}>'
+                f'{icon(ks["icon"])}{E(ks["title"])}<em>{len(ks["ready"])}</em></a></li>')
+    # Bölüm içi kısayollar (eski sol listenin alt satırları): kategoriler ve alt başlıklar, içerik üstünde yatay çipler
+    owner = s.get('parent') or slug
+    chips = (cats(s) if len(s['groups']) > 1 else '') + ''.join(kid_link(k) for k in kids(owner))
+    if s.get('parent'):
+        chips = kid_link(owner).replace(' class="kid', ' class="kid up', 1) + chips
+    sec_nav = f'<ul class="sec-cats" aria-label="Bu bölümdeki kategoriler ve alt başlıklar">{chips}</ul>' if chips else ''
     groups = '\n'.join(f'''<div class="group" id="{SLUG[c]}" style="--c:{COL[c][0]};--cs:{COL[c][1]}">
         <div class="group-h"><span class="gi">{icon(CAT_ICONS.get(c, "circle-dot"))}</span><h2>{E(t("category." + c))}</h2><span>{len(res)} araç</span></div>
         <div class="tools">{"".join(tool_card(x, root) for x in res)}</div>
       </div>''' for c, es in s['groups'] if (res := [x for x in es if x['calc']]))
     k = s['key']
     konular = ''
-    return head(f"{s['title']} — Anestezim", s['lead'], root, slug + '/') + nav(root, slug) + f'''
+    return head(f"{s['title']} — Anestezim", s['lead'], root, slug + '/') + nav(root, slug, bar=True) + f'''
 <main id="icerik">
 <header class="page-hero {k}">
   <div class="mesh" aria-hidden="true"></div>
@@ -626,15 +649,10 @@ def section_page(slug, s):
   </div>
 </header>
 
-<section aria-labelledby="dizin-baslik" style="--c:var(--{k}-ink)">
-  <div class="container directory">
-    <aside class="side" aria-label="Ana başlıklar">
-      <h2 id="dizin-baslik">Ana başlıklar</h2>
-      <ul>
-{side}
-      </ul>
-    </aside>
+<section aria-label="{E(s["title"])} araçları" style="--c:var(--{k}-ink)">
+  <div class="container">
     <div>
+      {sec_nav}
       <div class="filter">
         {icon("search")}
         <label class="sr-only" for="q">{E(s["title"])} araçlarında ara</label>
@@ -711,14 +729,11 @@ def home_page():
 
     vc, vcs = COL['vasoactive']
     ic, ics = COL['infusion']
-    side_items = ''.join(f'<li class="{sec["key"]}"><a class="main" href="{main_href(sl, sec, root)}"><span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(sec["title"])}</span><em>{row_count(sl)}</em></a>{fly(sl, sec, root)}</li>' for sl, sec in top_sections() if sl not in NAV_DD)
-    home_side = f'<aside class="side" aria-label="Ana başlıklar"><h2>Ana başlıklar</h2><ul>{side_items}</ul></aside>'
-    return head('Anestezim — Anestezi ve Yoğun Bakım', 'Anestezi ve yoğun bakım için hesaplayıcılar, skorlar, hasta bilgilendirme ve mesleki yazılar.', root, '') + nav(root) + f'''
+    return head('Anestezim — Anestezi ve Yoğun Bakım', 'Anestezi ve yoğun bakım için hesaplayıcılar, skorlar, hasta bilgilendirme ve mesleki yazılar.', root, '') + nav(root, bar=True) + f'''
 <main id="icerik">
 <header class="hero">
   <div class="mesh" aria-hidden="true"></div>
-  <div class="container directory home-dir">
-    {home_side}
+  <div class="container">
     <div class="hero-grid">
     <div class="reveal">
       <span class="pill"><i>{len(unique)}</i>hesaplayıcı tek yerde</span>
