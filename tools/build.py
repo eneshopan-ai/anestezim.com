@@ -62,6 +62,10 @@ SECTIONS = {
                            lead='Hastanın kullandığı antikoagülan ya da antiagregan ilaca göre EVET/HAYIR ve en erken tarih-saat.', topics=None),
     'rejyonel': dict(key='anes', hub='anesthesia', title='Rejyonel Anestezi', icon='syringe', srcs=[],
                      lead='Antitrombotik ilaç alan hastada blok zamanlaması, lokal anestezik doz hesabı ve LAST protokolü.', topics=None),
+    # Blok Atlası: eneshopan-ai/claude-i-in (blok-atlasi/) React PWA'sı; kaynak tools/blok-atlasi/, derleme tools/build-blok-atlasi.sh → /blok-atlasi/.
+    # build.py bu sayfayı üretmez; yalnızca sol liste, menü, arama ve site haritasına ekler.
+    'blok-atlasi': dict(key='anes', hub='anesthesia', title='Blok Atlası', icon='scan', srcs=[], direct=True,
+                        lead='37 ultrason rehberli rejyonel blok için Türkçe, aranabilir NYSORA rehberi; günün sorusu ve literatür notları.', topics=None),
     'intraoperatif-sivi': dict(key='anes', hub='anesthesia', title='İntraoperatif Sıvı Hesabı', icon='droplets',
                                srcs=[('ANESTHESIA_CATALOG', 'ANESTHESIA_ORDER')], only={'ivFluid'},
                                lead='4-2-1 kuralına göre idame sıvı, açlık defisiti ve cerrahi alan kaybı.', topics=None),
@@ -92,6 +96,9 @@ UI.update({
     'catalog.blokZamanlama.title': 'Kan sulandırıcıya göre Spinal veya blok yapalım mı?',
     'catalog.blokZamanlama.subtitle': 'Spinal, epidural, kateter ve blok için EVET/HAYIR · en erken tarih ve saat',
     'catalog.blokZamanlama.keywords': 'antikoagülan antiagregan antitrombotik doak apiksaban rivaroksaban dabigatran enoksaparin dmah heparin varfarin aspirin klopidogrel spinal epidural nöroaksiyel kateter blok zamanlama esaic esra rejyonel',
+    'catalog.blokAtlasi.title': 'Blok Atlası',
+    'catalog.blokAtlasi.subtitle': '37 rejyonel blok · NYSORA sayfalarına Türkçe giriş · günün sorusu',
+    'catalog.blokAtlasi.keywords': 'blok atlası nysora ultrason usg rejyonel periferik sinir blok interskalen supraklavikuler aksiller femoral siyatik popliteal adduktor tap esp erector spinae pec serratus quadratus lumborum sono-anatomi',
     'catalog.lastProtocol.title': 'LAST protokolü',
     'catalog.lastProtocol.subtitle': 'Lokal anestezik sistemik toksisitesi · lipid emülsiyonu dozları',
     'catalog.lastProtocol.keywords': 'last lokal anestezik sistemik toksisite lipid emülsiyonu asra nöbet kardiyak arrest rejyonel',
@@ -113,9 +120,11 @@ EXTRA = {'anes:Kan sulandırıcıya göre Spinal veya blok yapalım mı?': [('re
     'anes:Rejyonel Anestezi': [('regional', [
     dict(id='lokalDoz', icon='syringe', cat='regional', calc='lokalDoz', href='rejyonel/lokal-anestezik-doz/'),
     dict(id='lastProtocol', icon='siren', cat='regional', calc='lastProtocol', href='rejyonel/last-protokolu/'),
-])], 'icu:YBÜ Kalori-Protein Hesaplama Aracı': [('nutrition', [
+])], 'anes:Blok Atlası': [('regional', [
+    dict(id='blokAtlasi', icon='scan', cat='regional', calc='blokAtlasi', href='blok-atlasi/')])],
+    'icu:YBÜ Kalori-Protein Hesaplama Aracı': [('nutrition', [
     dict(id='ybuKaloriProtein', icon='utensils', cat='nutrition', calc='ybuKaloriProtein', href='ybu-kalori-protein/')])]}
-SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'yogun-bakim', 'blok-zamanlama', 'rejyonel', 'intraoperatif-sivi', 'kanama-tolerans', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari', 'ybu-kalori-protein')}
+SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'yogun-bakim', 'blok-zamanlama', 'rejyonel', 'blok-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari', 'ybu-kalori-protein')}
 # Bu kategoriler kendi sayfalarına sahiptir (kategori bağlantısı doğrudan sayfaya gider).
 CAT_PAGE = {'ivFluid': 'intraoperatif-sivi', 'bloodLoss': 'kanama-tolerans', 'regional': 'rejyonel', 'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
 
@@ -473,7 +482,7 @@ def footer(root):
         <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span class="bt"><span>Anestezim<b>.com</b></span><small>Dr. Enes Hopan</small></span></a>
         <p>İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.</p>
       </div>
-      <div><h3>{E(SECTIONS['anestezi']['title'])}</h3><ul>{col('anestezi', 'blok-zamanlama', 'rejyonel', 'intraoperatif-sivi', 'kanama-tolerans', 'anestezi-skorlari')}</ul></div>
+      <div><h3>{E(SECTIONS['anestezi']['title'])}</h3><ul>{col('anestezi', 'blok-zamanlama', 'rejyonel', 'blok-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'anestezi-skorlari')}</ul></div>
       <div><h3>Yoğun Bakım</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}</ul></div>
       <div><h3>Site</h3><ul>
         <li><a href="{root}kilavuzlar/">Kılavuzlar</a></li>
@@ -635,7 +644,7 @@ def section_page(slug, s):
 def home_page():
     root = ''
     A, I = SECTIONS['anestezi'], SECTIONS['yogun-bakim']
-    unique = {x['calc'] for s in SECTIONS.values() for x in s['ready']}
+    unique = {x['calc'] for s in SECTIONS.values() for x in s['ready']} - {'blokAtlasi'}  # Blok Atlası hesaplayıcı değil
     cats_all = [c for c in COL if any(x['cat'] == c and x['calc'] for s in SECTIONS.values() for x in s['items'])]
 
     def area(slug):
@@ -1290,7 +1299,7 @@ if __name__ == '__main__':
         f = ROOT / p
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(txt, encoding='utf-8')
-    urls = [''] + sorted(p[:-10] for p in out if p not in ('index.html', '404.html') and p.endswith('index.html'))
+    urls = [''] + sorted([p[:-10] for p in out if p not in ('index.html', '404.html') and p.endswith('index.html')] + ['blok-atlasi/'])
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
          '\n'.join(f'  <url><loc>https://anestezim.com/{u}</loc></url>' for u in urls) + '\n</urlset>\n'
     (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
