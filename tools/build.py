@@ -465,6 +465,8 @@ SEO = {
                                    'Lokal anestezik sistemik toksisitesi (LAST) protokolü: tanı, nöbet ve aritmi yönetimi, %20 lipid emülsiyonu dozları (ASRA 2020, Association of Anaesthetists 2023, ERC 2025, AHA 2025), izlem ve bildirim; kaynaklı.'),
     'kilavuzlar/erc-2025-als/': ('ERC 2025 Erişkin İleri Yaşam Desteği (ALS) Kılavuzu: Türkçe Özet ve Algoritma — Anestezim',
                                  'ERC 2025 erişkin ileri yaşam desteği kılavuzunun Türkçe özeti: ALS algoritması, adrenalin ve amiodaron dozları, defibrilasyon, havayolu, 4H–4T, periarrest taşiaritmi ve bradikardi tabloları; kaynaklı.'),
+    'kilavuzlar/pediatrik-intraoperatif-arrest/': ('Pediatrik İntraoperatif Kardiyak Arrest Algoritması (AHA 2025, ERC 2025, PeRLS) — Anestezim',
+                                                   'Pediatrik intraoperatif kardiyak arrest yönetimi: AHA 2025 PALS, ERC 2025 PLS ve PeRLS 2025 temelinde algoritma, KPR hedefleri, adrenalin/amiodaron ve defibrilasyon dozları, ameliyathane nedenleri ve ROSC bakımı.'),
     'intraoperatif-sivi/': ('İntraoperatif Sıvı Hesabı: İdame Sıvı ve Açık Kaybı — Anestezim',
                             '4-2-1 kuralına göre saatlik idame sıvı, açlık defisiti ve cerrahi alan kaybı hesaplayıcısı.'),
     'kanama-tolerans/': ('Kanama Tolerans Hesaplayıcı: İzin Verilen Kan Kaybı — Anestezim',
@@ -496,6 +498,8 @@ SEO_EN = {
                                    'Local anaesthetic systemic toxicity (LAST) protocol: recognition, seizure and arrhythmia management, 20% lipid emulsion doses (ASRA 2020, Association of Anaesthetists 2023, ERC 2025, AHA 2025), monitoring and reporting; with references.'),
     'kilavuzlar/erc-2025-als/': ('ERC 2025 Adult Advanced Life Support (ALS) Guideline: Summary and Algorithm — Anestezim',
                                  'Summary of the ERC 2025 adult advanced life support guideline: ALS algorithm, adrenaline and amiodarone doses, defibrillation, airway, 4 Hs and 4 Ts, peri-arrest tachyarrhythmia and bradycardia tables; with reference.'),
+    'kilavuzlar/pediatrik-intraoperatif-arrest/': ('Paediatric Intraoperative Cardiac Arrest Algorithm (AHA 2025, ERC 2025, PeRLS) — Anestezim',
+                                                   'Paediatric intraoperative cardiac arrest management based on AHA 2025 PALS, ERC 2025 PLS and PeRLS 2025: crisis algorithm, CPR targets, adrenaline/amiodarone and defibrillation doses, operating room causes and post-ROSC care.'),
     'intraoperatif-sivi/': ('Intraoperative Fluid Calculator: Maintenance and Deficit — Anestezim',
                             'Hourly maintenance fluid, fasting deficit and surgical losses by the 4-2-1 rule.'),
     'kanama-tolerans/': ('Allowable Blood Loss Calculator — Anestezim',
@@ -1478,7 +1482,8 @@ def _lt(s):
 # Kılavuzlar ve Algoritmalar altındaki ayrıntılı sayfalar (açılır panel, ☰ menü): (adres, TR, EN)
 KIL_SAYFALAR = [('last-protokolu/', 'LAST Protokolü', 'LAST Protocol'),
                 ('erc-2025-als/', 'ERC 2025 İleri Yaşam Desteği', 'ERC 2025 Advanced Life Support'),
-                ('malign-hipertermi/', 'Malign Hipertermi', 'Malignant Hyperthermia')]
+                ('malign-hipertermi/', 'Malign Hipertermi', 'Malignant Hyperthermia'),
+                ('pediatrik-intraoperatif-arrest/', 'Pediatrik İntraoperatif Arrest', 'Paediatric Intraoperative Arrest')]
 
 def kil_fly(root):
     """Üst menüde ve başlık bandında Kılavuzlar ve Algoritmalar'ın açılır paneli."""
@@ -1912,6 +1917,199 @@ def mh_kilavuz_page():
 ''' + footer(root)
 
 
+def pediatrik_arrest_kilavuz_page():
+    root = '../../'
+    title = L('Pediatrik İntraoperatif Kardiyak Arrest', 'Paediatric Intraoperative Cardiac Arrest')
+    lead = L('AHA 2025 PALS, ERC 2025 PLS ve PeRLS 2025 (Perioperatif Resüsitasyon) kılavuzları temelinde ameliyathanede pediatrik kardiyak arrest yönetimi: acil adımlar, yaşa göre KPR hedefleri, ilaç ve defibrilasyon dozları, ameliyathaneye özgü geri döndürülebilir nedenler ve ROSC sonrası bakım.',
+             'Paediatric intraoperative cardiac arrest management based on AHA 2025 PALS, ERC 2025 PLS and PeRLS 2025: immediate actions, age-specific CPR targets, drug and defibrillation doses, operating room reversible causes and post-ROSC care.')
+    refs_data = [
+        ('aha2025', 'Topjian AA, Atkins DL, Atkins C, et al. Part 8: Pediatric Advanced Life Support: 2025 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. <em>Pediatrics</em> / <em>Circulation</em>. 2025.'),
+        ('erc2025', 'Van de Voorde P, Turner NM, Djakow J, et al. European Resuscitation Council Guidelines 2025: Paediatric Life Support. <em>Resuscitation</em>. 2025.'),
+        ('perls2025', 'Moitra VK, Banerjee A, Ben-Jacob TK, et al. Perioperative Resuscitation and Life Support (PeRLS): An Update. <em>Anesthesiology</em>. 2025;143(6):1453–1483.'),
+        ('spa', 'Society for Pediatric Anesthesia (SPA). Pedi Crisis 2.0: Critical Events Checklists for Pediatric Anesthesia. <em>pedsanesthesia.org</em>.'),
+        ('poca', 'Bhananker SM, Ramamoorthy C, Geiduschek JM, et al. Anesthesia-related cardiac arrest in children: update from the Pediatric Perioperative Cardiac Arrest (POCA) Registry. <em>Anesth Analg</em>. 2007;105(2):344–350.'),
+    ]
+    n_map = {k: i + 1 for i, (k, _) in enumerate(refs_data)}
+    c = lambda *ks: '<sup class="cite">' + ','.join(f'<a href="#pk{n_map[k]}">{n_map[k]}</a>' for k in ks) + '</sup>'
+    refs = ''.join(f'<li id="pk{i + 1}">{txt}</li>' for i, (_, txt) in enumerate(refs_data))
+    toc = [
+        ('ozet', L('Temel ilkeler', 'Key principles')),
+        ('algoritma', L('Kriz algoritması', 'Crisis algorithm')),
+        ('kpr', L('Yüksek kaliteli KPR', 'High-quality CPR')),
+        ('ilaclar', L('İlaçlar ve defibrilasyon', 'Drugs and defibrillation')),
+        ('nedenler', L('İntraoperatif nedenler', 'Intraoperative causes')),
+        ('ozel', L('Özel senaryolar', 'Special scenarios')),
+        ('rosc', L('ROSC sonrası bakım', 'Post-ROSC care')),
+        ('farklar', L('AHA 2025 · ERC 2025 · PeRLS', 'AHA 2025 · ERC 2025 · PeRLS')),
+        ('kaynaklar', L('Kaynaklar', 'References')),
+    ]
+    chips = ''.join(f'<a class="sss-chip" href="#{i}"><span>{E(l)}</span></a>' for i, l in toc)
+    ul = lambda xs: '<ul>' + ''.join(f'<li>{x}</li>' for x in xs) + '</ul>'
+    tbl = lambda lbl, cols, rows: (
+        f'<div class="cmp-wrap" role="region" aria-label="{E(lbl)}" tabindex="0">'
+        f'<table class="cmp n{len(cols)}"><thead><tr>'
+        + ''.join(f'<th scope="col">{E(h)}</th>' for h in cols)
+        + '</tr></thead><tbody>'
+        + ''.join('<tr>' + f'<th scope="row">{r[0]}</th>' + ''.join(f'<td data-label="{E(cols[i + 1])}">{cell}</td>' for i, cell in enumerate(r[1:])) + '</tr>' for r in rows)
+        + '</tbody></table></div>'
+    )
+    body = f'''    <div class="callout danger" role="note"><strong>{L('Klinik karar yerine geçmez · orijinal kılavuz esastır', 'Does not replace clinical judgement · follow the original guidelines')}</strong>{L('Bu sayfa, AHA 2025 PALS, ERC 2025 PLS ve PeRLS 2025 kılavuzlarının pediatrik intraoperatif kardiyak arrest için eğitim amaçlı özetidir. Uygulamada güncel kurum protokolleri ve hekimin klinik değerlendirmesi esastır.', 'This page is an educational summary of AHA 2025 PALS, ERC 2025 PLS and PeRLS 2025 for paediatric intraoperative cardiac arrest. In practice, institutional protocols and the clinician’s assessment apply.')}</div>
+    <nav class="sss-toc last-toc" aria-label="{L('Bu sayfada', 'On this page')}">{chips}</nav>
+    <div class="card prose last als">
+      <h2 id="ozet">{L('Temel ilkeler', 'Key principles')}</h2>
+      <ul class="als-key">
+        <li><b>{L('Ameliyathanede ilk 10 saniye:', 'First 10 seconds in the OR:')}</b> {L('Yardım çağırın, cerrahi ekibe haber verin, <b>volatil anesteziği 0’a kapatın</b>, <b>%100 O₂</b> verin ve endotrakeal tüp, solunum devresi ile ETCO₂’yi hemen kontrol edin.', 'Call for help, alert the surgical team, <b>turn volatile anaesthetics to 0</b>, give <b>100% O₂</b>, and immediately check the ETT, breathing circuit and ETCO₂.')}{c('perls2025', 'spa')}</li>
+        <li><b>{L('Solunum ve havayolu ilk sıradadır:', 'Airway and breathing come first:')}</b> {L('Pediatrik intraoperatif arrestlerin en sık nedeni hipoksi ve havayolu olaylarıdır (laringospazm, tüp çıkması/tıkanması, bronkospazm).', 'Hypoxia and airway events (laryngospasm, ETT displacement/obstruction, bronchospasm) are the leading cause of paediatric intraoperative arrest.')}{c('poca', 'spa')}</li>
+        <li><b>{L('Ciddi bradikardi = KPR başlat:', 'Severe bradycardia = start CPR:')}</b> {L('Oksijenasyon ve ventilasyona rağmen <b>KAH &lt;60/dk</b> ve hipoperfüzyon sürüyorsa nabızsızlığı beklemeden göğüs kompresyonu başlatın.', 'If <b>HR &lt;60/min</b> with poor perfusion persists despite oxygenation and ventilation, start chest compressions without waiting for pulselessness.')}{c('aha2025', 'erc2025')}</li>
+        <li><b>{L('Bebeklerde 2025 kompresyon tekniği:', '2025 infant compression technique:')}</b> {L('Geleneksel iki parmak tekniği artık önerilmez; <b>iki başparmakla göğsü sarma</b> (göğüs sarılamıyorsa tek el topuğu) kullanılır.', 'The traditional two-finger technique is no longer recommended; use the <b>two-thumb encircling hands</b> technique (or heel of one hand if the chest cannot be encircled).')}{c('aha2025', 'erc2025')}</li>
+        <li><b>{L('Fizyoloji rehberli KPR:', 'Physiology-guided CPR:')}</b> {L('Arter kateteri varsa diyastolik basıncı (bebek <b>≥25 mmHg</b>, çocuk <b>≥30 mmHg</b>) ve <b>ETCO₂ ≥15–20 mmHg</b> düzeyini hedefleyerek kompresyon kalitesini izleyin.', 'If an arterial line is present, target diastolic BP (infant <b>≥25 mmHg</b>, child <b>≥30 mmHg</b>) and <b>ETCO₂ ≥15–20 mmHg</b> to guide compression quality.')}{c('aha2025', 'perls2025')}</li>
+      </ul>
+
+      <h2 id="algoritma">{L('Pediatrik intraoperatif kardiyak arrest algoritması', 'Paediatric intraoperative cardiac arrest algorithm')}</h2>
+      <div class="als-flow" role="group" aria-label="{L('Pediatrik intraoperatif kardiyak arrest algoritması', 'Paediatric intraoperative cardiac arrest algorithm')}">
+        <div class="af-box af-start">{L('İntraoperatif arrest: Nabız yok VEYA KAH &lt;60/dk + hipoperfüzyon', 'Intraoperative arrest: No pulse OR HR &lt;60/min + poor perfusion')}</div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-box">{ul([
+          L('<b>Yardım çağırın</b> ve cerraha cerrahiyi durdurmasını/hemostaz sağlamasını söyleyin', '<b>Call for help</b> and alert the surgeon to pause surgery / secure haemostasis'),
+          L('<b>Volatil anestezikleri KAPATIN</b> · <b>FiO₂ %100</b> verin · ETT, devre ve ETCO₂’yi doğrulayın', '<b>Turn OFF volatile anaesthetics</b> · Give <b>100% O₂</b> · Verify ETT, circuit and ETCO₂'),
+          L('<b>Yüksek kaliteli KPR başlatın</b> (100–120/dk, ≥1/3 AP çap) · Defibrilatör pedlerini bağlayın (&lt;25 kg’da ön-arka)', '<b>Start high-quality CPR</b> (100–120/min, ≥1/3 AP depth) · Attach pads (AP if &lt;25 kg)'),
+        ])}</div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-box af-rhythm">{icon('activity')}<b>{L('Ritmi değerlendirin', 'Assess rhythm')}</b></div>
+        <div class="af-cols">
+          <div class="af-col af-shock"><h4>{L('Şoklanabilir', 'Shockable')}<small>{L('VF / nabızsız VT', 'VF / pulseless VT')}</small></h4>
+            <ol>
+              <li><b>{L('1 şok verin:', 'Deliver 1 shock:')}</b> {L('AHA 2 J/kg → 4 J/kg; ERC 4 J/kg', 'AHA 2 J/kg → 4 J/kg; ERC 4 J/kg')}</li>
+              <li><b>{L('Hemen 2 dakika KPR’ye dönün', 'Immediately resume CPR for 2 minutes')}</b></li>
+              <li>{L('<b>Adrenalin 0,01 mg/kg (10 µg/kg)</b> IV/IO (AHA: 2. şoktan sonra; ERC: 3. şoktan sonra), sonra her 3–5 dk', '<b>Adrenaline 0.01 mg/kg (10 µg/kg)</b> IV/IO (AHA: after 2nd shock; ERC: after 3rd shock), then every 3–5 min')}</li>
+              <li>{L('Refrakter VF/nVT: <b>Amiodaron 5 mg/kg</b> (maks. 300 mg) veya <b>Lidokain 1 mg/kg</b> IV/IO', 'Refractory VF/pVT: <b>Amiodarone 5 mg/kg</b> (max 300 mg) or <b>Lidocaine 1 mg/kg</b> IV/IO')}</li>
+            </ol></div>
+          <div class="af-col af-rosc"><h4>ROSC<small>{L('Spontan dolaşımın dönüşü', 'Return of spontaneous circulation')}</small></h4>
+            <p>{L('Ani ETCO₂ artışı, arter dalgası ve nabız dönüşü → Aşağıdaki <b>ROSC sonrası bakım</b> bölümüne geçin.', 'Sudden ETCO₂ rise, arterial waveform and pulse return → Move to <b>Post-ROSC care</b> below.')}</p></div>
+          <div class="af-col af-nonshock"><h4>{L('Şoklanamaz', 'Non-shockable')}<small>{L('Asistoli / NEA / Ağır bradikardi', 'Asystole / PEA / Severe bradycardia')}</small></h4>
+            <ol>
+              <li><b>{L('Adrenalin 0,01 mg/kg (10 µg/kg) IV/IO</b> en kısa sürede, sonra her 3–5 dakikada', '<b>Adrenaline 0.01 mg/kg (10 µg/kg) IV/IO</b> as soon as possible, then every 3–5 min')}</li>
+              <li><b>{L('Hemen 2 dakika KPR’ye dönün', 'Immediately resume CPR for 2 minutes')}</b></li>
+              <li>{L('İntraoperatif neden-odaklı tedavi (hipoksi, kanama, vagal, hiperkalemi, LAST, MH, pnömotoraks, emboli)', 'Treat intraoperative causes immediately (hypoxia, haemorrhage, vagal, hyperkalaemia, LAST, MH, pneumothorax, embolism)')}</li>
+            </ol></div>
+        </div>
+        <p class="af-loop">{icon('rotate-ccw')}{L('Her 2 dakikalık döngünün sonunda ritmi kontrol edin (kesinti &lt;5–10 sn). Süreç boyunca geri döndürülebilir nedenleri ve anestezik/cerrahi tetikleyicileri aktif olarak arayın.', 'Check rhythm every 2 minutes (pause &lt;5–10 s). Continuously search for and treat reversible causes and anaesthetic/surgical triggers.')}</p>
+      </div>
+      <div class="als-grid">
+        <div class="als-card"><h3>{L('Ameliyathanede KPR sırasında', 'During CPR in the OR')}</h3>{ul([
+          L('ETT varsa kompresyonu kesmeden dakikada <b>20–30 soluk (2–3 sn’de 1)</b> verin; hiperventilasyondan kaçının', 'With an ETT, compress continuously and give <b>20–30 breaths/min (1 every 2–3 s)</b>; avoid hyperventilation'),
+          L('IV yol yoksa veya yetersizse gecikmeden <b>intraosseöz (IO)</b> yol açın', 'If IV access is absent or inadequate, establish <b>intraosseous (IO)</b> access without delay'),
+          L('Prone cerrahide sırtüstü çevirme güvenli değilse <b>prone KPR</b> başlatın', 'In prone surgery, start <b>prone CPR</b> if turning supine is unsafe or delayed'),
+          L('Kompresyonu uzatmadan <b>POCUS</b> ile tamponad, pnömotoraks ve hipovolemiyi kontrol edin', 'Use <b>POCUS</b> without prolonging pauses to check for tamponade, pneumothorax and hypovolaemia'),
+        ])}</div>
+        <div class="als-card"><h3>{L('Fizyoloji ve ileri destek', 'Physiology and advanced support')}</h3>{ul([
+          L('Arter diyastolik basıncı: bebek <b>≥25 mmHg</b>, çocuk <b>≥30 mmHg</b>', 'Arterial diastolic BP: infant <b>≥25 mmHg</b>, child <b>≥30 mmHg</b>'),
+          L('<b>ETCO₂ ≥15–20 mmHg</b> hedefleyin; düşükse kompresyon derinliğini/hızını düzeltin', 'Target <b>ETCO₂ ≥15–20 mmHg</b>; if low, optimise compression depth and recoil'),
+          L('Refrakter arrestte (özellikle konjenital kalp cerrahisi/kateter) <b>ECPR</b> ekibini erken uyarın', 'Alert the <b>ECPR</b> team early in refractory arrest (especially cardiac/catheter cases)'),
+        ])}</div>
+        <div class="als-card als-ok"><h3>{L('ROSC’tan hemen sonra', 'Immediately after ROSC')}</h3>{ul([
+          L('<b>SpO₂ %94–99</b> hedefleyin; hiperoksemiden kaçının', 'Target <b>SpO₂ 94–99%</b>; avoid hyperoxia'),
+          L('<b>PaCO₂ 35–45 mmHg</b> (normokapni) sağlayın', 'Maintain normocapnia (<b>PaCO₂ 35–45 mmHg</b>)'),
+          L('Yaşa göre SKB &gt;5. persentil tutun (sıvı / vazoaktif infüzyon)', 'Maintain SBP &gt;5th percentile for age (fluids / vasoactive infusion)'),
+          L('<b>Normotermi (36–37,5 °C)</b> ve normoglisemi sağlayın; ateşi önleyin', 'Maintain <b>normothermia (36–37.5 °C)</b> and normoglycaemia; prevent fever'),
+        ])}</div>
+      </div>
+
+      <h2 id="kpr">{L('Yüksek kaliteli KPR parametreleri (AHA 2025 &amp; ERC 2025)', 'High-quality CPR metrics (AHA 2025 &amp; ERC 2025)')}</h2>
+      {tbl(L('Yaş grubuna göre pediatrik KPR parametreleri', 'Paediatric CPR parameters by age'),
+           [L('Parametre', 'Parameter'), L('Bebek (&lt;1 yaş)', 'Infant (&lt;1 year)'), L('Çocuk (1 yaş – Ergen)', 'Child (1 year – Puberty)')],
+           [
+               [L('Kompresyon tekniği', 'Compression technique'), L('<b>İki başparmakla göğsü sarma</b> (sarılamıyorsa tek el topuğu; 2 parmak tekniği önerilmez)', '<b>Two-thumb encircling</b> (if cannot encircle, heel of one hand; 2-finger no longer recommended)'), L('<b>Tek el veya iki el</b> topuğu (göğüs boyutuna göre)', '<b>One- or two-hand</b> heel technique (depending on chest size)')],
+               [L('Hız ve derinlik', 'Rate and depth'), L('<b>100–120/dk</b> · AP çapın ≥1/3’ü (~4 cm)', '<b>100–120/min</b> · ≥1/3 AP depth (~5 cm)')],
+               [L('Ventilasyon (ETT yoksa)', 'Ventilation (no ETT)'), L('<b>15:2</b> (iki kurtarıcı)', '<b>15:2</b> (two rescuers)')],
+               [L('Ventilasyon (ETT varsa)', 'Ventilation (with ETT)'), L('Kesintisiz kompresyon + <b>2–3 sn’de 1 soluk (20–30/dk)</b>; aşırı ventilasyondan kaçının', 'Continuous compressions + <b>1 breath every 2–3 s (20–30/min)</b>; avoid excessive ventilation')],
+               [L('Ped yerleşimi', 'Pad placement'), L('<b>Ön-arka (AP)</b> tercih edilir (&lt;25 kg / küçük çocuk)', '<b>Ön-arka (AP)</b> (&lt;25 kg) veya anterolateral (≥25 kg)')],
+               [L('Diyastolik KB hedefi', 'Diastolic BP target'), L('<b>≥25 mmHg</b>', '<b>≥30 mmHg</b>')],
+           ])}{c('aha2025', 'erc2025')}
+
+      <h2 id="ilaclar">{L('İlaç dozları ve defibrilasyon', 'Drug doses and defibrillation')}</h2>
+      {tbl(L('Pediatrik intraoperatif arrestte ilaçlar ve defibrilasyon', 'Drugs and defibrillation in paediatric intraoperative arrest'),
+           [L('İlaç / Girişim', 'Drug / Intervention'), L('Doz', 'Dose'), L('Zamanlama ve kritik not', 'Timing and critical note')],
+           [
+               [L('Adrenalin (IV/IO)', 'Adrenaline (IV/IO)'), L('<b>0,01 mg/kg</b> (1:10.000’likten 0,1 mL/kg; maks. 1 mg)', '<b>0.01 mg/kg</b> (0.1 mL/kg of 1:10,000; max 1 mg)'), L('Şoklanamazda <b>hemen</b>; şoklanabilirde 2. şok (AHA) veya 3. şok (ERC) sonrası; her 3–5 dk tekrarla. <b>LAST’ta ≤1 µg/kg düşük doz</b> kullanın.', 'Non-shockable: <b>immediately</b>; shockable: after 2nd (AHA) or 3rd shock (ERC); repeat q3–5 min. In <b>LAST use ≤1 µg/kg</b>.')],
+               [L('Adrenalin (ETT)', 'Adrenaline (ETT)'), L('<b>0,05–0,1 mg/kg</b> (1:1.000)', '<b>0.05–0.1 mg/kg</b> (1:1,000)'), L('Yalnızca IV/IO yol henüz yoksa geçici olarak.', 'Only while IV/IO access is being established.')],
+               [L('Defibrilasyon', 'Defibrillation'), L('AHA: <b>2 J/kg → 4 J/kg → ≥4 J/kg</b> (maks. 10 J/kg)<br>ERC: <b>4 J/kg</b> (5 şok sonrası 8 J/kg’a dek)', 'AHA: <b>2 J/kg → 4 J/kg → ≥4 J/kg</b> (max 10 J/kg)<br>ERC: <b>4 J/kg</b> (up to 8 J/kg after 5 shocks)'), L('Şok sırasında kompresyon kesintisi &lt;5 sn; hemen ardından 2 dk KPR.', 'Keep shock pause &lt;5 s; resume CPR immediately for 2 min.')],
+               [L('Amiodaron', 'Amiodarone'), L('<b>5 mg/kg IV/IO</b> bolus (maks. 300 mg)', '<b>5 mg/kg IV/IO</b> bolus (max 300 mg)'), L('Refrakter VF/nVT’de (3./5. şok sonrası); toplam 3 doza dek tekrarlanabilir.', 'For refractory VF/pVT (after 3rd/5th shock); may repeat up to 3 total doses.')],
+               [L('Lidokain', 'Lidocaine'), L('<b>1 mg/kg IV/IO</b> yükleme', '<b>1 mg/kg IV/IO</b> loading'), L('Amiodaron yoksa/alternatif olarak. <b>LAST kaynaklı arrestte KONTRENDİKEDİR.</b>', 'Alternative to amiodarone. <b>CONTRAINDICATED in LAST arrest.</b>')],
+               [L('Atropin', 'Atropine'), L('<b>0,02 mg/kg IV/IO</b> (maks. 0,5 mg çocuk; 1 mg ergen)', '<b>0.02 mg/kg IV/IO</b> (max 0.5 mg child; 1 mg adolescent)'), L('Yalnızca vagal tonus artışı / AV blok kaynaklı bradikardide; oksijenasyon ilk adımdır.', 'Only for vagal-mediated / AV-block bradycardia; oxygenation remains first-line.')],
+               [L('Kalsiyum klorür (%10)', 'Calcium chloride 10%'), L('<b>20 mg/kg (0,2 mL/kg)</b> yavaş IV/IO', '<b>20 mg/kg (0.2 mL/kg)</b> slow IV/IO'), L('Rutin değil! Hiperkalemi (EKG/perioperatif), hipokalsemi (masif transfüzyon), hipermagnezemi veya KKB toksisitesinde.', 'Not routine! Only for hyperkalaemia, hypocalcaemia (massive transfusion), hypermagnesaemia or CCB toxicity.')],
+               [L('Sodyum bikarbonat (%8,4)', 'Sodium bicarbonate 8.4%'), L('<b>1 mEq/kg (1 mL/kg)</b> yavaş IV/IO', '<b>1 mEq/kg (1 mL/kg)</b> slow IV/IO'), L('Rutin değil! Ağır metabolik asidoz (yeterli ventilasyonla), hiperkalemi veya TCA/Na-kanal blokajı toksisitesinde.', 'Not routine! Only for severe metabolic acidosis (with adequate ventilation), hyperkalaemia or TCA/Na-channel toxicity.')],
+               [L('%20 Lipid emülsiyonu (LAST)', '20% Lipid emulsion (LAST)'), L('<b>1,5 mL/kg IV bolus</b> → 0,25 mL/kg/dk infüzyon', '<b>1.5 mL/kg IV bolus</b> → 0.25 mL/kg/min infusion'), L('Lokal anestezik sistemik toksisitesinde derhal (<a href="../last-protokolu/">LAST Protokolü</a>).', 'Immediately in local anaesthetic toxicity (<a href="../last-protokolu/">LAST Protocol</a>).')],
+               [L('Dantrolen (MH)', 'Dantrolene (MH)'), L('<b>2–2,5 mg/kg IV</b> hızlı bolus (10 dk’da bir tekrarla)', '<b>2–2.5 mg/kg IV</b> rapid bolus (repeat q10 min)'), L('Malign hipertermi şüphesinde (<a href="../malign-hipertermi/">Malign Hipertermi Algoritması</a>).', 'If malignant hyperthermia suspected (<a href="../malign-hipertermi/">MH Algorithm</a>).')],
+           ])}{c('aha2025', 'erc2025', 'perls2025')}
+
+      <h2 id="nedenler">{L('İntraoperatif geri döndürülebilir nedenler (PeRLS &amp; POCA)', 'Intraoperative reversible causes (PeRLS &amp; POCA)')}</h2>
+      <div class="als-ht">
+        <div class="als-card"><h3>{L('Perioperatif H’ler', 'Perioperative Hs')}</h3>{ul([
+          L('<b>Hipoksi:</b> Laringospazm, bronkospazm, ETT çıkması/tıkanması, devre bağlantısı kesilmesi, aspirasyon', '<b>Hypoxia:</b> Laryngospasm, bronchospasm, ETT displacement/obstruction, circuit disconnection, aspiration'),
+          L('<b>Hipovolemi:</b> Gizli/açık cerrahi kanama, yetersiz sıvı', '<b>Hypovolaemia:</b> Occult/overt surgical haemorrhage, under-resuscitation'),
+          L('<b>Hipervagal:</b> Periton/göz/laringeal traksiyon, laparoskopik insüflasyon', '<b>Hypervagal:</b> Peritoneal/ocular/airway traction, laparoscopic insufflation'),
+          L('<b>Hiper-/Hipokalemi:</b> Miyopatide süksinilkolin, masif transfüzyon (eski/ışınlanmış kan), ABY', '<b>Hyper-/Hypokalaemia:</b> Succinylcholine in myopathy, massive transfusion (stored/irradiated blood), AKI'),
+          L('<b>Hidrojen (asidoz), Hipotermi, Hipoglisemi, Hipokalsemi</b> (masif transfüzyon)', '<b>Hydrogen ion (acidosis), Hypothermia, Hypoglycaemia, Hypocalcaemia</b> (massive transfusion)'),
+        ])}</div>
+        <div class="als-card"><h3>{L('Perioperatif T’ler', 'Perioperative Ts')}</h3>{ul([
+          L('<b>Toksinler:</b> Volatil aşırı dozu, LAST, Anafilaksi, Malign hipertermi, Yüksek spinal blok', '<b>Toxins:</b> Volatile overdose, LAST, Anaphylaxis, Malignant hyperthermia, High spinal'),
+          L('<b>Tansiyon pnömotoraks:</b> Santral kateter, pozitif basınç, laparoskopi', '<b>Tension pneumothorax:</b> Central line, high airway pressure, laparoscopy'),
+          L('<b>Tamponad (kardiyak):</b> Santral kateter perforasyonu, kardiyak/torasik cerrahi', '<b>Tamponade (cardiac):</b> CVC perforation, cardiac/thoracic surgery'),
+          L('<b>Tromboz / Emboli:</b> Venöz hava embolisi (oturur/prone/kraniyotomi), CO₂ embolisi, pulmoner emboli', '<b>Thrombosis / Embolism:</b> Venous air embolism (sitting/prone/craniotomy), CO₂ embolism, PE'),
+        ])}</div>
+      </div>{c('perls2025', 'poca')}
+
+      <h2 id="ozel">{L('Ameliyathaneye özgü kritik senaryolar', 'Operating-room-specific critical scenarios')}</h2>
+      {ul([
+        L('<b>Laringospazm / Hipoksemik bradikardi:</b> Pozitif basınçlı %100 O₂ + çene itme (jaw thrust), cerrahi uyaranı durdurun, gerekirse propofol (0,5–1 mg/kg) veya süksinilkolin (0,1–0,5 mg/kg IV veya 2–4 mg/kg IM) + atropin ile havayolunu açın; KAH &lt;60/dk ise KPR’yi geciktirmeyin.', '<b>Laryngospasm / Hypoxaemic bradycardia:</b> 100% O₂ CPAP + jaw thrust, stop surgical stimulus, deepen with propofol (0.5–1 mg/kg) or give succinylcholine (0.1–0.5 mg/kg IV or 2–4 mg/kg IM) + atropine; do not delay CPR if HR &lt;60/min.') + c('spa', 'poca'),
+        L('<b>Masif kanama ve transfüzyona bağlı hiperkalemi:</b> Cerrahiden derhal hemostaz isteyin; dengeli transfüzyon (1:1:1 ES:TDP:Trombosit), taze/yıkanmış eritrosit tercih edin, iyonize Ca²⁺ &gt;1,0 mmol/L tutun ve ısıtın. Hiperkalemik arrestte <b>insülin + glukoz</b> ve <b>CaCl₂ 20 mg/kg IV</b> uygulayın.', '<b>Massive haemorrhage &amp; transfusion hyperkalaemia:</b> Demand immediate surgical haemostasis; balanced transfusion (1:1:1 RBC:FFP:Platelets), prefer fresh/washed RBCs, keep ionised Ca²⁺ &gt;1.0 mmol/L and warm fluids. In hyperkalaemic arrest give <b>insulin + glucose</b> and <b>CaCl₂ 20 mg/kg IV</b>.') + c('perls2025', 'erc2025'),
+        L('<b>LAST ve Malign Hipertermi:</b> Rejyonel blok sonrası ani konvülsiyon/kollapsta <a href="../last-protokolu/">LAST Protokolünü</a> (düşük doz adrenalin ≤1 µg/kg + %20 lipid emülsiyonu), açıklanamayan ETCO₂ artışı + rijidite + taşikardide <a href="../malign-hipertermi/">Malign Hipertermi Algoritmasını</a> (dantrolen 2–2,5 mg/kg) başlatın.', '<b>LAST and Malignant Hyperthermia:</b> For sudden seizure/collapse after a block, follow the <a href="../last-protokolu/">LAST Protocol</a> (low-dose adrenaline ≤1 µg/kg + 20% lipid emulsion); for unexplained ETCO₂ rise + rigidity + tachycardia, start the <a href="../malign-hipertermi/">MH Algorithm</a> (dantrolene 2–2.5 mg/kg).') + c('perls2025', 'spa'),
+        L('<b>Venöz hava / CO₂ embolisi:</b> Cerrahi sahayı salinle ıslatın/kapatın, N₂O’yu kesin, %100 O₂ verin, santral kateterden hava aspire etmeyi deneyin ve hemodinamik destek/KPR uygulayın.', '<b>Venous air / CO₂ embolism:</b> Flood/pack surgical field with saline, stop N₂O, give 100% O₂, attempt aspiration from CVC if present, and support circulation / start CPR.') + c('perls2025', 'spa'),
+      ])}
+
+      <h2 id="rosc">{L('ROSC sonrası bakım hedefleri (PCAC)', 'Post-ROSC care targets (PCAC)')}</h2>
+      {tbl(L('Pediatrik ROSC sonrası bakım hedefleri', 'Paediatric post-ROSC care targets'),
+           [L('Alan', 'Domain'), L('Hedef', 'Target'), L('Klinik uygulama', 'Clinical action')],
+           [
+               [L('Oksijenasyon', 'Oxygenation'), L('<b>SpO₂ %94–99</b>', '<b>SpO₂ 94–99%</b>'), L('ROSC sonrası FiO₂’yi titre edin; hem hipoksemiden hem hiperoksemiden kaçının.', 'Titrate FiO₂ after ROSC; avoid both hypoxaemia and hyperoxia.')],
+               [L('Ventilasyon', 'Ventilation'), L('<b>PaCO₂ 35–45 mmHg</b>', '<b>PaCO₂ 35–45 mmHg</b>'), L('Yaşa uygun normokapni; hipokapni serebral vazokonstriksiyon yapar.', 'Age-appropriate normocapnia; hypocapnia causes cerebral vasoconstriction.')],
+               [L('Hemodinami', 'Haemodynamics'), L('<b>SKB &gt;5. persentil</b>', '<b>SBP &gt;5th percentile</b>'), L('Hipotansiyon sağkalımı düşürür; sıvı ve noradrenalin/adrenalin infüzyonu titre edin.', 'Hypotension worsens outcome; titrate fluids and noradrenaline/adrenaline infusion.')],
+               [L('Vücut sıcaklığı', 'Temperature'), L('<b>36,0–37,5 °C</b> (ateş yok)', '<b>36.0–37.5 °C</b> (no fever)'), L('Ateşi (&gt;37,5 °C) agresif önleyin; komatöz hastada 32–34 °C veya 36–37,5 °C hedefli ısı yönetimi.', 'Aggressively prevent fever (&gt;37.5 °C); targeted temperature management (32–34 °C or 36–37.5 °C) if comatose.')],
+               [L('Glukoz ve nöroloji', 'Glucose &amp; neurology'), L('Normoglisemi · <b>72 sa EEG</b>', 'Normoglycaemia · <b>EEG ≤72 h</b>'), L('Hipoglisemiyi önleyin; AHA 2025’e göre ilk 72 saatte sürekli/erken EEG ile nöbet ve prognoz izlemi.', 'Avoid hypoglycaemia; AHA 2025 recommends EEG within 72 h for seizure detection and prognostication.')],
+           ])}{c('aha2025', 'erc2025')}
+
+      <h2 id="farklar">{L('Kılavuzlar arasındaki farklar (AHA 2025 · ERC 2025 · PeRLS)', 'Differences between guidelines (AHA 2025 · ERC 2025 · PeRLS)')}</h2>
+      {ul([
+        L('<b>İlk şok enerjisi:</b> AHA 2025 ilk şokta <b>2 J/kg</b> (sonraki 4 J/kg), ERC 2025 ise ilk şoktan itibaren <b>4 J/kg</b> (5 şok sonrası 8 J/kg’a dek) önerir.', '<b>Initial shock energy:</b> AHA 2025 recommends <b>2 J/kg</b> initially (then 4 J/kg); ERC 2025 recommends <b>4 J/kg</b> from the first shock (escalating up to 8 J/kg after 5 shocks).') + c('aha2025', 'erc2025'),
+        L('<b>Şoklanabilir ritimde ilk adrenalin zamanı:</b> AHA 2025 <b>2. şoktan sonra</b>, ERC 2025 <b>3. şoktan sonra</b> adrenalin verilmesini önerir.', '<b>First adrenaline in shockable rhythm:</b> AHA 2025 advises after the <b>2nd shock</b>; ERC 2025 advises after the <b>3rd shock</b>.') + c('aha2025', 'erc2025'),
+        L('<b>Hiperkalemik arrest:</b> ERC 2025 PLS hiperkalemik arrestte rutin kalsiyum ve bikarbonata karşı temkinlidir (insülin+glukoz+salbutamol vurgular); PeRLS 2025 ise perioperatif masif transfüzyon/EKG değişikliğinde <b>kalsiyum klorür + insülin/glukoz</b> kullanımını destekler.', '<b>Hyperkalaemic arrest:</b> ERC 2025 PLS advises caution against routine calcium/bicarbonate (emphasising insulin+glucose+salbutamol), whereas PeRLS 2025 supports <b>calcium chloride + insulin/glucose</b> in perioperative hyperkalaemic arrest.') + c('erc2025', 'perls2025'),
+      ])}
+
+      <h2 id="kaynaklar">{L('Kaynaklar', 'References')}</h2>
+      <ol class="ref-list">{refs}</ol>
+      <p class="last-links"><a class="btn btn-ghost" href="../erc-2025-als/">{L('ERC 2025 Erişkin ALS', 'ERC 2025 Adult ALS')}{icon("arrow-right")}</a> <a class="btn btn-ghost" href="../last-protokolu/">{L('LAST Protokolü', 'LAST Protocol')}{icon("arrow-right")}</a> <a class="btn btn-ghost" href="../malign-hipertermi/">{L('Malign Hipertermi', 'Malignant Hyperthermia')}{icon("arrow-right")}</a> <a class="btn btn-ghost" href="../">{L('Tüm kılavuzlar', 'All guidelines')}{icon("arrow-right")}</a></p>
+    </div>'''
+    return head(f'{title} — Anestezim', lead, root, 'kilavuzlar/pediatrik-intraoperatif-arrest/') + nav(root, 'kilavuzlar') + f'''
+<main id="icerik">
+<header class="page-hero anes">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="container">
+    <nav class="crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="../../">{L('Ana sayfa', 'Home')}</a>{icon("chevron-right")}<a href="../">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</a>{icon("chevron-right")}<span aria-current="page">{E(title)}</span></nav>
+    <span class="eyebrow">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</span>
+    <h1>{E(title)}</h1>
+    <p class="lead">{E(lead)}</p>
+  </div>
+</header>
+<section style="--c:var(--anes-ink)">
+  <div class="container tool-page wide">
+{body}
+  </div>
+</section>
+</main>
+''' + footer(root)
+
+
 def blok_zamanlama_page():
     ek = lambda k: REF[k]
     body = f"""    <div id="bz" class="bz">
@@ -2161,6 +2359,11 @@ def kilavuz_page():
                f'<span class="g-ic">{icon("thermometer")}<small>{L("Sayfa", "Page")}</small></span>'
                f'<span class="g-tx"><b>{L("Malign Hipertermi", "Malignant Hyperthermia")}</b><small>EMHG 2024 · MHAUS · JSA 2025</small>'
                f'<span>{L("Malign hipertermi krizinde adım adım algoritma: tanı ve ayırıcı tanı, dantrolen dozları, soğutma, hiperkalemi, asidoz ve aritmi tedavisi, yoğun bakım izlemi, nüks ve sevk.", "Step-by-step algorithm for a malignant hyperthermia crisis: recognition and differential diagnosis, dantrolene doses, cooling, hyperkalaemia, acidosis and arrhythmia treatment, ICU monitoring, recrudescence and referral.")}</span></span>'
+               f'{icon("arrow-right", "ic go")}</a>'
+               f'<a class="guide" href="pediatrik-intraoperatif-arrest/" data-q="{L("Pediatrik intraoperatif kardiyak arrest PALS PLS PeRLS çocuk bebek KPR adrenalin amiodaron defibrilasyon laringospazm", "Paediatric pediatric intraoperative cardiac arrest PALS PLS PeRLS child infant CPR adrenaline epinephrine amiodarone defibrillation laryngospasm")}">'
+               f'<span class="g-ic">{icon("baby")}<small>{L("Sayfa", "Page")}</small></span>'
+               f'<span class="g-tx"><b>{L("Pediatrik İntraoperatif Kardiyak Arrest", "Paediatric Intraoperative Cardiac Arrest")}</b><small>AHA 2025 PALS · ERC 2025 PLS · PeRLS 2025</small>'
+               f'<span>{L("Ameliyathanede pediatrik arrest algoritması: yaşa göre KPR hedefleri, adrenalin/amiodaron ve defibrilasyon dozları, perioperatif nedenler ve ROSC sonrası bakım.", "Paediatric arrest algorithm in the operating room: age-specific CPR targets, adrenaline/amiodarone and defibrillation doses, perioperative causes and post-ROSC care.")}</span></span>'
                f'{icon("arrow-right", "ic go")}</a></div></div>')
         body = note + flt + alg + ''.join(f'<div class="g-group"><h2>{E(KONU_EN.get(kn, kn) if LANG == "en" else kn)}</h2><div class="guides">{"".join(card(k) for k in KILAVUZLAR if k.get("konu", "Diğer") == kn)}</div></div>' for kn in konular) + empty
     else:
@@ -2540,6 +2743,9 @@ def search_json():
     pages.append(dict(t=L('Malign Hipertermi', 'Malignant Hyperthermia'), s=L('Kılavuzlar ve Algoritmalar · EMHG 2024, MHAUS, JSA 2025 karşılaştırmalı', 'Guidelines and Algorithms · EMHG 2024, MHAUS, JSA 2025 compared'),
                       k='malign hipertermi mh kriz algoritma dantrolen dantrium ryanodex volatil suksinilkolin süksinilkolin hiperkalemi soğutma sogutma rijidite masseter emhg mhaus jsa malignant hyperthermia crisis algorithm dantrolene succinylcholine hyperkalaemia hyperkalemia cooling rigidity',
                       c=L('Algoritma', 'Algorithm'), sec=L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), u='kilavuzlar/malign-hipertermi/', col='#D42A4E', soft='#FFE6EC', ic=icon('thermometer'), featured=False))
+    pages.append(dict(t=L('Pediatrik İntraoperatif Kardiyak Arrest', 'Paediatric Intraoperative Cardiac Arrest'), s=L('Kılavuzlar ve Algoritmalar · AHA 2025 PALS, ERC 2025 PLS, PeRLS 2025', 'Guidelines and Algorithms · AHA 2025 PALS, ERC 2025 PLS, PeRLS 2025'),
+                      k='pediatrik intraoperatif kardiyak arrest cocuk çocuk bebek pals pls perls kpr cpr adrenalin epinefrin amiodaron lidokain defibrilasyon laringospazm bradikardi rosc paediatric pediatric intraoperative cardiac arrest adrenaline epinephrine amiodarone defibrillation laryngospasm bradycardia',
+                      c=L('Algoritma', 'Algorithm'), sec=L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), u='kilavuzlar/pediatrik-intraoperatif-arrest/', col='#D42A4E', soft='#FFE6EC', ic=icon('baby'), featured=False))
     for k in map(kilavuz_l, KILAVUZLAR):
         pages.append(dict(
             t=k['baslik'],
@@ -2659,6 +2865,7 @@ def build(lang):
     out['kilavuzlar/last-protokolu/index.html'] = last_kilavuz_page()
     out['kilavuzlar/erc-2025-als/index.html'] = als_kilavuz_page()
     out['kilavuzlar/malign-hipertermi/index.html'] = mh_kilavuz_page()
+    out['kilavuzlar/pediatrik-intraoperatif-arrest/index.html'] = pediatrik_arrest_kilavuz_page()
     return out
 
 if __name__ == '__main__':
