@@ -51,10 +51,18 @@
     document.querySelectorAll('.group').forEach(function(g){so.observe(g)});
   }
 })();
-/* Başlık bandı: masaüstünde fareyle başlığın altında panel; dokunmatik/dar ekranda dokununca bandın altında tam genişlikte */
+/* Başlık bandı: masaüstünde fareyle başlığın altında panel; dokunmatik/dar ekranda dokununca dokunulan karonun satırının
+   hemen altında tam genişlikte (sonraki karolar aşağı kayar) */
 (function(){
   var bar=document.querySelector('.hbar');if(!bar)return;
-  var panel=bar.querySelector('.hb-panel');
+  var panel=bar.querySelector('.hb-panel'),ul=panel&&panel.parentNode;
+  /* paneli dokunulan karonun bulunduğu satırın son karosundan hemen sonraya koy */
+  var seat=function(li){
+    if(!panel||!ul)return;
+    var tiles=[].slice.call(ul.children).filter(function(c){return c.classList.contains('hb')}),top=li.offsetTop,last=li;
+    tiles.forEach(function(t){if(Math.abs(t.offsetTop-top)<4)last=t});
+    ul.insertBefore(panel,last.nextSibling);
+  };
   var items=[].slice.call(bar.querySelectorAll('.hb')).filter(function(li){return li.querySelector(':scope > .fly')});
   var narrow=function(){return window.matchMedia('(max-width:960px),(hover:none)').matches};
   var closeAll=function(){
@@ -68,7 +76,7 @@
       var was=li.classList.contains('open');closeAll();e.preventDefault();
       if(was)return;
       li.classList.add('open');a.setAttribute('aria-expanded','true');
-      if(panel){panel.innerHTML=f.outerHTML;panel.className='hb-panel'+(li.classList.contains('icu')?' icu':'');panel.hidden=false;
+      if(panel){seat(li);panel.innerHTML=f.outerHTML;panel.className='hb-panel'+(li.classList.contains('icu')?' icu':'');panel.hidden=false;
         var fl=panel.firstChild;fl.removeAttribute('style');panel.scrollIntoView({block:'nearest',behavior:'smooth'})}
     });
   });
@@ -95,5 +103,9 @@
   });
   document.addEventListener('click',function(e){if(!bar.contains(e.target))closeAll()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();clearTimeout(tm);hide();if(bar.contains(document.activeElement))document.activeElement.blur()}});
-  window.addEventListener('resize',function(){if(!narrow()&&panel&&!panel.hidden)closeAll()});
+  window.addEventListener('resize',function(){
+    if(!panel||panel.hidden)return;
+    if(!narrow()){closeAll();return}
+    var o=bar.querySelector('.hb.open');if(o){panel.hidden=true;seat(o);panel.hidden=false}  /* döndürmede satır değişirse */
+  });
 })();
