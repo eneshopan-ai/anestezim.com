@@ -587,7 +587,7 @@ footer.site button.cc-open:hover{color:#fff}
 /* ---------- Başlık bandı (tools/build.py → hbar) ----------
    Sitedeki tüm başlıklar üst menünün altında eşit boyutlu karolar: masaüstünde 5 sütun × 3 satır (15 karo, SSS dahil),
    tablette ortalanmış eşit karolar, telefonda 2 sütunlu ızgara. Paneli olan karo masaüstünde fareyle açılır
-   (assets/js/site.js), dokunmatik/dar ekranda dokununca bandın altında tam genişlikte açılır. */
+   (assets/js/site.js), dokunmatik/dar ekranda dokununca dokunulan karonun satırının hemen altında tam genişlikte açılır. */
 .hbar{position:relative;z-index:50;background:color-mix(in srgb,var(--surface) 70%,transparent);border-bottom:1px solid var(--line)}
 .hbar ul{list-style:none;margin:0;padding:12px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .hb{position:relative;min-width:0;--c:var(--anes-ink);--cs:var(--anes-soft)}
@@ -611,7 +611,9 @@ footer.site button.cc-open:hover{color:#fff}
 /* karodan panele inerken arada boşluk kalmasın */
 .hb.hov::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;z-index:29}
 html:not(.js) .hb:hover > .fly,.hb.hov > .fly,.hb:focus-within > .fly{display:block}
-.hb-panel{padding:0 0 16px;--c:var(--anes-ink);--cs:var(--anes-soft)}
+/* panel satırı: ızgarada dokunulan karonun satırının hemen altında, tam genişlik (site.js yerleştirir) */
+.hb-panel{grid-column:1 / -1;min-width:0;padding:2px 0 4px;--c:var(--anes-ink);--cs:var(--anes-soft)}
+.hb-panel[hidden]{display:none}
 .hb-panel.icu{--c:var(--icu-ink);--cs:var(--icu-soft)}
 .hb-panel .fly{display:block;position:static;width:auto;max-height:none;margin:0;box-shadow:var(--sh-2)}
 .hbar + main .hero{padding-top:var(--s-7)}
@@ -638,7 +640,7 @@ html:not(.js) .hb:hover > .fly,.hb.hov > .fly,.hb:focus-within > .fly{display:bl
   .hb-t .sd .ic{width:16px;height:16px}
   .hb-t:hover{transform:none}
   /* tek sayıda karo: son karo iki sütunu kaplar, düzen simetrik kalır */
-  .hb:last-child:nth-child(odd){grid-column:1 / -1}
+  .hb.wide{grid-column:1 / -1}
   .hbar + main .hero{padding-top:var(--s-5)}
   .hbar + main .page-hero{padding-top:14px}
 }

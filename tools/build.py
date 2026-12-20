@@ -608,12 +608,17 @@ def hbar(root, current=None):
         kf = kil_fly(root) if k == 'kilavuzlar' else ''  # Kılavuzlar: LAST Protokolü alt sayfası açılır panelde
         lis.append(f'<li class="hb site{" kil" if kf else ""}"><a class="hb-t" href="{h}"{" aria-current=\"page\"" if k and k == current else ""}>'
                    f'<span class="sd">{icon(ic)}</span><span class="nm">{l}</span>{icon("chevron-down", "ic hb-c") if kf else ""}</a>{kf}</li>')
+    # tek sayıda karo: telefonda son karo iki sütunu kaplar (sınıfla; açılan panel satırı nth-child sayımını bozmasın)
+    if len(lis) % 2:
+        lis[-1] = lis[-1].replace('<li class="hb ', '<li class="hb wide ', 1)
+    # Dokunmatik/dar ekranda açılan panel (2026-12-20, Enes): site.js bu satırı dokunulan karonun satırının hemen altına
+    # taşır (tam genişlik, sonraki karolar aşağı kayar); bandın en altında açılmaz.
     return f'''<nav class="hbar" aria-label="{L('Ana başlıklar', 'Main sections')}">
   <div class="container">
     <ul>
       {chr(10).join(lis)}
+      <li class="hb-panel" hidden></li>
     </ul>
-    <div class="hb-panel" hidden></div>
   </div>
 </nav>
 '''
