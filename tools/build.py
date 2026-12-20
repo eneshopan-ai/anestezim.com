@@ -459,6 +459,8 @@ SEO = {
     'ybu-kalori-protein/': ('YBÜ Kalori-Protein Hesaplama Aracı (Enteral Beslenme) — Anestezim',
                             'Enteral, oral ve modüler beslenme ürünlerinden alınan günlük kalori ve proteini hesaplayın; mevcut, ideal (Devine) veya düzeltilmiş ağırlığa göre kg başına hedefle karşılaştırın.'),
     'rejyonel/last-protokolu/': ('LAST Protokolü ve Lipid Emülsiyonu Dozu — Anestezim', None),
+    'kilavuzlar/last-protokolu/': ('LAST Protokolü: Lokal Anestezik Sistemik Toksisitesi Yönetimi (ASRA, ERC 2025) — Anestezim',
+                                   'Lokal anestezik sistemik toksisitesi (LAST) protokolü: tanı, nöbet ve aritmi yönetimi, %20 lipid emülsiyonu dozları (ASRA 2020, Association of Anaesthetists 2023, ERC 2025, AHA 2025), izlem ve bildirim; kaynaklı.'),
     'intraoperatif-sivi/': ('İntraoperatif Sıvı Hesabı: İdame Sıvı ve Açık Kaybı — Anestezim',
                             '4-2-1 kuralına göre saatlik idame sıvı, açlık defisiti ve cerrahi alan kaybı hesaplayıcısı.'),
     'kanama-tolerans/': ('Kanama Tolerans Hesaplayıcı: İzin Verilen Kan Kaybı — Anestezim',
@@ -484,6 +486,8 @@ SEO_EN = {
     'rejyonel/lokal-anestezik-doz/': ('Local Anaesthetic Dose Calculator (mg and mg/kg) — Anestezim',
                                       'Total milligrams and mg/kg from local anaesthetic concentration and volume; patient weight only.'),
     'rejyonel/last-protokolu/': ('LAST Protocol and Lipid Emulsion Dose — Anestezim', None),
+    'kilavuzlar/last-protokolu/': ('LAST Protocol: Management of Local Anaesthetic Systemic Toxicity (ASRA, ERC 2025) — Anestezim',
+                                   'Local anaesthetic systemic toxicity (LAST) protocol: recognition, seizure and arrhythmia management, 20% lipid emulsion doses (ASRA 2020, Association of Anaesthetists 2023, ERC 2025, AHA 2025), monitoring and reporting; with references.'),
     'intraoperatif-sivi/': ('Intraoperative Fluid Calculator: Maintenance and Deficit — Anestezim',
                             'Hourly maintenance fluid, fasting deficit and surgical losses by the 4-2-1 rule.'),
     'kanama-tolerans/': ('Allowable Blood Loss Calculator — Anestezim',
@@ -574,6 +578,10 @@ def nav_dd(root, current=None):
                        f'{E(sec["title"])}{icon("chevron-down", "ic ndd-c")}</a>{f.replace("<div class=\"fly", "<div class=\"fly ndd-p", 1)}</li>')
         else:
             out.append(f'      <li class="ndd-m {sec["key"]}"><a href="{main_href(sl, sec, root)}"{cur}>{E(sec["title"])}</a></li>')
+    # Kılavuzlar ve Algoritmalar: masaüstünde de görünen açılır başlık; panelde tüm kılavuzlar + LAST Protokolü (Enes, 2026-12-20)
+    kc = ' aria-current="page"' if current == 'kilavuzlar' else ''
+    out.append(f'      <li class="ndd anes kil"><a class="ndd-t" href="{root}kilavuzlar/" aria-haspopup="true" aria-expanded="false"{kc}>'
+               f'{L("Kılavuzlar ve Algoritmalar", "Guidelines and Algorithms")}{icon("chevron-down", "ic ndd-c")}</a>{kil_fly(root).replace("<div class=\"fly", "<div class=\"fly ndd-p", 1)}</li>')
     return '\n'.join(out)
 
 # Bantta eşit boyutlu karolara sığmayan uzun başlıkların kısa adları (tam ad aria-label/title'da kalır)
@@ -595,8 +603,9 @@ def hbar(root, current=None):
                    f'{icon("chevron-down", "ic hb-c") if f else ""}</a>{f}</li>')
     for h, l, ic, k in ((f'{root}kilavuzlar/', L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), 'book-open', 'kilavuzlar'), (f'{home}#hakkinda', L('Hakkında', 'About'), 'user', None),
                         (f'{root}iletisim/', L('İletişim', 'Contact'), 'mail', 'iletisim')):
-        lis.append(f'<li class="hb site"><a class="hb-t" href="{h}"{" aria-current=\"page\"" if k and k == current else ""}>'
-                   f'<span class="sd">{icon(ic)}</span><span class="nm">{l}</span></a></li>')
+        kf = kil_fly(root) if k == 'kilavuzlar' else ''  # Kılavuzlar: LAST Protokolü alt sayfası açılır panelde
+        lis.append(f'<li class="hb site{" kil" if kf else ""}"><a class="hb-t" href="{h}"{" aria-current=\"page\"" if k and k == current else ""}>'
+                   f'<span class="sd">{icon(ic)}</span><span class="nm">{l}</span>{icon("chevron-down", "ic hb-c") if kf else ""}</a>{kf}</li>')
     return f'''<nav class="hbar" aria-label="{L('Ana başlıklar', 'Main sections')}">
   <div class="container">
     <ul>
@@ -611,7 +620,8 @@ def nav(root, current=None, bar=False):
     """bar=True: başlıklar bantta (hbar) olduğundan üst menü yalnız logo, tema ve aramadan oluşur (çift gösterim yok)."""
     home = root or './'
     # 'Hesaplayıcılar' sekmesi Enes'in isteğiyle kaldırıldı (2026-12-18); /anestezi/ adresi ve sol liste duruyor.
-    items = [(f'{root}kilavuzlar/', L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), 'kilavuzlar'), (f'{root}sss/', L('SSS', 'FAQ'), 'sss'),
+    # Kılavuzlar ve Algoritmalar artık açılır başlık (nav_dd sonunda, LAST Protokolü alt sayfasıyla; 2026-12-20)
+    items = [(f'{root}sss/', L('SSS', 'FAQ'), 'sss'),
              (f'{home}#hakkinda', L('Hakkında', 'About'), None), (f'{root}iletisim/', L('İletişim', 'Contact'), 'iletisim')]
     cur = current
     lis = nav_dd(root, current) + '\n' + '\n'.join(f'      <li><a href="{h}"{" aria-current=\"page\"" if k and k == cur else ""}>{l}</a></li>' for h, l, k in items)
@@ -1098,7 +1108,232 @@ def last_page():
       <p><a class="btn btn-ghost" href="../lokal-anestezik-doz/">Local anaesthetic dose calculator{icon("arrow-right")}</a></p>
     </div>"""
     body = L(body, body_en)
+    body = body.replace('<div class="card prose">', f'<div class="callout" role="note"><strong>{L("Ayrıntılı ve kaynaklı protokol", "Detailed protocol with references")}</strong>{L("Tanı, havayolu, nöbet ve aritmi yönetimi, kılavuzlara göre lipid dozlarının karşılaştırması (ASRA, Association of Anaesthetists, ERC 2025, AHA 2025), izlem ve bildirim için", "For recognition, airway, seizure and arrhythmia management, lipid doses compared by guideline (ASRA, Association of Anaesthetists, ERC 2025, AHA 2025), monitoring and reporting, see")} <a href="../../kilavuzlar/last-protokolu/">{L("Kılavuzlar ve Algoritmalar › LAST Protokolü", "Guidelines and Algorithms › LAST Protocol")}</a>.</div>\n    <div class="card prose">', 1)
     return tool_page('rejyonel/last-protokolu', L('LAST protokolü', 'LAST protocol'), L('Lokal anestezik sistemik toksisitesi: tanı, lipid emülsiyonu dozları, resüsitasyon değişiklikleri.', 'Local anaesthetic systemic toxicity: recognition, lipid emulsion doses, modifications to resuscitation.'), body)
+
+
+# ---------------------------------------------------------------- Kılavuzlar ve Algoritmalar › LAST Protokolü
+# Ayrıntılı, kaynaklı LAST protokolü (Enes, 2026-12-20). Hızlı başvuru kontrol listesi /rejyonel/last-protokolu/
+# sayfasında aynen kalır; iki sayfa birbirine bağlantı verir. Buradaki her doz ve öneri aşağıdaki LAST_REF
+# kaynaklarının birincil metninden doğrulanmıştır (ASRA 2020 kontrol listesi PDF'i, Association of Anaesthetists
+# QRH 3-10 v2 2023, ERC 2025, AHA 2025, Macfarlane 2021). Doğrulanamayan öneri (ör. amiodaron dozu, 12 saat izlem)
+# eklenmedi. Yeni bilgi eklerken önce kaynağı doğrulayın, sonra LAST_REF'e DOI/PMID ile ekleyin.
+LAST_TARIH = ('20 Aralık 2026', '20 December 2026')
+LAST_REF = [  # (anahtar, künye, DOI/URL, PMID)
+    ('asra2020', 'Neal JM, Neal EJ, Weinberg GL. American Society of Regional Anesthesia and Pain Medicine Local Anesthetic Systemic Toxicity checklist: 2020 version. Reg Anesth Pain Med. 2021;46(1):81–82. (Kontrol listesi: ASRA Pain Medicine, sürüm 1.1, Kasım 2020.)|Neal JM, Neal EJ, Weinberg GL. American Society of Regional Anesthesia and Pain Medicine Local Anesthetic Systemic Toxicity checklist: 2020 version. Reg Anesth Pain Med. 2021;46(1):81–82. (Checklist: ASRA Pain Medicine, version 1.1, November 2020.)',
+     'https://doi.org/10.1136/rapm-2020-101986', '33148630'),
+    ('asra2017', 'Neal JM, Barrington MJ, Fettiplace MR, Gitman M, Memtsoudis SG, Mörwald EE, Rubin DS, Weinberg G. The Third American Society of Regional Anesthesia and Pain Medicine Practice Advisory on Local Anesthetic Systemic Toxicity: executive summary 2017. Reg Anesth Pain Med. 2018;43(2):113–123.',
+     'https://doi.org/10.1097/AAP.0000000000000720', '29356773'),
+    ('aoa2023', 'Association of Anaesthetists. Quick Reference Handbook, 3-10 Local anaesthetic toxicity, sürüm 2, Haziran 2023 (CC BY-NC-SA 4.0). AAGBI 2010 “Management of severe local anaesthetic toxicity” rehberi geri çekilmiş ve yerini bu sayfaya bırakmıştır.|Association of Anaesthetists. Quick Reference Handbook, 3-10 Local anaesthetic toxicity, version 2, June 2023 (CC BY-NC-SA 4.0). The AAGBI 2010 “Management of severe local anaesthetic toxicity” guideline has been withdrawn and replaced by this page.',
+     'https://anaesthetists.org/Portals/0/PDFs/QRH/QRH_3-10_Local_anaesthetic_toxicity_v2_June%202023.pdf', None),
+    ('erc2025', 'Lott C, Karageorgos V, Abelairas-Gomez C, et al. European Resuscitation Council Guidelines 2025 Special Circumstances in Resuscitation. Resuscitation. 2025;215(Suppl 1):110753.',
+     'https://doi.org/10.1016/j.resuscitation.2025.110753', '41117569'),
+    ('aha2025', 'Cao D, Arens AM, Chow SL, et al. Part 10: Adult and Pediatric Special Circumstances of Resuscitation: 2025 American Heart Association Guidelines for Cardiopulmonary Resuscitation and Emergency Cardiovascular Care. Circulation. 2025;152(16 Suppl 2):S578–S672.',
+     'https://doi.org/10.1161/CIR.0000000000001380', '41122889'),
+    ('macfarlane2021', 'Macfarlane AJR, Gitman M, Bornstein KJ, El-Boghdadly K, Weinberg G. Updates in our understanding of local anaesthetic systemic toxicity: a narrative review. Anaesthesia. 2021;76(Suppl 1):27–39.',
+     'https://doi.org/10.1111/anae.15282', '33426662'),
+    ('gitman2018', 'Gitman M, Barrington MJ. Local anesthetic systemic toxicity: a review of recent case reports and registries. Reg Anesth Pain Med. 2018;43(2):124–130.',
+     'https://doi.org/10.1097/AAP.0000000000000721', '29303925'),
+    ('barrington2013', 'Barrington MJ, Kluger R. Ultrasound guidance reduces the risk of local anesthetic systemic toxicity following peripheral nerve blockade. Reg Anesth Pain Med. 2013;38(4):289–299.',
+     'https://doi.org/10.1097/AAP.0b013e318292669b', '23788067'),
+]
+LAST_N = {k: i + 1 for i, (k, *_) in enumerate(LAST_REF)}
+
+def _lc(*keys):
+    """Metin içi kaynak numarası: <sup>1,3</sup> (her numara kaynakçadaki satıra gider)."""
+    return '<sup class="cite">' + ','.join(f'<a href="#k{LAST_N[k]}">{LAST_N[k]}</a>' for k in keys) + '</sup>'
+
+def _lt(s):
+    """'TR|EN' biçimindeki künyeden o anki dili seçer."""
+    return s.split('|')[1 if LANG == 'en' else 0] if '|' in s else s
+
+def kil_fly(root):
+    """Üst menüde ve başlık bandında Kılavuzlar ve Algoritmalar'ın açılır paneli."""
+    return (f'<div class="fly flat kil-fly" role="group" aria-label="{L("Kılavuzlar ve Algoritmalar alt sayfaları", "Guidelines and Algorithms pages")}">'
+            f'<a class="fly-all" href="{root}kilavuzlar/">{L("Tüm kılavuzlar (PDF)", "All guidelines (PDF)")}{icon("arrow-right")}</a>'
+            f'<ul style="--c:#0B7268;--cs:#DDF7F2"><li><a href="{root}kilavuzlar/last-protokolu/">{L("LAST Protokolü", "LAST Protocol")}</a></li></ul></div>')
+
+def last_kilavuz_page():
+    root = '../../'
+    c = _lc
+    title = L('LAST Protokolü', 'LAST Protocol')
+    lead = L('Lokal anestezik sistemik toksisitesi: tanı, ilk müdahale, havayolu, nöbet ve aritmi yönetimi, %20 lipid emülsiyonu dozları, KPB/ECMO, izlem ve bildirim. ASRA, Association of Anaesthetists (eski AAGBI), ERC 2025 ve AHA 2025 önerileri karşılaştırmalı.',
+             'Local anaesthetic systemic toxicity: recognition, first response, airway, seizure and arrhythmia management, 20% lipid emulsion doses, CPB/ECMO, monitoring and reporting. ASRA, Association of Anaesthetists (formerly AAGBI), ERC 2025 and AHA 2025 recommendations compared.')
+    def ul(items):
+        return '<ul>' + ''.join(f'<li>{x}</li>' for x in items) + '</ul>'
+    def ol(items):
+        return '<ol class="last-steps">' + ''.join(f'<li>{x}</li>' for x in items) + '</ol>'
+    toc_items = [('ozet', L('Kısa özet', 'Summary')), ('tani', L('Tanı ve bulgular', 'Recognition')), ('ilk', L('İlk müdahale', 'First response')),
+                 ('havayolu', L('Havayolu', 'Airway')), ('nobet', L('Nöbet', 'Seizures')), ('kardiyak', L('Aritmi ve arrest', 'Arrhythmia and arrest')),
+                 ('lipid', L('Lipid emülsiyonu', 'Lipid emulsion')), ('kpb', L('KPB / ECMO', 'CPB / ECMO')), ('izlem', L('İzlem ve bildirim', 'Monitoring and reporting')),
+                 ('farklar', L('Kılavuz farkları', 'Differences')), ('kaynaklar', L('Kaynaklar', 'References'))]
+    toc = ''.join(f'<a class="sss-chip" href="#{i}"><span>{E(t_)}</span></a>' for i, t_ in toc_items)
+
+    tbl_rows = [
+        (L('Bolus', 'Bolus'),
+         L('&gt;70 kg: ~100 mL, 2–3 dk<br>&lt;70 kg: ~1,5 mL/kg, 2–3 dk', '&gt;70 kg: ~100 mL over 2–3 min<br>&lt;70 kg: ~1.5 mL/kg over 2–3 min'),
+         L('1,5 mL/kg, 2–3 dk (70 kg için ~100 mL)', '1.5 mL/kg over 2–3 min (~100 mL for 70 kg)'),
+         L('1,5 mL/kg, 1 dk', '1.5 mL/kg over 1 min'),
+         L('&lt;70 kg: 1,5 mL/kg<br>&gt;70 kg: 100 mL, 2–3 dk', '&lt;70 kg: 1.5 mL/kg<br>&gt;70 kg: 100 mL over 2–3 min')),
+        (L('İnfüzyon', 'Infusion'),
+         L('&gt;70 kg: ~250 mL, 15–20 dk<br>&lt;70 kg: ~0,25 mL/kg/dk (&lt;40 kg ise pompa kullanmayı düşünün)', '&gt;70 kg: ~250 mL over 15–20 min<br>&lt;70 kg: ~0.25 mL/kg/min (consider a pump if &lt;40 kg)'),
+         L('15 mL/kg/sa (70 kg için ~17,5 mL/dk)', '15 mL/kg/h (~17.5 mL/min for 70 kg)'),
+         L('0,25 mL/kg/dk', '0.25 mL/kg/min'),
+         L('&lt;70 kg: 0,25 mL/kg/dk, 30 dk’ya kadar<br>&gt;70 kg: 200–250 mL, 15–20 dk', '&lt;70 kg: 0.25 mL/kg/min for up to 30 min<br>&gt;70 kg: 200–250 mL over 15–20 min')),
+        (L('Stabilite sağlanmazsa', 'If not stable'),
+         L('Bolusu tekrarlayın, infüzyonu iki katına çıkarın', 'Repeat the bolus, double the infusion'),
+         L('Dolaşım dönmezse veya kötüleşirse 5. ve 10. dakikada bolusu tekrarlayın; 5 dk sonra gerekirse infüzyonu 30 mL/kg/sa’e çıkarın', 'Repeat the bolus at 5 and 10 min if circulation is not restored or deteriorates; after 5 min double the infusion to 30 mL/kg/h if needed'),
+         L('5. dakikada ROSC yoksa infüzyon hızını iki katına çıkarın; 5 dk arayla en fazla 2 ek bolus', 'If no ROSC at 5 min, double the infusion rate; at most 2 additional boluses at 5-min intervals'),
+         L('Belirtilmemiş', 'Not stated')),
+        (L('Süre', 'Duration'),
+         L('Hemodinamik stabiliteden sonra &gt;15 dk sürdürün', 'Continue for &gt;15 min after haemodynamic stability'),
+         L('Belirtilmemiş', 'Not stated'), L('ROSC sağlanana kadar', 'Until ROSC'), L('Bkz. infüzyon satırı', 'See infusion row')),
+        (L('Üst sınır', 'Upper limit'),
+         L('12 mL/kg', '12 mL/kg'), L('Kümülatif 12 mL/kg (70 kg için 840 mL)', 'Cumulative 12 mL/kg (840 mL for 70 kg)'),
+         L('Kümülatif 12 mL/kg (yağ yüklenmesini önlemek için)', 'Cumulative 12 mL/kg (to avoid fat overload)'), L('Belirtilmemiş', 'Not stated')),
+    ]
+    th = ''.join(f'<th scope="col">{h}</th>' for h in (L('%20 lipid', '20% lipid'), 'ASRA 2020' + c('asra2020'), L('Association of Anaesthetists 2023', 'Association of Anaesthetists 2023') + c('aoa2023'), 'ERC 2025' + c('erc2025'), 'AHA 2025' + c('aha2025')))
+    lbl = ('ASRA 2020', 'Association of Anaesthetists 2023', 'ERC 2025', 'AHA 2025')  # telefonda tablo kartlara dönüşür (td::before)
+    tb = ''.join('<tr><th scope="row">' + r[0] + '</th>' + ''.join(f'<td data-label="{lbl[i]}">{x}</td>' for i, x in enumerate(r[1:])) + '</tr>' for r in tbl_rows)
+    table = f'<div class="cmp-wrap" role="region" aria-label="{L("Lipid emülsiyonu dozlarının kılavuzlara göre karşılaştırması", "Lipid emulsion doses compared by guideline")}" tabindex="0"><table class="cmp"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>'
+
+    refs = ''.join(
+        f'<li id="k{i + 1}"><span class="n">{i + 1}</span><span>{E(_lt(cit))}<br>'
+        f'<a class="verify" href="{url}" target="_blank" rel="noopener noreferrer">{"DOI: " + url.split("doi.org/")[1] if "doi.org/" in url else L("Resmi sayfa", "Official page")}</a>'
+        f'{f" · <a class=\"verify\" href=\"https://pubmed.ncbi.nlm.nih.gov/{pm}/\" target=\"_blank\" rel=\"noopener noreferrer\">PMID: {pm}</a>" if pm else ""}'
+        + (f' · <a class="verify" href="https://asra.com/docs/default-source/guidelines-articles/local-anesthetic-systemic-toxicity-rgb.pdf" target="_blank" rel="noopener noreferrer">{L("ASRA kontrol listesi (PDF)", "ASRA checklist (PDF)")}</a>' if k == 'asra2020' else '')
+        + '</span></li>'
+        for i, (k, cit, url, pm) in enumerate(LAST_REF))
+
+    body = f'''    <div class="callout danger" role="note"><strong>{L('Acil durum · klinik karar yerine geçmez', 'Emergency · does not replace clinical judgement')}</strong>{L('Bu sayfa eğitim ve hızlı başvuru amaçlıdır; kurumunuzun LAST protokolünün, resmi kontrol listelerinin ve hekimin klinik değerlendirmesinin yerine geçmez. Lipid emülsiyonunun LAST tedavisinde kullanımı endikasyon dışıdır (off-label).', 'This page is for education and quick reference; it does not replace your institution’s LAST protocol, the official checklists or the clinician’s judgement. The use of lipid emulsion for LAST is off-label.')}{c('asra2017', 'macfarlane2021')} <a href="../../rejyonel/last-protokolu/">{L('Yazdırılabilir hızlı kontrol listesi', 'Printable quick checklist')}</a></div>
+    <nav class="sss-toc last-toc" aria-label="{L('Bu sayfada', 'On this page')}">{toc}</nav>
+    <div class="card prose last">
+      <h2 id="ozet">{L('Kısa özet', 'Summary')}</h2>
+      {ol([
+        L('Lokal anestezik enjeksiyonunu/infüzyonunu durdurun, yardım çağırın, lipid (LAST) kitini ve arrest arabasını isteyin.', 'Stop the local anaesthetic injection/infusion, call for help, ask for the lipid (LAST) kit and the arrest trolley.') + c('asra2020', 'aoa2023'),
+        L('Havayolunu güvenceye alın, %100 oksijen verin; hipoksi ve hiperkarbiden kaçının.', 'Secure the airway and give 100% oxygen; avoid hypoxia and hypercarbia.') + c('aoa2023', 'macfarlane2021'),
+        L('Nöbette benzodiazepin tercih edin.', 'Prefer benzodiazepines for seizures.') + c('asra2020', 'aoa2023', 'erc2025'),
+        L('%20 lipid emülsiyonunu erken başlatın: 1,5 mL/kg bolus, ardından infüzyon; kümülatif üst sınır 12 mL/kg. Propofol lipidin yerine geçmez.', 'Start 20% lipid emulsion early: 1.5 mL/kg bolus, then an infusion; cumulative upper limit 12 mL/kg. Propofol is not a substitute.') + c('asra2020', 'aoa2023', 'erc2025'),
+        L('Arrestte KPR; adrenalin (epinefrin) ≤1 µg/kg gibi düşük dozlarda; vazopressin, beta bloker, kalsiyum kanal blokeri ve lokal anesteziklerden kaçının.', 'In cardiac arrest, start CPR; give adrenaline (epinephrine) in small doses such as ≤1 µg/kg; avoid vasopressin, beta blockers, calcium channel blockers and local anaesthetics.') + c('asra2020', 'aoa2023', 'erc2025'),
+        L('Erken dönemde kardiyopulmoner bypass/ECMO ekibini düşünün; resüsitasyon 1 saatten uzun sürebilir.', 'Consider the cardiopulmonary bypass/ECMO team early; resuscitation may take more than an hour.') + c('asra2020', 'aoa2023', 'erc2025'),
+        L('Stabilizasyondan sonra izleyin: nöbet sonrası en az 2 saat, kardiyovasküler instabilite sonrası 4–6 saat (bazı kaynaklarda en az 6 saat). Olayı bildirin.', 'Monitor after stabilisation: at least 2 hours after a seizure, 4–6 hours after cardiovascular instability (at least 6 hours in some sources). Report the event.') + c('asra2020', 'macfarlane2021', 'aoa2023'),
+      ])}
+
+      <h2 id="tani">{L('Tanı ve klinik bulgular', 'Recognition and clinical features')}</h2>
+      {ul([
+        L('Erken belirtiler: perioral uyuşma, metalik tat, baş dönmesi, kulak çınlaması ve bulanık görme; bunları belirgin hipotansiyon, ritim bozuklukları ve jeneralize nöbetler izleyebilir.', 'Early symptoms: perioral numbness, metallic taste, dizziness, tinnitus and blurred vision, which may be followed by marked hypotension, dysrhythmias and generalised seizures.') + c('erc2025'),
+        L('Santral sinir sistemi (SSS): ajitasyon, konfüzyon, bilinç bulanıklığı, nöbet. Kardiyovasküler: hipertansiyon, hipotansiyon, bradikardi, ileti gecikmeleri, ventriküler aritmiler, asistoli ve kardiyak kollaps. SSS ve kardiyovasküler toksisite tek başına ya da birlikte görülebilir.', 'Central nervous system (CNS): agitation, confusion, obtundation, seizures. Cardiovascular: hypertension, hypotension, bradycardia, conduction delays, ventricular arrhythmias, asystole and cardiac collapse. CNS and cardiovascular toxicity can occur alone or together.') + c('aha2025'),
+        L('Ağır toksisite: mental durumda ani değişiklik, ileri ajitasyon veya bilinç kaybı (konvülziyonlu ya da konvülziyonsuz); bradikardi, ileti bloğu, asistoli veya ventriküler aritmi ile kardiyovasküler kollaps. Toksisite enjeksiyondan bir süre sonra ortaya çıkabilir.', 'Severe toxicity: sudden change in mental status, severe agitation or loss of consciousness (with or without convulsions); cardiovascular collapse with bradycardia, conduction block, asystole or ventricular arrhythmias. Toxicity may appear some time after the injection.') + c('aoa2023'),
+        L('Kardiyovasküler kollaps genellikle 1–5 dakika içinde gelişir; 30 saniye ile 60 dakika arasında başlangıç bildirilmiştir. Acil tanı çoğunlukla diğer nedenlerin dışlanmasına dayanır.', 'Cardiovascular collapse usually develops within 1–5 minutes; onset from 30 seconds to 60 minutes has been reported. The emergency diagnosis is often based on excluding other causes.') + c('erc2025'),
+        L('Güncel olgu bildirimleri gecikmiş başlangıca doğru bir eğilim gösterir (ultrason rehberliği, infiltrasyon teknikleri ve sürekli infüzyonlar); küçük vücut yapısı ve sarkopeni riski artırır; olayların giderek artan bir kısmı hastane dışında ve anestezist olmayan uygulayıcılarla ilişkilidir.', 'Recent case reports show a trend towards delayed presentation (ultrasound guidance, infiltration techniques and continuous infusions); small patient size and sarcopenia increase the risk; a growing share of events occur outside the hospital and involve non-anaesthetists.') + c('asra2017'),
+        L('Sıklık: kayıt verilerinde 1000 periferik sinir bloğunda 0,27 (251.325 blok); olgu bildirimlerinde ve kayıtlarda en sık başvuru bulgusu nöbettir (sırasıyla %53 ve %61). ANZ kayıt verilerinde (25.336 periferik blok) 1000 blokta 0,87 bulunmuş ve ultrason kullanımı daha düşük LAST sıklığıyla ilişkili saptanmıştır.', 'Frequency: 0.27 per 1000 peripheral nerve blocks in registry data (251,325 blocks); seizure is the most common presenting feature in case reports and registries (53% and 61%, respectively). In Australian and New Zealand registry data (25,336 peripheral blocks) the incidence was 0.87 per 1000 blocks, and ultrasound use was associated with a lower incidence of LAST.') + c('gitman2018', 'barrington2013'),
+        L('Eşit mg/kg dozda bupivakain, lidokain ve ropivakaine göre daha güçlü bir kardiyotoksindir; ancak eşdeğer potent dozlarda tüm lokal anestezikler toksisiteye yol açabilir. Hayvan modellerinde hipoksi ve asidemi bupivakain toksisitesini artırır.', 'At equal doses (mg/kg) bupivacaine is a more potent cardiotoxin than lidocaine and ropivacaine, but at equipotent doses all local anaesthetics can cause toxicity. In animal models hypoxia and acidaemia increase bupivacaine toxicity.') + c('aha2025'),
+      ])}
+
+      <h2 id="ilk">{L('İlk müdahale', 'First response')}</h2>
+      {ol([
+        L('Lokal anestezik enjeksiyonunu ve tüm infüzyonları (pompalar dahil) durdurun.', 'Stop the local anaesthetic injection and all infusions (including pumps).') + c('aoa2023', 'erc2025'),
+        L('Yardım çağırın ve ekibi bilgilendirin; LAST/lipid kurtarma kitini ve kardiyak arrest arabasını isteyin.', 'Call for help and inform the team; ask for the LAST/lipid rescue kit and the cardiac arrest trolley.') + c('asra2020', 'aoa2023'),
+        L('Kardiyopulmoner bypass ekibini (veya ECMO olanağı olan merkezi) erkenden düşünün.', 'Consider the cardiopulmonary bypass team (or a centre with ECMO capability) early.') + c('asra2020'),
+        L('%100 oksijen verin, gerekirse havayolunu güvenceye alın; damar yolunu doğrulayın veya açın.', 'Give 100% oxygen and secure the airway if needed; confirm or establish intravenous access.') + c('aoa2023'),
+        L('%20 lipid emülsiyonunu erken dönemde vermeyi düşünün; kardiyak arrest gelişmemiş olsa da hipotansiyon ve aritmiler konvansiyonel olarak tedavi edilir ve lipid düşünülür.', 'Consider giving 20% lipid emulsion early; even without cardiac arrest, hypotension and arrhythmias are treated conventionally and lipid is considered.') + c('asra2020', 'aoa2023'),
+      ])}
+      <p class="muted small">{L('LAST resüsitasyonu standart ileri yaşam desteğinden farklıdır.', 'LAST resuscitation is different from standard advanced life support.')}{c('asra2020')} {L('Yüksek doz lokal anestezik kullanılan alanlarda (ameliyathane, doğumhane, acil servis) en az 4 adet 250 mL’lik %20 lipid emülsiyonu bulundurulmalıdır.', 'Where large doses of local anaesthetics are used (operating theatres, labour wards, emergency departments), at least 4 × 250 mL bags of 20% lipid emulsion should be available.')}{c('erc2025')}</p>
+
+      <h2 id="havayolu">{L('Havayolu ve ventilasyon', 'Airway and ventilation')}</h2>
+      {ul([
+        L('Yeterli havayolunu sağlayın; %100 oksijen verin ve gerekirse havayolunu güvenceye alın.', 'Ensure an adequate airway; give 100% oxygen and secure the airway if needed.') + c('asra2020', 'aoa2023'),
+        L('Hiperkarbiden kaçının: hiperkarbi serebral kan akımını ve beyne ulaşan lokal anestezik miktarını artırır. Narratif derlemeye göre kalp debisini azaltabileceği için hiperventilasyondan da kaçınılmalıdır.', 'Avoid hypercarbia: it increases cerebral blood flow and the amount of local anaesthetic delivered to the brain. According to a narrative review, hyperventilation should also be avoided because it can reduce cardiac output.') + c('aoa2023', 'macfarlane2021'),
+        L('ERC 2025 ise metabolik asidoz varsa plazma pH’ını yükseltmek için hastanın hiperventile edilmesini önerir (bkz. Kılavuz farkları).', 'ERC 2025, by contrast, recommends hyperventilating the patient to increase plasma pH if metabolic acidosis is present (see Differences).') + c('erc2025'),
+        L('Nöbet sırasında ve sedatif ilaç verirken (özellikle propofol) havayolu ve ventilasyonun sürdürülmesine dikkat edilmelidir; nöbetler hipoksi ve asidemiyi ağırlaştırarak kardiyotoksisite riskini artırabilir.', 'Attention should be paid to maintaining the airway and ventilation during seizures and while giving sedative drugs (especially propofol); seizures can worsen hypoxia and acidaemia and increase the risk of cardiotoxicity.') + c('erc2025', 'aha2025'),
+      ])}
+
+      <h2 id="nobet">{L('Nöbet kontrolü', 'Seizure control')}</h2>
+      {ul([
+        L('Benzodiazepinler tercih edilir; küçük, artan dozlarda verilir.', 'Benzodiazepines are preferred, given in small incremental doses.') + c('asra2020', 'aoa2023'),
+        L('ERC 2025 örnek dozlar: lorazepam 0,1 mg/kg IV veya midazolam 0,05–0,1 mg/kg IV; gerekirse propofol veya tiyopental kademeli dozlarda (indüksiyon dozuna kadar).', 'ERC 2025 example doses: lorazepam 0.1 mg/kg IV or midazolam 0.05–0.1 mg/kg IV; if needed, propofol or thiopental in stepwise doses (up to induction doses).') + c('erc2025'),
+        L('Propofol: ASRA yalnızca propofol varsa düşük doz (ör. 20 mg’lık artışlarla) önerir; Association of Anaesthetists negatif inotropi nedeniyle tiyopental ve propofolün dikkatle kullanılabileceğini belirtir.', 'Propofol: ASRA advises a low dose (e.g. 20 mg increments) only if propofol is the only drug available; the Association of Anaesthetists states that thiopental and propofol can be used with caution because of negative inotropy.') + c('asra2020', 'aoa2023'),
+        L('Nöbetler sürerse nöromüsküler blokaj düşünülebilir (sürekli kas kasılması hipoksi ve asidozu ağırlaştırır).', 'If seizures persist, neuromuscular blockade can be considered (ongoing muscle contraction worsens hypoxia and acidosis).') + c('aoa2023', 'macfarlane2021'),
+        L('Propofol lipid emülsiyonunun yerine geçmez: %10 lipid içinde 10 mg/mL propofol içerdiğinden, lipid dozuna ulaşmak genel anestezi indüksiyon dozunun 10–20 katını gerektirir ve ciddi SSS ve kardiyovasküler yan etkilere yol açar.', 'Propofol is not a substitute for lipid emulsion: it contains 10 mg/mL propofol in 10% lipid, so matching the lipid dose would require 10–20 times the induction dose for general anaesthesia and cause serious CNS and cardiovascular adverse effects.') + c('aoa2023', 'aha2025'),
+      ])}
+
+      <h2 id="kardiyak">{L('Aritmi, hipotansiyon ve kardiyak arrest', 'Arrhythmia, hypotension and cardiac arrest')}</h2>
+      {ul([
+        L('Kardiyak arrest gelişirse standart protokollere göre KPR başlatın ve lipid emülsiyonu verin.', 'If cardiac arrest occurs, start CPR according to standard protocols and give lipid emulsion.') + c('aoa2023'),
+        L('Adrenalin (epinefrin): normalden küçük dozlar tercih edilir. ASRA &lt;1 µg/kg ile başlamayı, Association of Anaesthetists ve ERC 2025 1 mg yerine ≤1 µg/kg kullanmayı önerir. Gerekçe: standart 1 mg doz aritmojeniktir, gaz değişimini bozar, ardyükü ve laktatı artırır ve lipid tedavisini olumsuz etkileyebilir (hayvan çalışmaları).', 'Adrenaline (epinephrine): smaller-than-normal doses are preferred. ASRA advises starting with &lt;1 µg/kg; the Association of Anaesthetists and ERC 2025 recommend ≤1 µg/kg instead of 1 mg. Rationale: the standard 1 mg dose is arrhythmogenic, impairs gas exchange, increases afterload and lactate and can interfere with lipid therapy (animal studies).') + c('asra2020', 'aoa2023', 'erc2025', 'macfarlane2021'),
+        L('Kaçının: vazopressin, beta blokerler, kalsiyum kanal blokerleri ve lokal anestezikler. Vazopressinin yoğun sistemik vazokonstriksiyonu kalp debisini ve doku perfüzyonunu azaltır; LAST hayvan modellerinde olumsuz sonuçlar bildirilmiştir.', 'Avoid: vasopressin, beta blockers, calcium channel blockers and local anaesthetics. The intense systemic vasoconstriction of vasopressin reduces cardiac output and tissue perfusion; adverse outcomes have been reported in animal models of LAST.') + c('asra2020', 'aoa2023', 'macfarlane2021'),
+        L('Arrest yoksa hipotansiyon, bradikardi ve aritmiler konvansiyonel yöntemlerle tedavi edilir ve lipid emülsiyonu düşünülür.', 'Without arrest, hypotension, bradycardia and arrhythmias are treated conventionally and lipid emulsion is considered.') + c('aoa2023', 'macfarlane2021'),
+        L('Amiodaron: incelenen güncel kaynaklarda (ASRA 2020 kontrol listesi, Association of Anaesthetists 2023, ERC 2025) LAST’a özgü amiodaron önerisi veya dozu yer almadığı için bu sayfada verilmemiştir; ventriküler aritmilerde kurum protokolünüzü izleyin.', 'Amiodarone: the current sources reviewed (ASRA 2020 checklist, Association of Anaesthetists 2023, ERC 2025) contain no LAST-specific amiodarone recommendation or dose, so none is given here; follow your institutional protocol for ventricular arrhythmias.'),
+        L('Sodyum bikarbonat: lokal anestezik kaynaklı sodyum kanalı blokajını ve asidemiyi düzeltebilir; insanlarda kanıt olgu sunumlarıyla sınırlıdır (AHA 2025 tablosunda erişkin başlangıç dozu 50–150 mEq).', 'Sodium bicarbonate: may overcome local anaesthetic sodium channel blockade and correct acidaemia; human evidence is limited to case reports (initial adult dose 50–150 mEq in the AHA 2025 table).') + c('aha2025'),
+        L('Uzamış resüsitasyon gerekebilir: iyileşme 1 saatten uzun sürebilir; ERC 2025 uzamış resüsitasyonu (&gt;1 saat) ve ECPR’yi düşünmeyi önerir.', 'Prolonged resuscitation may be needed: recovery can take more than an hour; ERC 2025 advises considering prolonged resuscitation (&gt;1 h) and ECPR.') + c('aoa2023', 'erc2025'),
+      ])}
+
+      <h2 id="lipid">{L('%20 lipid emülsiyonu', '20% lipid emulsion')}</h2>
+      <p>{L('Kılavuzlar arasında bolus süresi, infüzyonun ifade biçimi ve tekrar dozlar farklıdır; kümülatif üst sınır hepsinde 12 mL/kg’dır (AHA tablosunda üst sınır yer almaz).', 'The guidelines differ in bolus duration, how the infusion is expressed and repeat doses; the cumulative upper limit is 12 mL/kg in all of them (the AHA table gives no upper limit).')}</p>
+      {table}
+      {ul([
+        L('15 mL/kg/sa ile 0,25 mL/kg/dk aynı hızdır (15 ÷ 60 = 0,25).', '15 mL/kg/h and 0.25 mL/kg/min are the same rate (15 ÷ 60 = 0.25).'),
+        L('Ağırlık esası: ASRA kontrol listesinde belirtilmez; Macfarlane ve ark. derlemesinde dozlar ideal vücut ağırlığına göre verilmiştir. Aynı derlemede stabilite sağlanmazsa ek bolus ve infüzyonun artırılması (ör. 0,5 mL/kg/dk), başlangıç tedavisinde 10–12 mL/kg üst sınırına dikkat edilmesi önerilir.', 'Weight basis: not specified in the ASRA checklist; the review by Macfarlane et al. gives doses by ideal body weight. The same review suggests a further bolus and an increased infusion rate (e.g. 0.5 mL/kg/min) if stability is not regained, observing the 10–12 mL/kg upper limit during initial treatment.') + c('asra2020', 'macfarlane2021'),
+        L('Kanıt düzeyi: ERC 2025’e göre lipid tedavisi çok düşük kesinlikte kanıta dayanır, ancak belgelenmiş zararı yoktur; AHA 2025 kanıta dayalı doz önerisi bulunmadığını ve çalışmaların çoğunun %20 lipid kullandığını belirtir.', 'Level of evidence: according to ERC 2025, lipid therapy is based on very low-certainty evidence but without documented harm; AHA 2025 notes that evidence-based dosing recommendations are lacking and most studies use 20% lipid.') + c('erc2025', 'aha2025'),
+        L('Etki mekanizmaları: hızlı dağılım (partitioning), doğrudan inotropik etki ve postkondisyonlama.', 'Mechanisms: rapid partitioning, direct inotropy and post-conditioning.') + c('asra2017'),
+      ])}
+
+      <h2 id="kpb">{L('Kardiyopulmoner bypass ve ECMO', 'Cardiopulmonary bypass and ECMO')}</h2>
+      {ul([
+        L('ASRA kontrol listesi en baştan kardiyopulmoner bypass ekibinin düşünülmesini önerir; Association of Anaesthetists olanak varsa kardiyopulmoner bypass düşünülmesini belirtir.', 'The ASRA checklist advises considering the cardiopulmonary bypass team from the start; the Association of Anaesthetists advises considering cardiopulmonary bypass if available.') + c('asra2020', 'aoa2023'),
+        L('Tedaviye dirençli hastada kardiyopulmoner bypass veya ECMO düşünülmelidir; ERC 2025 ECPR’yi düşünmeyi önerir.', 'Cardiopulmonary bypass or ECMO should be considered in patients refractory to treatment; ERC 2025 advises considering ECPR.') + c('macfarlane2021', 'erc2025'),
+        L('Dirençli kardiyojenik şokta KPB veya VA-ECMO ile başarılı tedaviyi bildiren olgu sunumları vardır; yaygın erişilememesi kullanımı sınırlar.', 'Case reports describe successful use of CPB or VA-ECMO in refractory cardiogenic shock; limited availability restricts its use.') + c('aha2025'),
+      ])}
+
+      <h2 id="izlem">{L('Stabilizasyon sonrası izlem ve bildirim', 'Monitoring after stabilisation and reporting')}</h2>
+      {ul([
+        L('ASRA: nöbet sonrası 2 saat, kardiyovasküler instabilite sonrası 4–6 saat, kardiyak arrest sonrası duruma uygun süre izleyin.', 'ASRA: observe for 2 hours after a seizure, 4–6 hours after cardiovascular instability and as appropriate after cardiac arrest.') + c('asra2020'),
+        L('Macfarlane ve ark.: kardiyovasküler etkilenme varsa lokal anestezik doku depolarından yeniden dağılabileceği için en az 6 saat, yalnızca nörolojik belirtilerde 2 saat. Tanı net, olay kısa ve kardiyovasküler etkilenme yoksa lipid tedavisinden sonra ek 30–40 dakika gözlemle planlı cerrahiye devam etmek kabul edilebilir.', 'Macfarlane et al.: at least 6 hours if there was cardiovascular compromise, because local anaesthetic can redistribute from tissue depots, and 2 hours for neurological symptoms only. If the diagnosis is clear, the event was brief and without cardiovascular compromise, proceeding with planned surgery after lipid treatment and a further 30–40 minutes of observation may be acceptable.') + c('macfarlane2021'),
+        L('Association of Anaesthetists: hastayı uygun klinik alana güvenle nakledin; düzenli klinik değerlendirme ve günlük amilaz veya lipaz ile pankreatiti dışlayın.', 'Association of Anaesthetists: arrange safe transfer to an appropriate clinical area; exclude pancreatitis with regular clinical review and daily amylase or lipase.') + c('aoa2023'),
+        L('Bildirim: olayı yerel ve ulusal kritik olay bildirim sistemlerine bildirin; derlemede olguların lipid kullanılsın ya da kullanılmasın ulusal kayıtlara ve www.lipidrescue.org’a bildirilmesi önerilir.', 'Reporting: report the event through local and national critical incident systems; the review recommends reporting cases to national registries and to www.lipidrescue.org whether or not lipid was used.') + c('aoa2023', 'macfarlane2021'),
+      ])}
+
+      <h2 id="onleme">{L('Önleme', 'Prevention')}</h2>
+      {ul([
+        L('LAST’ın ciddiyeti ve riski; kullanılan lokal anesteziğe ve doza, enjeksiyon yerine, blok tekniğine ve hasta faktörlerine bağlıdır. Yaşın uç noktalarındaki hastalar, kardiyak, hepatik ve bazı metabolik hastalıkları olanlar ve gebeler risk grubundadır.', 'The severity and risk of LAST depend on the local anaesthetic and dose, injection site, block technique and patient factors. Patients at the extremes of age, those with cardiac, hepatic and specific metabolic diseases, and pregnant women are at-risk groups.') + c('macfarlane2021'),
+        L('Ultrason rehberliği daha düşük LAST sıklığıyla ilişkilidir.', 'Ultrasound guidance is associated with a lower incidence of LAST.') + c('barrington2013', 'macfarlane2021'),
+        L('Lokal anestezik dozunu hesaplamak için:', 'To calculate a local anaesthetic dose:') + f' <a href="../../rejyonel/lokal-anestezik-doz/">{L("Lokal anestezik doz hesaplayıcı", "Local anaesthetic dose calculator")}</a>.',
+      ])}
+
+      <h2 id="farklar">{L('Kılavuzlar arasındaki farklar', 'Differences between guidelines')}</h2>
+      {ul([
+        L('<b>Lipid bolus süresi:</b> ASRA ve Association of Anaesthetists 2–3 dakika, ERC 2025 1 dakika. Association of Anaesthetists’in 2023 güncellemesinde başlangıç bolusunun daha yavaş verilmesi değişiklikler arasındadır.', '<b>Lipid bolus duration:</b> 2–3 minutes in ASRA and the Association of Anaesthetists, 1 minute in ERC 2025. A slower initial bolus is among the changes in the Association of Anaesthetists’ 2023 update.') + c('asra2020', 'aoa2023', 'erc2025'),
+        L('<b>İnfüzyon ve tekrar dozlar:</b> ASRA &gt;70 kg için sabit hacim (~250 mL/15–20 dk) önerir; Association of Anaesthetists mL/kg/sa, ERC mL/kg/dk kullanır. Tekrar bolus zamanlaması (5. ve 10. dk) Association of Anaesthetists ve ERC’de tanımlıdır.', '<b>Infusion and repeat doses:</b> ASRA gives a fixed volume for &gt;70 kg (~250 mL over 15–20 min); the Association of Anaesthetists uses mL/kg/h and ERC mL/kg/min. Repeat bolus timing (at 5 and 10 min) is defined by the Association of Anaesthetists and ERC.') + c('asra2020', 'aoa2023', 'erc2025'),
+        L('<b>Ventilasyon:</b> ERC 2025 metabolik asidozda hiperventilasyon önerirken, Macfarlane ve ark. derlemesi kalp debisini azaltabileceği için hiperventilasyondan kaçınılmasını önerir; her iki kaynak da hipoksi/hiperkarbiden kaçınmayı vurgular.', '<b>Ventilation:</b> ERC 2025 recommends hyperventilation in metabolic acidosis, whereas the review by Macfarlane et al. advises avoiding hyperventilation because it can reduce cardiac output; both stress avoiding hypoxia/hypercarbia.') + c('erc2025', 'macfarlane2021'),
+        L('<b>Propofol:</b> ASRA yalnızca başka seçenek yoksa düşük doz; Association of Anaesthetists dikkatle; ERC 2025 benzodiazepin sonrası kademeli doz (indüksiyon dozuna kadar).', '<b>Propofol:</b> ASRA low dose only if nothing else is available; the Association of Anaesthetists with caution; ERC 2025 stepwise doses after benzodiazepines (up to induction doses).') + c('asra2020', 'aoa2023', 'erc2025'),
+        L('<b>İzlem:</b> ASRA kardiyovasküler instabilite sonrası 4–6 saat, Macfarlane ve ark. en az 6 saat; pankreatit taraması yalnızca Association of Anaesthetists’te yer alır.', '<b>Monitoring:</b> ASRA 4–6 hours after cardiovascular instability, Macfarlane et al. at least 6 hours; pancreatitis screening appears only in the Association of Anaesthetists’ guidance.') + c('asra2020', 'macfarlane2021', 'aoa2023'),
+        L('<b>AAGBI 2010:</b> Association of Anaesthetists 2010 tarihli laminasyon rehberini geri çekmiş ve yerine Quick Reference Handbook 3-10’u önermektedir; başlıca değişiklikler daha düşük adrenalin dozu, vazopressinden kaçınma ve daha yavaş lipid bolusudur.', '<b>AAGBI 2010:</b> the Association of Anaesthetists has withdrawn its 2010 laminate guideline and recommends Quick Reference Handbook 3-10 instead; the main changes are a lower adrenaline dose, avoidance of vasopressin and a slower lipid bolus.') + c('aoa2023'),
+        L('<b>ESAIC/ESRA:</b> Bu sayfa hazırlanırken ESAIC veya ESRA’nın LAST’a özgü ayrı bir kılavuzu bulunamamıştır; Avrupa yaklaşımı için ERC 2025 Özel Durumlar bölümü kullanılmıştır.', '<b>ESAIC/ESRA:</b> no separate LAST-specific ESAIC or ESRA guideline was found when this page was prepared; the ERC 2025 Special Circumstances chapter was used for the European approach.'),
+      ])}
+
+      <h2 id="kaynaklar">{L('Kaynaklar', 'References')}</h2>
+      <ol class="ref-list">{refs}</ol>
+      <p class="muted small">{L('Son güncelleme', 'Last updated')}: {LAST_TARIH[1 if LANG == 'en' else 0]}. {L('Kontrol listeleri ve yönergeler güncellendikçe bu sayfa yenilenir; kullanmadan önce kaynağın güncel sürümünü kontrol edin.', 'This page is revised as checklists and guidelines are updated; check the current version of each source before use.')}</p>
+      <p class="last-links"><a class="btn btn-ghost" href="../../rejyonel/last-protokolu/">{L('Hızlı LAST kontrol listesi', 'Quick LAST checklist')}{icon("arrow-right")}</a> <a class="btn btn-ghost" href="../">{L('Tüm kılavuzlar', 'All guidelines')}{icon("arrow-right")}</a></p>
+    </div>'''
+    return head(f'{title} — Anestezim', lead, root, 'kilavuzlar/last-protokolu/') + nav(root, 'kilavuzlar') + f'''
+<main id="icerik">
+<header class="page-hero anes">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="container">
+    <nav class="crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="../../">{L('Ana sayfa', 'Home')}</a>{icon("chevron-right")}<a href="../">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</a>{icon("chevron-right")}<span aria-current="page">{E(title)}</span></nav>
+    <span class="eyebrow">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</span>
+    <h1>{E(title)}</h1>
+    <p class="lead">{E(lead)}</p>
+  </div>
+</header>
+<section style="--c:var(--anes-ink)">
+  <div class="container tool-page wide">
+{body}
+  </div>
+</section>
+</main>
+''' + footer(root)
 
 
 def blok_zamanlama_page():
@@ -1335,7 +1570,13 @@ def kilavuz_page():
         flt = f'''<div class="filter"><label class="sr-only" for="flt">{L('Kılavuzlarda ara', 'Search guidelines')}</label>{icon("search")}<input id="flt" type="search" placeholder="{L('Kılavuz adı, kaynak, yıl veya konu yazın (örn. PADIS, ARDS, SOBA)…', 'Type a title, source, year or topic (e.g. PADIS, ARDS, SOBA)…')}" autocomplete="off" spellcheck="false"><button class="clear" type="button" aria-label="{L('Aramayı temizle', 'Clear search')}">{icon("x")}</button></div>'''
         empty = f'''<div class="empty" aria-live="polite"><span class="e-ic">{icon("search")}</span><h3>{L('“<span data-q-echo></span>” için kılavuz bulunamadı', 'No guidelines found for “<span data-q-echo></span>”')}</h3><p>{L('Farklı bir anahtar kelime deneyin veya tüm kılavuzları görmek için filtreyi temizleyin.', 'Try a different keyword, or clear the filter to see all guidelines.')}</p><button class="btn btn-ghost" type="button" data-clear-filter>{L('Filtreyi temizle', 'Clear filter')}</button></div>'''
         note = L('', '<aside class="callout" role="note"><strong>Documents in Turkish.</strong> The PDF documents are in Turkish; titles and summaries are shown here in English.</aside>')
-        body = note + flt + ''.join(f'<div class="g-group"><h2>{E(KONU_EN.get(kn, kn) if LANG == "en" else kn)}</h2><div class="guides">{"".join(card(k) for k in KILAVUZLAR if k.get("konu", "Diğer") == kn)}</div></div>' for kn in konular) + empty
+        alg = (f'<div class="g-group"><h2>{L("Algoritmalar", "Algorithms")}</h2><div class="guides">'
+               f'<a class="guide" href="last-protokolu/" data-q="{L("LAST Protokolü lokal anestezik sistemik toksisitesi lipid emülsiyonu algoritma ASRA ERC", "LAST Protocol local anaesthetic systemic toxicity lipid emulsion algorithm ASRA ERC")}">'
+               f'<span class="g-ic">{icon("siren")}<small>{L("Sayfa", "Page")}</small></span>'
+               f'<span class="g-tx"><b>{L("LAST Protokolü", "LAST Protocol")}</b><small>ASRA 2020 · Association of Anaesthetists 2023 · ERC 2025 · AHA 2025</small>'
+               f'<span>{L("Lokal anestezik sistemik toksisitesi: tanı, ilk müdahale, nöbet ve aritmi yönetimi, %20 lipid emülsiyonu dozlarının kılavuzlara göre karşılaştırması, izlem ve bildirim.", "Local anaesthetic systemic toxicity: recognition, first response, seizure and arrhythmia management, 20% lipid emulsion doses compared by guideline, monitoring and reporting.")}</span></span>'
+               f'{icon("arrow-right", "ic go")}</a></div></div>')
+        body = note + flt + alg + ''.join(f'<div class="g-group"><h2>{E(KONU_EN.get(kn, kn) if LANG == "en" else kn)}</h2><div class="guides">{"".join(card(k) for k in KILAVUZLAR if k.get("konu", "Diğer") == kn)}</div></div>' for kn in konular) + empty
     else:
         body = f'''<div class="g-empty">
         <span class="e-ic">{icon("book-open")}</span>
@@ -1704,6 +1945,9 @@ def search_json():
              for sl, sec in SECTIONS.items() if not sec.get('direct')]
     pages.append(dict(t=L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), s=L(f"PDF kılavuzlar · {len(KILAVUZLAR)} belge", f"PDF guidelines (Turkish) · {len(KILAVUZLAR)} documents") if KILAVUZLAR else L('PDF kılavuzlar', 'PDF guidelines'), k='kilavuz kilavuzlar algoritma algoritmalar guideline guidelines algorithm algorithms pdf rehber protokol protocol',
                       c=SAYFA, sec=SAYFA, u='kilavuzlar/', col='#0B7268', soft='#DDF7F2', ic=icon('book-open'), featured=False))
+    pages.append(dict(t=L('LAST Protokolü', 'LAST Protocol'), s=L('Kılavuzlar ve Algoritmalar · ASRA, ERC 2025, AHA 2025 karşılaştırmalı', 'Guidelines and Algorithms · ASRA, ERC 2025, AHA 2025 compared'),
+                      k='last protokol protokolu lokal anestezik sistemik toksisite toksisitesi lipid emulsiyonu intralipid asra aagbi association of anaesthetists erc aha nobet aritmi kardiyak arrest ecmo local anaesthetic anesthetic systemic toxicity lipid emulsion seizure arrest algorithm algoritma',
+                      c=L('Algoritma', 'Algorithm'), sec=L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), u='kilavuzlar/last-protokolu/', col='#D42A4E', soft='#FFE6EC', ic=icon('siren'), featured=False))
     for k in map(kilavuz_l, KILAVUZLAR):
         pages.append(dict(
             t=k['baslik'],
@@ -1820,6 +2064,7 @@ def build(lang):
     out['sss/index.html'] = sss_page()
     out['rejyonel/lokal-anestezik-doz/index.html'] = local_dose_page()
     out['rejyonel/last-protokolu/index.html'] = last_page()
+    out['kilavuzlar/last-protokolu/index.html'] = last_kilavuz_page()
     return out
 
 if __name__ == '__main__':
