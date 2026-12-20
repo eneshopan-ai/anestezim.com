@@ -467,7 +467,7 @@ SEO = {
                            'Zor havayolu öngörüsü için LEMON, MACOCHA, Wilson risk skoru ve El-Ganzouri (SARI) hesaplayıcıları.'),
     'yogun-bakim-skorlari/': ('Yoğun Bakım Skorları: SOFA, APACHE II, qSOFA — Anestezim',
                               'SOFA, SOFA-2, qSOFA, APACHE II, NEWS2, CAM-ICU, CPOT, mNUTRIC ve diğer yoğun bakım skorlarının hesaplayıcıları.'),
-    'kilavuzlar/': ('Anestezi ve Yoğun Bakım Kılavuzları (PDF) — Anestezim',
+    'kilavuzlar/': ('Anestezi ve Yoğun Bakım Kılavuzları ve Algoritmaları (PDF) — Anestezim',
                     'Morbid obezite, yaşlı hasta farmakolojisi, ARDS, PADIS, postpartum kanama ve diğer konularda anestezi ve yoğun bakım kılavuzları, PDF olarak.'),
 }
 SEO_EN = {
@@ -492,7 +492,7 @@ SEO_EN = {
                            'Calculators for difficult airway prediction (LEMON, MACOCHA, Wilson risk score, El-Ganzouri/SARI) and other anaesthesia scores.'),
     'yogun-bakim-skorlari/': ('Intensive Care Scores: SOFA, APACHE II, qSOFA — Anestezim',
                               'Calculators for SOFA, SOFA-2, qSOFA, APACHE II, NEWS2, CAM-ICU, CPOT, mNUTRIC and other intensive care scores.'),
-    'kilavuzlar/': ('Anaesthesia and Intensive Care Guidelines (PDF) — Anestezim',
+    'kilavuzlar/': ('Anaesthesia and Intensive Care Guidelines and Algorithms (PDF) — Anestezim',
                     'Anaesthesia and intensive care guidance documents (in Turkish) on morbid obesity, older patients, ARDS, PADIS, postpartum haemorrhage and more, as PDFs.'),
 }
 # Ana sayfadaki yapılandırılmış veri: yalnızca sitede açıkça yazan bilgiler.
@@ -593,7 +593,7 @@ def hbar(root, current=None):
         lis.append(f'<li class="hb {sec["key"]}"><a class="hb-t" href="{main_href(sl, sec, root)}"{lab}{" aria-current=\"page\"" if on else ""}>'
                    f'<span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(short or sec["title"])}</span>'
                    f'{icon("chevron-down", "ic hb-c") if f else ""}</a>{f}</li>')
-    for h, l, ic, k in ((f'{root}kilavuzlar/', L('Kılavuzlar', 'Guidelines'), 'book-open', 'kilavuzlar'), (f'{home}#hakkinda', L('Hakkında', 'About'), 'user', None),
+    for h, l, ic, k in ((f'{root}kilavuzlar/', L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), 'book-open', 'kilavuzlar'), (f'{home}#hakkinda', L('Hakkında', 'About'), 'user', None),
                         (f'{root}iletisim/', L('İletişim', 'Contact'), 'mail', 'iletisim')):
         lis.append(f'<li class="hb site"><a class="hb-t" href="{h}"{" aria-current=\"page\"" if k and k == current else ""}>'
                    f'<span class="sd">{icon(ic)}</span><span class="nm">{l}</span></a></li>')
@@ -611,7 +611,7 @@ def nav(root, current=None, bar=False):
     """bar=True: başlıklar bantta (hbar) olduğundan üst menü yalnız logo, tema ve aramadan oluşur (çift gösterim yok)."""
     home = root or './'
     # 'Hesaplayıcılar' sekmesi Enes'in isteğiyle kaldırıldı (2026-12-18); /anestezi/ adresi ve sol liste duruyor.
-    items = [(f'{root}kilavuzlar/', L('Kılavuzlar', 'Guidelines'), 'kilavuzlar'), (f'{root}sss/', L('SSS', 'FAQ'), 'sss'),
+    items = [(f'{root}kilavuzlar/', L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), 'kilavuzlar'), (f'{root}sss/', L('SSS', 'FAQ'), 'sss'),
              (f'{home}#hakkinda', L('Hakkında', 'About'), None), (f'{root}iletisim/', L('İletişim', 'Contact'), 'iletisim')]
     cur = current
     lis = nav_dd(root, current) + '\n' + '\n'.join(f'      <li><a href="{h}"{" aria-current=\"page\"" if k and k == cur else ""}>{l}</a></li>' for h, l, k in items)
@@ -645,7 +645,7 @@ def footer(root):
       <div><h3>{E(SECTIONS['anestezi']['title'])}</h3><ul>{col('anestezi', 'blok-zamanlama', 'rejyonel', 'etkilesim-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'anestezi-skorlari')}</ul></div>
       <div><h3>{E(SECTIONS['yogun-bakim']['title'])}</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}</ul></div>
       <div><h3>Site</h3><ul>
-        <li><a href="{root}kilavuzlar/">{L('Kılavuzlar', 'Guidelines')}</a></li>
+        <li><a href="{root}kilavuzlar/">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</a></li>
         <li><a href="{root}sss/">{L('Sık Sorulan Sorular', 'FAQ')}</a></li>
         <li><a href="{home}#hakkinda">{L('Hakkında', 'About')}</a></li>
         <li><a href="{root}iletisim/">{L('İletişim', 'Contact')}</a></li>
@@ -834,7 +834,7 @@ def home_page():
         ('asistan/#c-norepinephrineInfusion', L('Noradrenalin', 'Noradrenaline'), COL['vasoactive'][0], COL['vasoactive'][1]),
         ('asistan/#c-sugammadexReversal', L('Sugammadeks', 'Sugammadex'), COL['neuromuscular'][0], COL['neuromuscular'][1]),
         ('kan-gazi/', L('Kan gazı', 'Blood gas'), COL['bloodGas'][0], COL['bloodGas'][1]),
-        ('kilavuzlar/', L('Kılavuzlar', 'Guidelines'), '#0B7268', '#DDF7F2'),
+        ('kilavuzlar/', L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), '#0B7268', '#DDF7F2'),
     ]
     quick = ''.join(f'<a class="tag" href="{u}" style="--c:{c};--cs:{cs}">{E(lbl)}</a>' for u, lbl, c, cs in quick_items)
 
@@ -1344,14 +1344,14 @@ def kilavuz_page():
         <a class="btn btn-ghost" href="../anestezi/">{L('Hesaplayıcılara göz atın', 'Browse calculators')}{icon("arrow-right")}</a>
       </div>'''
     lead = L('Anesteziyoloji ve yoğun bakım kılavuzları, PDF olarak tek yerde.', 'Anaesthesiology and intensive care guidance documents, as PDFs in one place.')
-    return head(L('Kılavuzlar — Anestezim', 'Guidelines — Anestezim'), lead, root, 'kilavuzlar/') + nav(root, 'kilavuzlar') + f'''
+    return head(L('Kılavuzlar ve Algoritmalar — Anestezim', 'Guidelines and Algorithms — Anestezim'), lead, root, 'kilavuzlar/') + nav(root, 'kilavuzlar') + f'''
 <main id="icerik">
 <header class="page-hero anes">
   <div class="mesh" aria-hidden="true"></div>
   <div class="container">
-    <nav class="crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="../">{L('Ana sayfa', 'Home')}</a>{icon("chevron-right")}<span aria-current="page">{L('Kılavuzlar', 'Guidelines')}</span></nav>
+    <nav class="crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="../">{L('Ana sayfa', 'Home')}</a>{icon("chevron-right")}<span aria-current="page">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</span></nav>
     <span class="eyebrow">{L('Kaynaklar', 'Resources')}</span>
-    <h1>{L('Kılavuzlar', 'Guidelines')}</h1>
+    <h1>{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</h1>
     <p class="lead">{E(lead)}</p>
   </div>
 </header>
@@ -1702,7 +1702,7 @@ def search_json():
     pages = [dict(t=sec['title'], s=(f"{SECTIONS[sec['parent']]['title']} {L('alt başlığı', 'subsection')}" if sec.get('parent') else L('Ana başlık', 'Section')) + f" · {len(sec['ready'])} {L('araç', 'tools')}", k=sec['title'].lower() + L(' bolum baslik', ' section'), c=SAYFA, sec=SAYFA, u=sl + '/',
                   col='#0B7268' if sec['key'] == 'anes' else '#5B2FD6', soft='#DDF7F2' if sec['key'] == 'anes' else '#ECE6FF', ic=icon(sec['icon']), featured=False)
              for sl, sec in SECTIONS.items() if not sec.get('direct')]
-    pages.append(dict(t=L('Kılavuzlar', 'Guidelines'), s=L(f"PDF kılavuzlar · {len(KILAVUZLAR)} belge", f"PDF guidelines (Turkish) · {len(KILAVUZLAR)} documents") if KILAVUZLAR else L('PDF kılavuzlar', 'PDF guidelines'), k='kilavuz kilavuzlar guideline guidelines pdf rehber protokol protocol',
+    pages.append(dict(t=L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), s=L(f"PDF kılavuzlar · {len(KILAVUZLAR)} belge", f"PDF guidelines (Turkish) · {len(KILAVUZLAR)} documents") if KILAVUZLAR else L('PDF kılavuzlar', 'PDF guidelines'), k='kilavuz kilavuzlar algoritma algoritmalar guideline guidelines algorithm algorithms pdf rehber protokol protocol',
                       c=SAYFA, sec=SAYFA, u='kilavuzlar/', col='#0B7268', soft='#DDF7F2', ic=icon('book-open'), featured=False))
     for k in map(kilavuz_l, KILAVUZLAR):
         pages.append(dict(
@@ -1710,7 +1710,7 @@ def search_json():
             s=' · '.join(str(v) for v in (k.get('kaynak'), k.get('yil'), 'PDF') if v),
             k=f"kilavuz pdf {k.get('konu', '')} {k.get('aciklama', '')}",
             c=KONU_EN.get(k.get('konu'), k.get('konu')) if LANG == 'en' else k.get('konu', 'Kılavuz'),
-            sec=L('Kılavuzlar', 'Guidelines'),
+            sec=L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'),
             u=f"kilavuzlar/pdf/{k['dosya']}",
             col='#D42A4E',
             soft='#FFE6EC',
@@ -1773,7 +1773,7 @@ ASISTAN_EN = [  # /asistan/index.html site çerçevesi metinleri → İngilizce 
     ('<link rel="canonical" href="https://anestezim.com/asistan/">', '<link rel="canonical" href="https://anestezim.com/en/asistan/">'),
     ('content="Anestezi Asistanı — Doz Hesaplayıcıları ve Klinik Skorlar"', 'content="Anaesthesia Assistant — Dose Calculators and Clinical Scores"'),
     ('>İçeriğe geç<', '>Skip to content<'), ('aria-label="Ana menü"', 'aria-label="Main menu"'),
-    ('>Kılavuzlar</a>', '>Guidelines</a>'), ('>SSS</a>', '>FAQ</a>'), ('>Sık Sorulan Sorular</a>', '>FAQ</a>'), ('>Hakkında</a>', '>About</a>'), ('>İletişim</a>', '>Contact</a>'),
+    ('>Kılavuzlar ve Algoritmalar</a>', '>Guidelines and Algorithms</a>'), ('>SSS</a>', '>FAQ</a>'), ('>Sık Sorulan Sorular</a>', '>FAQ</a>'), ('>Hakkında</a>', '>About</a>'), ('>İletişim</a>', '>Contact</a>'),
     ('aria-label="Sitede ara"', 'aria-label="Search the site"'), ('<span class="lbl">Ara</span>', '<span class="lbl">Search</span>'), ('aria-label="Menüyü aç"', 'aria-label="Open menu"'),
     ('aria-label="Konum"', 'aria-label="Breadcrumb"'), ('>Ana sayfa</a>', '>Home</a>'),
     ('<span id="sx-crumb">Hesaplayıcılar</span>', '<span id="sx-crumb">Calculators</span>'), ('<h1 id="sx-title">Hesaplayıcılar</h1>', '<h1 id="sx-title">Calculators</h1>'),
