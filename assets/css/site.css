@@ -644,3 +644,33 @@ html:not(.js) .hb:hover > .fly,.hb.hov > .fly,.hb:focus-within > .fly{display:bl
 .sec-cats a .ic{width:15px;height:15px}
 .sec-cats a em{font-style:normal;font-size:12px;opacity:.75}
 .sec-cats a:hover,.sec-cats a.on{border-color:var(--c)}
+
+/* ---------- Sık Sorulan Sorular (tools/build.py → sss_page) ---------- */
+.sss-toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 var(--s-4)}
+.sss-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-weight:700;font-size:.9rem;color:var(--ink)!important;text-decoration:none}
+.sss-chip:hover{border-color:var(--anes);background:var(--bg-tint)}
+.sss-chip .ic{width:16px;height:16px;color:var(--anes-ink)}
+.sss-g{margin-top:var(--s-6)}
+.legal .sss-g h2{display:flex;align-items:center;gap:10px;margin:0 0 var(--s-3)}
+.sss-g h2 .ic{width:22px;height:22px;color:var(--anes-ink)}
+.sss-q{border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:0 0 10px;transition:border-color .15s}
+.sss-q[open]{border-color:color-mix(in srgb,var(--anes) 45%,var(--line))}
+.sss-q summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px 18px;font-weight:700;color:var(--ink);line-height:1.45}
+.sss-q summary::-webkit-details-marker{display:none}
+.sss-q summary span{flex:1}
+.sss-q summary:focus-visible{outline:2px solid var(--anes-ink);outline-offset:2px;border-radius:16px}
+.sss-c{flex:none;width:20px;height:20px;color:var(--ink-3);transition:transform .2s}
+.sss-q[open] .sss-c{transform:rotate(180deg)}
+.sss-a{padding:0 18px 16px}
+.sss-a > p:first-child{margin-top:0}
+.sss-a sup{font-size:.7em;font-weight:700;color:var(--anes-ink)}
+.sss-link{margin:12px 0}
+.sss-ref{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.legal .sss-ref h3{font-size:.85rem;margin:0 0 6px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
+.sss-ref ol{margin:0;padding-left:20px}
+.legal .sss-ref li{font-size:.85rem;line-height:1.55;margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){.sss-c{transition:none}}
+/* Üst menü: başlıklar tek satırda kalsın (SSS eklenince dar masaüstünde "Yoğun Bakım" iki satıra kırılıyordu) */
+.nav #menu > li > a{white-space:nowrap}
+@media (min-width:1081px) and (max-width:1320px){.nav #menu > li > a{padding:9px 10px}}
+@media (min-width:1081px) and (max-width:1200px){.search-btn kbd{display:none}.nav #menu > li > a{padding:9px 8px}}
