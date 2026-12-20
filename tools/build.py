@@ -461,6 +461,8 @@ SEO = {
     'rejyonel/last-protokolu/': ('LAST Protokolü ve Lipid Emülsiyonu Dozu — Anestezim', None),
     'kilavuzlar/last-protokolu/': ('LAST Protokolü: Lokal Anestezik Sistemik Toksisitesi Yönetimi (ASRA, ERC 2025) — Anestezim',
                                    'Lokal anestezik sistemik toksisitesi (LAST) protokolü: tanı, nöbet ve aritmi yönetimi, %20 lipid emülsiyonu dozları (ASRA 2020, Association of Anaesthetists 2023, ERC 2025, AHA 2025), izlem ve bildirim; kaynaklı.'),
+    'kilavuzlar/erc-2025-als/': ('ERC 2025 Erişkin İleri Yaşam Desteği (ALS) Kılavuzu: Türkçe Özet ve Algoritma — Anestezim',
+                                 'ERC 2025 erişkin ileri yaşam desteği kılavuzunun Türkçe özeti: ALS algoritması, adrenalin ve amiodaron dozları, defibrilasyon, havayolu, 4H–4T, periarrest taşiaritmi ve bradikardi tabloları; kaynaklı.'),
     'intraoperatif-sivi/': ('İntraoperatif Sıvı Hesabı: İdame Sıvı ve Açık Kaybı — Anestezim',
                             '4-2-1 kuralına göre saatlik idame sıvı, açlık defisiti ve cerrahi alan kaybı hesaplayıcısı.'),
     'kanama-tolerans/': ('Kanama Tolerans Hesaplayıcı: İzin Verilen Kan Kaybı — Anestezim',
@@ -488,6 +490,8 @@ SEO_EN = {
     'rejyonel/last-protokolu/': ('LAST Protocol and Lipid Emulsion Dose — Anestezim', None),
     'kilavuzlar/last-protokolu/': ('LAST Protocol: Management of Local Anaesthetic Systemic Toxicity (ASRA, ERC 2025) — Anestezim',
                                    'Local anaesthetic systemic toxicity (LAST) protocol: recognition, seizure and arrhythmia management, 20% lipid emulsion doses (ASRA 2020, Association of Anaesthetists 2023, ERC 2025, AHA 2025), monitoring and reporting; with references.'),
+    'kilavuzlar/erc-2025-als/': ('ERC 2025 Adult Advanced Life Support (ALS) Guideline: Summary and Algorithm — Anestezim',
+                                 'Summary of the ERC 2025 adult advanced life support guideline: ALS algorithm, adrenaline and amiodarone doses, defibrillation, airway, 4 Hs and 4 Ts, peri-arrest tachyarrhythmia and bradycardia tables; with reference.'),
     'intraoperatif-sivi/': ('Intraoperative Fluid Calculator: Maintenance and Deficit — Anestezim',
                             'Hourly maintenance fluid, fasting deficit and surgical losses by the 4-2-1 rule.'),
     'kanama-tolerans/': ('Allowable Blood Loss Calculator — Anestezim',
@@ -1119,6 +1123,319 @@ def last_page():
     return tool_page('rejyonel/last-protokolu', L('LAST protokolü', 'LAST protocol'), L('Lokal anestezik sistemik toksisitesi: tanı, lipid emülsiyonu dozları, resüsitasyon değişiklikleri.', 'Local anaesthetic systemic toxicity: recognition, lipid emulsion doses, modifications to resuscitation.'), body)
 
 
+# ---------------------------------------------------------------- Kılavuzlar ve Algoritmalar › ERC 2025 ALS
+# ERC 2025 Erişkin İleri Yaşam Desteği (Enes, 2026-12-20): kılavuz PDF'i siteye konmaz; Türkçe, sadeleştirilmiş ve
+# tablolaştırılmış anlatım. Buradaki her doz, eşik ve öneri yalnızca ALS_REF'teki kılavuzun metninden, Şekil 1, 2, 8, 9
+# ve Tablo 1, 6'dan alınmıştır (Soar J ve ark. Resuscitation 2025;215 Suppl 1:110769). Kılavuzda dozu verilmeyen ilaç
+# (ör. dopamin, glukagon, glikopirolat) için doz yazılmadı. Yeni bilgi eklemeden önce kılavuz metniyle karşılaştırın.
+ALS_TARIH = ('20 Aralık 2026', '20 December 2026')
+ALS_REF = ('Soar J, Böttiger BW, Carli P, Jiménez FC, Cimpoesu D, Cole G, Couper K, D’Arrigo S, Deakin CD, Ek JE, Holmberg MJ, Magliocca A, Nikolaou N, Paal P, Pocock H, Sandroni C, Scquizzato T, Skrifvars MB, Verginella F, Yeung J, Nolan JP. European Resuscitation Council Guidelines 2025 Adult Advanced Life Support. Resuscitation. 2025;215(Suppl 1):110769.',
+           'https://doi.org/10.1016/j.resuscitation.2025.110769', '41117572')
+
+
+def _tbl(head, rows, aria, cls=''):
+    """Başlık satırı + satırlar (ilk hücre satır başlığı). Telefonda .cmp tablosu kartlara dönüşür (td::before = sütun adı)."""
+    lbl = [re.sub(r'<[^>]+>', '', h) for h in head[1:]]
+    th = ''.join(f'<th scope="col">{h}</th>' for h in head)
+    tb = ''.join('<tr><th scope="row">' + r[0] + '</th>' + ''.join(f'<td data-label="{E(lbl[i])}">{x}</td>' for i, x in enumerate(r[1:])) + '</tr>' for r in rows)
+    return f'<div class="cmp-wrap" role="region" aria-label="{E(aria)}" tabindex="0"><table class="cmp {cls}"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>'
+
+
+def _src(s):
+    return f'<p class="als-src">{L("Kaynak", "Source")}: ERC 2025 ALS, {s}</p>'
+
+
+def als_kilavuz_page():
+    root = '../../'
+    title = L('ERC 2025 Erişkin İleri Yaşam Desteği', 'ERC 2025 Adult Advanced Life Support')
+    lead = L('Avrupa Resüsitasyon Konseyi (ERC) 2025 erişkin ileri yaşam desteği (İYD/ALS) kılavuzunun Türkçe, sadeleştirilmiş özeti: algoritma, ilaç dozları, defibrilasyon, havayolu, geri döndürülebilir nedenler, periarrest taşiaritmi ve bradikardi yönetimi.',
+             'A concise summary of the European Resuscitation Council (ERC) 2025 adult advanced life support (ALS) guideline: algorithm, drug doses, defibrillation, airway, reversible causes, peri-arrest tachyarrhythmia and bradycardia management.')
+
+    def ul(items, cls=''):
+        return f'<ul{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>' + ''.join(f'<li>{x}</li>' for x in items) + '</ul>'
+
+    toc_items = [('ozet', L('Temel mesajlar', 'Key messages')), ('algoritma', L('ALS algoritması', 'ALS algorithm')), ('ilaclar', L('İlaçlar', 'Drugs')),
+                 ('nedenler', L('Geri döndürülebilir nedenler', 'Reversible causes')), ('defibrilasyon', L('Defibrilasyon', 'Defibrillation')),
+                 ('havayolu', L('Havayolu ve ventilasyon', 'Airway and ventilation')), ('monitorize', L('Monitörize arrest', 'Monitored arrest')),
+                 ('diger', L('Diğer girişimler', 'Other interventions')), ('tasiaritmi', L('Taşiaritmi', 'Tachyarrhythmia')),
+                 ('bradikardi', L('Bradikardi', 'Bradycardia')), ('hastane', L('Hastane içi arrest', 'In-hospital arrest')),
+                 ('yenilikler', L('2025’te neler değişti', 'What changed in 2025')), ('kaynak', L('Kaynak', 'Reference'))]
+    toc = ''.join(f'<a class="sss-chip" href="#{i}"><span>{E(t_)}</span></a>' for i, t_ in toc_items)
+
+    # Şekil 1 — temel mesajlar
+    ozet = ul([
+        L('<b>İleri yaşam desteğini erken başlatın</b>: her saniye önemlidir.', '<b>Start advanced life support early</b>: every second counts.'),
+        L('<b>Etkili ventilasyon ve yüksek kaliteli göğüs kompresyonu</b> sağlayın.', 'Ensure <b>effective ventilation and high-quality chest compressions</b>.'),
+        L('<b>Şoklanabilir ritimlerde erken defibrilasyon</b>: anterolateral pedleri doğru yerleştirin; 3 şok etkisizse antero-posterior pede geçin.', '<b>Defibrillate early for shockable rhythms</b>: use correct antero-lateral pad placement; switch to antero-posterior pads if 3 shocks are ineffective.'),
+        L('<b>Şoklanamayan arrestte erken IV adrenalin</b> verin.', 'Give <b>IV adrenaline early for non-shockable cardiac arrests</b>.'),
+        L('<b>Geri döndürülebilir nedenleri gecikmeden</b> tanıyın ve tedavi edin.', 'Identify and treat <b>reversible causes without delay</b>.'),
+    ], 'als-key')
+
+    # Şekil 2 — ALS algoritması (HTML akış şeması)
+    flow = f'''<div class="als-flow" role="group" aria-label="{L('ERC 2025 ileri yaşam desteği algoritması', 'ERC 2025 advanced life support algorithm')}">
+        <div class="af-box af-start">{L('Yanıtsız ve solunumu yok ya da anormal', 'Unresponsive with absent or abnormal breathing')}</div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-box">{ul([L('KPR 30:2 başlatın', 'Start CPR 30:2'), L('Defibrilatör / monitör bağlayın', 'Attach defibrillator / monitor'), L('112 / resüsitasyon ekibini çağırın', 'Call EMS / resuscitation team')])}</div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-box af-rhythm">{icon("heart-pulse")}<b>{L('Ritmi değerlendirin', 'Assess rhythm')}</b></div>
+        <div class="af-cols">
+          <div class="af-col af-shock"><h4>{L('Şoklanabilir', 'Shockable')}<small>{L('VF / nabızsız VT', 'VF / pulseless VT')}</small></h4>
+            <ol><li><b>{L('1 şok', '1 shock')}</b></li><li>{L('İlaçlar*: 3. şoktan sonra adrenalin 1 mg ve amiodaron 300 mg', 'Drugs*: after the 3rd shock adrenaline 1 mg and amiodarone 300 mg')}</li><li><b>{L('Hemen 2 dakika göğüs kompresyonuna dönün', 'Immediately resume chest compressions for 2 minutes')}</b></li></ol></div>
+          <div class="af-col af-rosc"><h4>ROSC<small>{L('Spontan dolaşımın geri dönmesi', 'Return of spontaneous circulation')}</small></h4>
+            <p>{L('Aşağıdaki “ROSC’tan hemen sonra” kutusuna geçin.', 'Go to the “Immediately after ROSC” box below.')}</p></div>
+          <div class="af-col af-nonshock"><h4>{L('Şoklanamaz', 'Non-shockable')}<small>{L('NEA / asistoli', 'PEA / asystole')}</small></h4>
+            <ol><li><b>{L('Adrenalin 1 mg', 'Adrenaline 1 mg')}</b> {L('en kısa sürede, sonra her 3–5 dakikada', 'as soon as possible, then every 3–5 minutes')}</li><li><b>{L('Hemen 2 dakika göğüs kompresyonuna dönün', 'Immediately resume chest compressions for 2 minutes')}</b></li></ol></div>
+        </div>
+        <p class="af-loop">{icon("rotate-ccw")}{L('Her 2 dakikalık KPR döngüsünün sonunda ritmi yeniden değerlendirin. Süreç boyunca yüksek kaliteli kompresyon ve ventilasyonu sürdürün; geri döndürülebilir nedenleri arayın.', 'Reassess the rhythm at the end of each 2-minute CPR cycle. Maintain high-quality compressions and ventilation throughout and look for reversible causes.')}</p>
+      </div>
+      <div class="als-grid">
+        <div class="als-card"><h3>{L('KPR sırasında', 'During CPR')}</h3>{ul([
+            L('Defibrilatör pedlerinin en uygun yerleşimini sağlayın', 'Ensure optimal defibrillator pad placement'),
+            L('Oksijen verin', 'Give oxygen'),
+            L('Trakeal tüp veya supraglottik havayolu varsa kompresyonları kesintisiz sürdürün', 'Continuous compressions if tracheal tube or supraglottic airway'),
+            L('Dalga formlu kapnografi kullanın', 'Use waveform capnography'),
+            L('Kompresyon kesintilerini en aza indirin', 'Minimise interruptions to chest compressions'),
+            L('Erken IV damar yolu (IV mümkün değilse IO)', 'Early IV access (IO if IV not possible)')])}
+          <p class="small"><b>*{L('İlaçlar', 'Drugs')}:</b> {L('İlk adrenalin 3 şoktan sonra, sonra her 3–5 dakikada; amiodaron 3 şoktan sonra.', 'Give 1st adrenaline after 3 shocks, then every 3–5 minutes; give amiodarone after 3 shocks.')}</p></div>
+        <div class="als-card"><h3>{L('Düşünün', 'Consider')}</h3>{ul([
+            L('3 şoktan sonra pedleri antero-posterior konuma almak', 'Changing pads to antero-posterior after 3 shocks'),
+            L('Transfer / tedaviyi kolaylaştırmak için mekanik göğüs kompresyonu', 'Mechanical chest compressions to facilitate transfer / treatment'),
+            L('Geri döndürülebilir nedenleri saptamak için ultrason', 'Ultrasound to identify reversible causes'),
+            L('Ekstrakorporeal KPR ve/veya koroner anjiyografi / perkütan koroner girişim', 'Extracorporeal CPR and, or coronary angiography / percutaneous coronary intervention')])}</div>
+        <div class="als-card als-ok"><h3>{L('ROSC’tan hemen sonra', 'Immediately after ROSC')}</h3>{ul([
+            L('ABCDE yaklaşımını kullanın', 'Use ABCDE approach'),
+            L('SpO<sub>2</sub> %94–98 ve normal PaCO<sub>2</sub> hedefleyin', 'Aim for SpO<sub>2</sub> of 94–98% and normal PaCO<sub>2</sub>'),
+            L('Sistolik kan basıncı &gt;100 mmHg hedefleyin', 'Aim SBP &gt;100 mmHg'),
+            L('12 derivasyonlu EKG', '12-lead ECG'),
+            L('Nedeni belirleyin ve tedavi edin', 'Identify and treat cause'),
+            L('Vücut sıcaklığı kontrolü', 'Temperature control')])}</div>
+      </div>
+      {_src(L('Şekil 2 (ALS algoritması).', 'Fig. 2 (ALS algorithm).'))}'''
+
+    ilac = _tbl([L('İlaç', 'Drug'), L('Ne zaman', 'When'), L('Doz', 'Dose'), L('Not', 'Note')], [
+        (L('Adrenalin', 'Adrenaline'), L('Şoklanamaz ritim (NEA/asistoli)', 'Non-shockable rhythm (PEA/asystole)'), L('<b>1 mg IV/IO</b>, en kısa sürede', '<b>1 mg IV/IO</b> as soon as possible'), L('ALS sürdükçe her 3–5 dakikada 1 mg tekrarlayın.', 'Repeat 1 mg every 3–5 min while ALS continues.')),
+        (L('Adrenalin', 'Adrenaline'), L('Şoklanabilir ritim (VF/nVT)', 'Shockable rhythm (VF/pVT)'), L('<b>1 mg IV/IO</b>, 3. şoktan sonra', '<b>1 mg IV/IO</b> after the 3rd shock'), L('Sonra her 3–5 dakikada 1 mg.', 'Then 1 mg every 3–5 min.')),
+        (L('Amiodaron', 'Amiodarone'), L('3 şoktan sonra VF/nVT sürüyorsa', 'VF/pVT persisting after 3 shocks'), L('<b>300 mg IV</b>', '<b>300 mg IV</b>'), L('5 şoktan sonra hâlâ VF/nVT varsa <b>150 mg IV</b> daha. Ritmin kesintisiz (refrakter) ya da aralıklı (tekrarlayan) olması fark etmez.', 'A further <b>150 mg IV</b> if still in VF/pVT after 5 shocks, whether the shockable rhythm is sequential (refractory) or intermittent (recurrent).')),
+        (L('Lidokain', 'Lidocaine'), L('Amiodaron yoksa veya yerel kararla onun yerine', 'If amiodarone is unavailable or by local decision instead of amiodarone'), L('<b>100 mg IV</b>', '<b>100 mg IV</b>'), L('5 defibrilasyon girişiminden sonra ek <b>50 mg</b> bolus verilebilir.', 'An additional <b>50 mg</b> bolus can be given after 5 defibrillation attempts.')),
+        (L('Trombolitik', 'Thrombolytic'), L('Arrest nedeni şüpheli veya kesin pulmoner emboli', 'Suspected or confirmed pulmonary embolism as the cause'), L('Hemen düşünün', 'Consider immediately'), L('Seçilmiş hastalarda trombolitikten sonra KPR’yi 60–90 dakika sürdürmeyi düşünün.', 'In select patients consider CPR for 60–90 min after thrombolytic administration.')),
+        (L('Sıvı', 'Fluids'), L('Yalnızca hipovolemiye bağlı arrest', 'Only if cardiac arrest is caused by hypovolaemia'), L('İzotonik salin veya dengeli kristaloid', 'Isotonic saline or balanced crystalloids'), '—'),
+        (L('Kalsiyum, sodyum bikarbonat, kortikosteroid', 'Calcium, sodium bicarbonate, corticosteroids'), L('Rutin değil', 'Not routinely'), '—', L('Arrest sırasında rutin olarak vermeyin; yalnızca çok özel endikasyonlarda yeri vardır.', 'Do not give routinely during cardiac arrest; they have a role only for very specific indications.')),
+    ], L('Kardiyak arrestte kullanılan ilaçlar ve dozlar', 'Drugs and doses in cardiac arrest'), 'n4')
+    ilac += _src(L('İlaçlar ve sıvılar bölümü; Tablo 1.', 'Medication and fluids section; Table 1.'))
+
+    nedenler = f'''<div class="als-ht">
+        <div class="als-card"><h3>{L('4H', '4 Hs')}</h3>{ul([L('<b>H</b>ipoksi', '<b>H</b>ypoxia'), L('<b>H</b>ipovolemi', '<b>H</b>ypovolaemia'), L('<b>H</b>iper-/hipokalemi, metabolik', '<b>H</b>yper-/hypokalaemia, metabolic'), L('<b>H</b>ipotermi, hipertermi', '<b>H</b>ypothermia, hyperthermia')])}</div>
+        <div class="als-card"><h3>{L('4T', '4 Ts')}</h3>{ul([L('<b>T</b>oksinler', '<b>T</b>oxins'), L('<b>T</b>amponad (kardiyak)', '<b>T</b>amponade (cardiac)'), L('<b>T</b>ansiyon pnömotoraks', '<b>T</b>ension pneumothorax'), L('<b>T</b>romboz (koroner / pulmoner)', '<b>T</b>hrombosis (coronary / pulmonary)')])}</div>
+      </div>
+      {ul([L('Becerikli kullanıcı yapıyorsa, kompresyonu ek veya uzun süre kesmeden arrest sırasında POCUS, kardiyak tamponad ve tansiyon pnömotoraks gibi tedavi edilebilir nedenleri göstermeye yardımcı olabilir.', 'In skilled hands and without additional or prolonged interruptions in compressions, intra-arrest POCUS may help identify treatable causes such as cardiac tamponade and tension pneumothorax.'),
+           L('Arrest sırasında tek başına sağ ventrikül dilatasyonu pulmoner emboli tanısı için kullanılmamalıdır; miyokard kontraktilitesinin POCUS ile değerlendirilmesi KPR’yi sonlandırmak için tek ölçüt olmamalıdır.', 'Isolated right ventricular dilation during arrest should not be used to diagnose pulmonary embolism; POCUS assessment of myocardial contractility must not be the sole indicator for terminating CPR.')])}
+      {_src(L('Şekil 2; ultrason bölümü.', 'Fig. 2; ultrasound section.'))}'''
+
+    defib = _tbl([L('Konu', 'Topic'), L('ERC 2025 önerisi', 'ERC 2025 recommendation')], [
+        (L('Strateji', 'Strategy'), L('Defibrilatör getirilirken ve pedler yapıştırılırken KPR sürer. Şarj sırasında kompresyona devam edin; şok için kompresyon kesintisi <b>&lt;5 saniye</b> olsun ve şoktan hemen sonra kompresyona dönün. <b>Her genlikteki VF (ince VF dahil)</b> hemen defibrile edilir.', 'Continue CPR while the defibrillator is retrieved and pads applied. Keep compressing during charging; aim for an interruption of <b>&lt;5 s</b> for the shock and resume compressions immediately. Attempt immediate defibrillation of <b>VF of any amplitude (even fine VF)</b>.')),
+        (L('Manuel mi, OED mi?', 'Manual or AED?'), L('Manuel defibrilatörü yalnızca ritmi <b>5 saniye içinde</b> doğru tanıyıp güvenli şoku minimal kesintiyle verebilenler kullanmalıdır. OED zaten bağlıysa uyarılarını izleyin; mümkünse bir 2 dakikalık KPR döngüsünde manuele geçin.', 'Manual defibrillators should only be used by rescuers who can identify the rhythm <b>within 5 s</b> and deliver a safe shock with minimal interruption. If an AED is already in use, follow its prompts; when possible switch to a manual defibrillator during a 2-minute CPR cycle.')),
+        (L('Enerji', 'Energy'), L('Bifazik (rektilineer veya kesik eksponansiyel): ilk şok <b>en az 150 J</b>. Pulsed bifazik: ilk şok <b>130–150 J</b>. İlk şok başarısızsa ve cihaz izin veriyorsa sonraki şoklarda enerjiyi artırmak makuldür. Önerilen ayar bilinmiyorsa erişkinde tüm şoklar için <b>en yüksek enerji</b>. Obezlerde standart enerji.', 'Biphasic (rectilinear or truncated exponential): first shock <b>at least 150 J</b>. Pulsed biphasic: first shock <b>130–150 J</b>. If the first shock fails and the device allows, increasing energy for subsequent shocks is reasonable. If the recommended setting is unknown, use the <b>highest energy</b> for all shocks in adults. Standard energy in obese patients.')),
+        (L('Şok sayısı', 'Number of shocks'), L('Tek şok + ardından 2 dakika kompresyon. <b>Art arda 3 şok</b> yalnızca tanıklı, monitörize arrestte defibrilatör hazırsa düşünülür (ör. kateter laboratuvarı, yüksek bağımlılık birimi); ilaç zamanlaması açısından bu 3 şok “ilk şok” sayılır.', 'Single shock followed by 2 minutes of compressions. Up to <b>three stacked shocks</b> only for witnessed, monitored VF/pVT with a defibrillator immediately available (e.g. cardiac catheterisation, high dependency area); for drug timing these count as the first shock.')),
+        (L('Ped yeri', 'Pad position'), L('İlk tercih <b>anterolateral</b>: apikal (lateral) ped koltuk altının altında, orta aksiller hatta. Ped, kaşığa (paddle) tercih edilir. Pronda bi-aksiller düşünülebilir. ICD/pacemaker varsa pedi cihazdan <b>&gt;8 cm</b> uzağa koyun veya alternatif pozisyon kullanın.', 'First choice is <b>antero-lateral</b>: the apical (lateral) pad below the armpit in the mid-axillary line. Pads are preferable to paddles. Consider bi-axillary in the prone position. With an ICD/pacemaker place the pad <b>&gt;8 cm</b> from the device or use an alternative position.')),
+        (L('Refrakter VF', 'Refractory VF'), L('Tanım: <b>art arda 3 şoktan sonra süren VF</b>. Anterolateral yerleşimden emin olduktan sonra vektör değişikliği için <b>antero-posterior</b> pedleri düşünün (ön ped sternumun solunda, arka ped aynı yükseklikte sol skapulanın hemen medialinde). 3. başarısız şoktan sonra yeni ped seti hazırlayın; gerekirse ped bölgesini tıraş edin. Başarısız şoktan sonra enerjiyi artırmayı düşünün. Çift ardışık defibrilasyon (DSD) rutin önerilmez.', 'Definition: <b>VF continuing after three consecutive shocks</b>. After confirming correct antero-lateral placement consider a vector change with <b>antero-posterior</b> pads (anterior pad left of the sternum, posterior pad at the same height just medial to the left scapula). After a failed 3rd shock prepare a fresh set of pads; shave the area if needed. Consider escalating energy after a failed shock. Dual sequential defibrillation (DSD) is not recommended routinely.')),
+        (L('Güvenlik', 'Safety'), L('Oksijen maskesi, nazal kanül veya balon-maskeyi göğüsten <b>en az 1 m</b> uzağa koyun; ventilatör egzozunu göğüsten uzağa yönlendirin. Manuel kompresyon sırasında (eldivenle bile) şok vermeyin; mekanik kompresyon cihazı çalışırken şok verilebilir.', 'Place oxygen masks, nasal cannulae or bag-masks <b>at least 1 m</b> from the chest; direct ventilator exhaust away from the chest. Do not shock during manual compressions (even with gloves); a shock can be given during mechanical compressions.')),
+        (L('Aktif şok veren ICD', 'Discharging ICD'), L('ICD şoku sonlandıramazsa pedi cihazdan &gt;8 cm uzakta tutarak dış şok verin. ICD uygunsuz şok veriyorsa üzerine konan mıknatıs şokları geçici durdurur (programlıysa pacing’i kapatmaz).', 'If an ICD fails to terminate a shockable rhythm, deliver external shocks with pads &gt;8 cm from the device. If it shocks inappropriately, a magnet over the ICD temporarily stops shocks (pacing, if programmed, is not disabled).')),
+    ], L('Defibrilasyon önerileri', 'Defibrillation recommendations'), 'n2')
+    defib += _src(L('Defibrilasyon bölümü.', 'Defibrillation section.'))
+
+    havayolu = ul([
+        L('Temel havayolu teknikleriyle başlayın; kurtarıcının becerisine göre etkili ventilasyon sağlanana kadar basamaklı ilerleyin. KPR sırasında verilebilecek en yüksek oksijen konsantrasyonunu verin.', 'Start with basic airway techniques and progress stepwise according to the rescuer’s skills until effective ventilation is achieved. Give the highest feasible inspired oxygen during CPR.'),
+        L('Balon-maske: maske sızdırmazlığını ve havayolu açıklığını iyileştirin; gerekirse <b>iki kişilik teknik</b>. Her soluğu <b>1 saniyede</b>, göğüs hareketi görülecek şekilde verin.', 'Bag-mask: optimise mask seal and airway patency; use a <b>two-person technique</b> if needed. Give each breath over <b>1 s</b> to achieve visible chest movement.'),
+        L('Supraglottik havayolu gerekiyorsa <b>i-gel</b>, laringeal tüpe tercih edilir.', 'For a supraglottic airway, an <b>i-gel</b> is preferred to a laryngeal tube.'),
+        L('Entübasyonu yalnızca başarı oranı yüksek olanlar (uzman görüşü: <b>2 girişimde &gt;%95</b>) ve sürekli dalga formlu kapnografiyle yapsın; kompresyon kesintisi <b>&lt;5 saniye</b>. Video laringoskop hemen ulaşılabilirse direkt laringoskopiye tercih edilir.', 'Only rescuers with a high success rate (expert consensus: <b>&gt;95% within two attempts</b>) should intubate, with continuous waveform capnography; interruption <b>&lt;5 s</b>. Where video laryngoscopy is immediately available it is preferable to direct laryngoscopy.'),
+        L('Tüpün özofagusta olmadığını göstermek için kapnografide <b>süreklilik gösteren ETCO<sub>2</sub> dalgası</b> şarttır.', 'A <b>sustained ETCO<sub>2</sub> trace</b> on waveform capnography must be used to exclude oesophageal placement.'),
+        L('Tüp veya SGA yerleştikten sonra <b>dakikada 10</b> soluk verin ve kompresyona ara vermeyin. SGA’da kaçak nedeniyle ventilasyon yetersizse 30:2’ye dönün.', 'Once a tracheal tube or SGA is in place, ventilate at <b>10 min<sup>−1</sup></b> without pausing compressions. If SGA leak makes ventilation inadequate, return to 30:2.'),
+        L('Standart yöntemler (orofaringeal havayolu, balon-maske/SGA/trakeal tüp) başarısızsa eğitimli kişi <b>cerrahi krikotirotomi</b> yapmalıdır.', 'If standard strategies (oropharyngeal airway and bag-mask/SGA/tracheal tube) fail, trained rescuers should perform <b>surgical cricothyroidotomy</b>.'),
+    ])
+    vent = _tbl([L('Ayar', 'Setting'), L('Kompresyon sırasında mekanik ventilatör', 'Mechanical ventilator during compressions')], [
+        (L('Mod', 'Mode'), L('Volüm kontrollü (Tablo 1: veya basınç regüleli)', 'Volume-controlled (Table 1: or pressure-regulated)')),
+        (L('Tidal volüm', 'Tidal volume'), L('6–8 mL/kg (öngörülen vücut ağırlığı) veya görünür göğüs hareketi', '6–8 mL/kg (predicted body weight) or visible chest movement')),
+        ('FiO<sub>2</sub>', L('En yüksek', 'Maximum')),
+        (L('Solunum sayısı', 'Respiratory rate'), L('10/dk', '10 min<sup>−1</sup>')),
+        (L('İnspirasyon süresi', 'Inspiratory time'), L('1–2 sn (Tablo 1’de 1–1,5 sn)', '1–2 s (1–1.5 s in Table 1)')),
+        ('PEEP', '0–5 cmH<sub>2</sub>O'),
+        (L('Tepe basınç alarmı', 'Peak pressure alarm'), '60–70 cmH<sub>2</sub>O'),
+        (L('Tetikleme', 'Trigger'), L('Kapalı. Ventilasyon etkili değilse manuel ventilasyona geçin.', 'Off. If ventilation is not effective, use manual ventilation.')),
+    ], L('KPR sırasında mekanik ventilatör ayarları', 'Ventilator settings during CPR'), 'n2')
+    vent += _src(L('Havayolu ve ventilasyon bölümü; Tablo 1.', 'Airway and ventilation section; Table 1.'))
+
+    monitor = ul([
+        L('Damar yolu: önce <b>IV</b> deneyin; <b>2 girişimde</b> hızla açılamazsa <b>IO</b> makul bir alternatiftir.', 'Vascular access: try <b>IV</b> first; if it cannot be achieved rapidly within <b>two attempts</b>, <b>IO</b> is a reasonable alternative.'),
+        L('ETCO<sub>2</sub>’de ani düşüş arresti veya çok düşük kalp debisini gösterebilir.', 'A sudden decrease in ETCO<sub>2</sub> may indicate cardiac arrest or a very low cardiac output state.'),
+        L('Müdahalelere rağmen sistolik basınç <b>&lt;50 mmHg</b>’ya düşüp orada kalırsa kompresyon başlatmayı düşünün.', 'Consider starting compressions if systolic pressure falls and remains <b>&lt;50 mmHg</b> despite interventions.'),
+        L('Sürekli arter basıncı izlenen erişkinde adrenalini önce <b>küçük dozlarla (ör. 50–100 µg IV)</b> verin, 1 mg bolus yerine. Toplam 1 mg’a yanıt yoksa ekstravazasyonu dışlayın ve her 3–5 dakikada 1 mg IV düşünün.', 'With continuous arterial monitoring, give adrenaline initially in <b>small increments (e.g. 50–100 µg IV)</b> rather than a 1 mg bolus. If 1 mg in total has had no response, exclude extravasation and consider 1 mg IV every 3–5 min.'),
+        L('Fizyoloji rehberli KPR’de pragmatik hedef: diyastolik basınç <b>≥30 mmHg</b> ve ETCO<sub>2</sub> <b>≥25 mmHg (3,3 kPa)</b>.', 'Pragmatic targets for physiology-guided CPR: diastolic pressure <b>≥30 mmHg</b> and ETCO<sub>2</sub> <b>≥25 mmHg (3.3 kPa)</b>.'),
+        L('Kapnografi KPR kalitesini izlemek için kullanılır. ETCO<sub>2</sub> artışı ROSC’u düşündürür, ama tek başına kompresyonu durdurma nedeni değildir: bilinç, amaçlı hareket, arter dalgası ve ETCO<sub>2</sub> artışı birlikte varsa ritim ve gerekirse nabız kontrolü için durun. Düşük ETCO<sub>2</sub> tek başına resüsitasyonu sonlandırma ölçütü değildir.', 'Capnography is used to monitor CPR quality. A rise in ETCO<sub>2</sub> suggests ROSC but is not on its own a reason to stop compressions: pause for rhythm and, if appropriate, pulse check when consciousness, purposeful movement, arterial waveform and rising ETCO<sub>2</sub> are combined. A low ETCO<sub>2</sub> alone must not be used to stop resuscitation.'),
+        L('KPR’ye bağlı bilinç (ROSC olmadan): ağrı ve sıkıntıyı önlemek için küçük dozlarda sedatif/analjezik (ör. fentanil, ketamin ve/veya midazolam, yerel protokole göre) düşünülebilir. <b>Bilinci açık hastaya tek başına nöromüsküler bloker vermeyin.</b>', 'CPR-induced consciousness (without ROSC): small doses of sedatives/analgesics (e.g. fentanyl, ketamine and/or midazolam per local protocol) may be considered to prevent pain and distress. <b>Do not give neuromuscular blocking drugs alone to conscious patients.</b>'),
+    ])
+
+    diger = _tbl([L('Girişim', 'Intervention'), L('ERC 2025 önerisi', 'ERC 2025 recommendation')], [
+        (L('Mekanik göğüs kompresyonu', 'Mechanical chest compression'), L('Yalnızca yüksek kaliteli manuel kompresyon pratik değilse veya personel güvenliğini tehlikeye atıyorsa; cihazı tanıyan eğitimli ekip uygulasın.', 'Only if high-quality manual compressions are impractical or compromise provider safety; applied by trained teams familiar with the device.')),
+        ('ECPR', L('Konvansiyonel KPR başarısız olduğunda, uygulanabilen merkezlerde seçilmiş erişkinlerde (hastane içi ve dışı) kurtarma tedavisi olarak düşünülebilir.', 'May be considered as rescue therapy for selected adults (in- and out-of-hospital) when conventional CPR fails, where it can be implemented.')),
+        ('REBOA', L('Klinik çalışma dışında rutin önerilmez.', 'Not recommended routinely outside clinical trials.')),
+        (L('Arrest sırasında soğutma', 'Intra-arrest cooling'), L('Önerilmez (ağır hipertermi dışında).', 'Not recommended (unless severe hyperthermia).')),
+        (L('VF dalga formu analizi', 'VF waveform analysis'), L('Şok zamanlamasını belirlemede şu an yeri yok.', 'Currently no role in timing defibrillation.')),
+        (L('Kontrolsüz organ bağışı', 'Uncontrolled organ donation'), L('ROSC sağlanamazsa, yerleşik program ve mevzuat varsa dolaşım ölümü sonrası kontrolsüz organ bağışını düşünün.', 'When there is no ROSC, consider uncontrolled donation after circulatory death where an established programme and legislation exist.')),
+    ], L('Diğer girişimler', 'Other interventions'), 'n2')
+
+    # Şekil 8 + Tablo 6 — periarrest taşiaritmi
+    tasi_unstable = f'''<div class="als-grid two">
+        <div class="als-card als-danger"><h3>{L('Değerlendirme', 'Assessment')}</h3>{ul([
+            L('ABCDE; SpO<sub>2</sub>, EKG, kan basıncı izlemi', 'ABCDE; monitor SpO<sub>2</sub>, ECG, BP'),
+            L('SpO<sub>2</sub> &lt;%94 ise oksijen, IV yol', 'Oxygen if SpO<sub>2</sub> &lt;94%, IV access'),
+            L('12 derivasyonlu EKG; geri döndürülebilir nedenleri tedavi edin', '12-lead ECG; treat reversible causes')])}
+          <p class="small"><b>{L('Hayatı tehdit eden bulgular (instabil)', 'Life-threatening features (unstable)')}:</b> {L('şok (ör. sistolik &lt;90 mmHg + hipoperfüzyon), senkop, miyokard iskemisi, ağır kalp yetersizliği (pulmoner ödem/şok) veya ROSC’un hemen sonrası.', 'shock (e.g. systolic &lt;90 mmHg with hypoperfusion), syncope, myocardial ischaemia, severe heart failure (pulmonary oedema/shock) or immediately after ROSC.')}</p></div>
+        <div class="als-card als-danger"><h3>{L('İnstabil hasta', 'Unstable patient')}</h3>{ul([
+            L('<b>Senkronize şok</b>, en fazla 3 girişim; bilinç açıksa sedasyon/anestezi (hemodinamik bozulma riskine dikkat).', '<b>Synchronised shock</b>, up to 3 attempts; sedation/anaesthesia if conscious (beware haemodynamic deterioration).'),
+            L('Başarısızsa: <b>amiodaron 300 mg IV 10–20 dk</b>da veya <b>prokainamid 10–15 mg/kg (en fazla 1 g) 20 dk</b>da; ardından senkronize şoku tekrarlayın.', 'If unsuccessful: <b>amiodarone 300 mg IV over 10–20 min</b> or <b>procainamide 10–15 mg/kg (max 1 g) over 20 min</b>; then repeat the synchronised shock.'),
+            L('Amiodaron yüklemesinin ardından 24 saatte 900 mg infüzyon verilebilir.', 'The amiodarone loading dose can be followed by 900 mg over 24 h.')])}</div>
+      </div>'''
+    enerji = _tbl([L('Ritim', 'Rhythm'), L('Senkronize kardiyoversiyon enerjisi', 'Synchronised cardioversion energy')], [
+        (L('Atriyal fibrilasyon', 'Atrial fibrillation'), L('Basamaklı artış yerine <b>maksimum çıkışla</b> ilk şok makul bir stratejidir.', 'An initial shock at <b>maximum output</b> rather than escalation is reasonable.')),
+        (L('Atriyal flutter, paroksismal SVT', 'Atrial flutter, paroxysmal SVT'), L('İlk şok <b>70–120 J</b>; sonrakilerde basamaklı artış.', 'Initial shock <b>70–120 J</b>; stepwise increases thereafter.')),
+        (L('Nabızlı VT', 'VT with a pulse'), L('İlk şok <b>120–150 J</b>; başarısızsa basamaklı artışı düşünün.', 'Initial shock <b>120–150 J</b>; consider stepwise increases if it fails.')),
+    ], L('Senkronize kardiyoversiyon enerjileri', 'Synchronised cardioversion energies'), 'n2')
+    qrs = _tbl([L('Stabil hasta: QRS', 'Stable patient: QRS'), L('Olası tanı', 'Likely rhythm'), L('Yaklaşım', 'Approach')], [
+        (L('Dar (&lt;0,12 sn), düzenli', 'Narrow (&lt;0.12 s), regular'), 'SVT', L('Vagal manevra → etkisizse <b>adenozin</b> (preeksitasyon yoksa) 6 mg hızlı IV bolus, başarısızsa 12 mg, başarısızsa 18 mg → etkisizse verapamil veya beta bloker → etkisizse senkronize şok.', 'Vagal manoeuvres → if ineffective <b>adenosine</b> (if no pre-excitation) 6 mg rapid IV bolus, then 12 mg, then 18 mg → if ineffective verapamil or a beta-blocker → if ineffective synchronised shock.')),
+        (L('Dar, düzensiz', 'Narrow, irregular'), L('Olası AF', 'Probable AF'), L('EF &gt;%40: beta bloker, verapamil, diltiazem veya digoksinle hız kontrolü. EF &lt;%40: beta bloker veya digoksin düşünün (kalp hızı &lt;110/dk için en küçük beta bloker dozu; gerekirse digoksin ekleyin). Süre &gt;24 sa ise antikoagülasyon. Hemodinamik instabilite + ağır düşük EF’de akut hız kontrolü için amiodaron düşünün.', 'EF &gt;40%: rate control with a beta-blocker, verapamil, diltiazem or digoxin. EF &lt;40%: consider a beta-blocker or digoxin (smallest beta-blocker dose for HR &lt;110 min<sup>−1</sup>; add digoxin if needed). Anticoagulate if duration &gt;24 h. Consider amiodarone for acute rate control with haemodynamic instability and severely reduced EF.')),
+        (L('Geniş (≥0,12 sn), düzenli', 'Broad (≥0.12 s), regular'), L('Bilinen VT; vagal manevra ve adenozin başarısız; mekanizma belirsiz veya yapısal kalp hastalığı', 'Known VT; vagal manoeuvres and adenosine failed; uncertain mechanism or structural heart disease'), L('Sedasyon/anestezi riski yüksekse <b>prokainamid 10–15 mg/kg 20 dk</b>da. Prokainamid yoksa veya kontrendikeyse (ağır KY, akut Mİ, son dönem böbrek hastalığı) <b>amiodaron 300 mg IV 10–60 dk</b>da, sonra 24 saatte 900 mg. Yapısal kalp hastalığı olan veya belirsiz monomorfik VT’de elektriksel kardiyoversiyon önerilir.', 'If high sedation/anaesthesia risk, <b>procainamide 10–15 mg/kg over 20 min</b>. If unavailable or contraindicated (severe HF, acute MI, end-stage renal disease), <b>amiodarone 300 mg IV over 10–60 min</b>, then 900 mg over 24 h. Electrical cardioversion is recommended for monomorphic VT with structural heart disease or uncertain myocardial damage.')),
+        (L('Geniş, düzensiz', 'Broad, irregular'), L('Preeksitasyonlu AF; QT uzamasıyla polimorfik VT', 'AF with pre-excitation; polymorphic VT with QT prolongation'), L('Preeksitasyonlu AF: prokainamid veya kardiyoversiyon (amiodaron kontrendike). QT uzamasıyla polimorfik VT (torsades): <b>Mg<sup>2+</sup> 8 mmol IV 10 dk</b>da; kalp hızını artırmak için izoprenalin veya geçici pacing düşünün; amiodarondan kaçının.', 'Pre-excited AF: procainamide or cardioversion (amiodarone contraindicated). Polymorphic VT with QT prolongation (torsades): <b>Mg<sup>2+</sup> 8 mmol IV over 10 min</b>; consider isoprenaline or temporary pacing to increase HR; avoid amiodarone.')),
+    ], L('Stabil hastada QRS genişliğine göre taşiaritmi yaklaşımı', 'Approach to tachyarrhythmia by QRS width in the stable patient'), 'n3')
+    tasi_ilac = _tbl([L('İlaç / işlem', 'Drug / procedure'), L('Endikasyon', 'Indication'), L('Doz / uygulama', 'Dose / delivery'), L('Not', 'Note')], [
+        (L('Vagal manevra', 'Vagal manoeuvres'), L('Düzenli dar veya geniş QRS taşikardi', 'Regular narrow or wide QRS tachycardia'), L('10 mL’lik enjektöre pistonu itecek güçte üfleme', 'Blow into a 10 mL syringe with enough force to move the plunger'), L('Tercihen sırtüstü, bacaklar kaldırılmış', 'Preferably supine with leg elevation')),
+        (L('Adenozin', 'Adenosine'), L('Düzenli dar veya geniş QRS taşikardi; vagal manevra başarısızsa', 'Regular narrow or wide QRS tachycardia; if vagal manoeuvres fail'), L('6 mg → 12 mg IV; sonra 18 mg düşünülmeli', '6 mg → 12 mg IV; then an 18 mg dose should be considered'), L('İstirahat EKG’sinde preeksitasyon yoksa. 18 mg’da hastanın tolerabilitesini gözetin.', 'If no pre-excitation on resting ECG. With 18 mg consider individual tolerability.')),
+        (L('Verapamil / diltiazem', 'Verapamil / diltiazem'), L('Düzenli dar QRS; vagal manevra ve adenozin başarısızsa', 'Regular narrow QRS; if vagal manoeuvres and adenosine fail'), L('Verapamil 0,075–0,15 mg/kg IV (ort. 5–10 mg) 2 dk; diltiazem 0,25 mg/kg IV (ort. 20 mg) 2 dk', 'Verapamil 0.075–0.15 mg/kg IV (average 5–10 mg) over 2 min; diltiazem 0.25 mg/kg IV (average 20 mg) over 2 min'), L('Hemodinamik instabilite ve EF’si düşük (&lt;%40) KY’de kaçının.', 'Avoid in haemodynamic instability and HF with reduced EF (&lt;40%).')),
+        (L('Esmolol', 'Esmolol'), L('Dar/geniş QRS: AF ve flutter dahil SVT’de hız kontrolü, perioperatif taşikardi, elektriksel fırtına', 'Narrow/wide QRS: rate control in SVT incl. AF and flutter, perioperative tachycardias, electrical storm'), L('İsteğe bağlı 500 µg/kg IV bolus 1 dk, sonra 50–300 µg/kg/dk infüzyon', 'Optional 500 µg/kg IV bolus over 1 min, then 50–300 µg/kg/min infusion'), L('Kısa etkili (yarı ömür 9 dk), beta-1 selektif; hemodinamik instabilitede düşünülebilir.', 'Short acting (half-life 9 min), beta-1 selective; may be considered in haemodynamic instability.')),
+        (L('Landiolol', 'Landiolol'), L('Esmolol ile aynı', 'As for esmolol'), L('İsteğe bağlı 100 µg/kg IV yükleme 1 dk, sonra 10–40 µg/kg/dk; sol ventrikül işlevi bozuksa 1–10 µg/kg/dk', 'Optional 100 µg/kg IV loading over 1 min, then 10–40 µg/kg/min; 1–10 µg/kg/min if impaired LV function'), L('Ultra kısa yarı ömür (~4 dk), beta-1 selektif; hemodinamik instabilitede düşünülebilir.', 'Ultra-short half-life (~4 min), beta-1 selective; may be considered in haemodynamic instability.')),
+        (L('Metoprolol', 'Metoprolol'), L('Dar QRS; vagal manevra ve adenozin başarısızsa', 'Narrow QRS; if vagal manoeuvres and adenosine fail'), L('2,5–15 mg IV, 2,5 mg’lık boluslarla', '2.5–15 mg IV in 2.5 mg boluses'), L('Esmolol ve landiolol yoksa.', 'Where esmolol and landiolol are not available.')),
+        (L('Prokainamid', 'Procainamide'), L('Geniş QRS; vagal manevra ve adenozin başarısızsa', 'Wide QRS; if vagal manoeuvres and adenosine fail'), L('10–15 mg/kg IV 20 dk', '10–15 mg/kg IV over 20 min'), '—'),
+        (L('Amiodaron', 'Amiodarone'), L('Dar ve geniş QRS; kesin tanı yokken VT veya geniş QRS taşikardinin akut tedavisi', 'Narrow and wide QRS; acute management of VT or wide QRS tachycardia without an established diagnosis'), L('300 mg IV 10–60 dk (duruma göre), sonra 24 saatte 900 mg', '300 mg IV over 10–60 min according to circumstances, then 900 mg over 24 h'), L('Preeksitasyonlu AF’de kontrendike (hızlı, geniş, düzensiz “FBI” EKG paterni).', 'Contraindicated in pre-excited AF (fast, broad, irregular “FBI” ECG pattern).')),
+        (L('Lidokain', 'Lidocaine'), L('Geniş QRS taşikardi', 'Wide QRS tachycardia'), L('50–200 mg bolus, sonra 2–4 mg/dk', '50–200 mg bolus, then 2–4 mg/min'), L('Şokta dozu azaltın.', 'Reduce dose in shock states.')),
+        (L('Magnezyum', 'Magnesium'), L('Polimorfik geniş QRS taşikardi (torsades de pointes)', 'Polymorphic wide QRS tachycardia (torsades de pointes)'), L('8 mmol IV 10 dk; gerekirse bir kez tekrarlanabilir', '8 mmol IV over 10 min; may be repeated once'), L('Serum magnezyumu normal olsa bile, QT’yi kısaltmadan TdP ataklarını baskılayabilir.', 'Can suppress TdP episodes without necessarily shortening QT, even with normal serum magnesium.')),
+    ], L('Taşikardide ilaç ve dozlar (ERC 2025 Tablo 6)', 'Drugs and doses in tachycardia (ERC 2025 Table 6)'), 'n4')
+
+    bradi = f'''<ol class="last-steps">
+        <li>{L('ABCDE; SpO<sub>2</sub>, EKG, kan basıncı izlemi; SpO<sub>2</sub> &lt;%94 ise oksijen, IV yol; 12 derivasyonlu EKG; geri döndürülebilir nedenleri (ör. miyokard enfarktüsü, elektrolit bozukluğu) tedavi edin.', 'ABCDE; monitor SpO<sub>2</sub>, ECG, BP; oxygen if SpO<sub>2</sub> &lt;94% and IV access; 12-lead ECG; treat reversible causes (e.g. myocardial infarction, electrolyte abnormalities).')}</li>
+        <li>{L('<b>Hayatı tehdit eden bulgu</b> (şok, senkop, miyokard iskemisi, ağır kalp yetersizliği veya ROSC’un hemen sonrası) <b>varsa</b>: <b>atropin 500 µg IV (IO)</b>.', 'If <b>life-threatening features</b> (shock, syncope, myocardial ischaemia, severe heart failure or immediately after ROSC): <b>atropine 500 µg IV (IO)</b>.')}</li>
+        <li>{L('Yanıt yetersizse ara önlemler: atropin 500 µg her 3–5 dakikada, <b>toplam 3 mg</b>’a kadar; <b>izoprenalin 5 µg/dk</b> IV; <b>adrenalin 2–10 µg/dk</b> IV; alternatif ilaçlar ve/veya <b>transkutan pacing</b> → uzman yardımı, transvenöz pacing ayarlayın.', 'If the response is unsatisfactory, interim measures: atropine 500 µg every 3–5 min to a <b>total of 3 mg</b>; <b>isoprenaline 5 µg min<sup>−1</sup></b> IV; <b>adrenaline 2–10 µg min<sup>−1</sup></b> IV; alternative drugs and/or <b>transcutaneous pacing</b> → seek expert help, arrange transvenous pacing.')}</li>
+        <li>{L('Hayatı tehdit eden bulgu yoksa ya da atropine yanıt yeterliyse <b>asistoli riski</b>ni sorun: yakın zamanda asistoli, Mobitz II AV blok, geniş QRS’li tam blok, &gt;3 sn ventriküler duraklama. <b>Evet</b> → ara önlemler ve uzman yardımı; <b>hayır</b> → gözlem.', 'If no life-threatening features, or after a satisfactory response to atropine, ask about <b>risk of asystole</b>: recent asystole, Mobitz II AV block, complete heart block with broad QRS, ventricular pause &gt;3 s. <b>Yes</b> → interim measures and expert help; <b>no</b> → observe.')}</li>
+      </ol>'''
+    bradi_t = _tbl([L('Durum', 'Situation'), L('ERC 2025 önerisi', 'ERC 2025 recommendation')], [
+        (L('Kalp nakli, omurilik yaralanması', 'Cardiac transplant, spinal cord injury'), L('<b>Aminofilin 100–200 mg</b> yavaş IV. Kalp naklili hastaya atropin vermeyin (yüksek dereceli AV blok, hatta sinüs arresti yapabilir).', '<b>Aminophylline 100–200 mg</b> slow IV. Do not give atropine after cardiac transplant (it can cause high-degree AV block or even sinus arrest).')),
+        (L('Beta bloker / kalsiyum kanal blokeri', 'Beta-blocker / calcium channel blocker'), L('<b>Glukagon</b> vermeyi düşünün (kılavuzda doz verilmemiştir).', 'Consider <b>glucagon</b> (no dose given in the guideline).')),
+        (L('Yüksek dereceli AV blok + geniş QRS', 'High-degree AV block with wide QRS'), L('Atropin vermeyin: etkisizdir ve bloğu kötüleştirebilir.', 'Do not give atropine: it is ineffective and may worsen the block.')),
+        (L('Pacing', 'Pacing'), L('İlaca dirençli semptomatik, instabil bradikardide düşünün; instabil hastada <b>erken transvenöz pacing</b>. Transkutan pacing köprü olarak veya transvenöz hemen yoksa. Pacing hemen yoksa ve atropin etkisizse ekipman beklenirken yumruk pacing’i denenebilir.', 'Consider in unstable symptomatic bradycardia refractory to drugs; <b>early transvenous pacing</b> in unstable patients. Transcutaneous pacing as a bridge or when transvenous is not readily available. If atropine fails and pacing is not immediately available, fist pacing can be attempted while waiting.')),
+        (L('“Asistoli” görünümü', 'Apparent “asystole”'), L('EKG’de P dalgası arayın; gerçek asistoliden farklı olarak pacing’e yanıt verme olasılığı daha yüksektir.', 'Look carefully for P waves; unlike true asystole this is more likely to respond to pacing.')),
+        (L('Alternatif ilaçlar', 'Alternative drugs'), L('Aminofilin, dopamin, glukagon (beta bloker/KKB kaynaklıysa), glikopirolat (atropin yerine kullanılabilir).', 'Aminophylline, dopamine, glucagon (if caused by beta-blocker/CCB), glycopyrrolate (may be used instead of atropine).')),
+    ], L('Bradikardide özel durumlar', 'Special situations in bradycardia'), 'n2')
+
+    hastane = ul([
+        L('Hedef: arresti hızla tanımak, KPR’yi hemen başlatmak, şoklanabilir ritimde <b>&lt;3 dakikada</b> defibrile etmek, şoklanamaz ritimde adrenalini hızla vermek ve geri döndürülebilir nedenleri tedavi etmek.', 'Aim: recognise arrest rapidly, start CPR immediately, defibrillate shockable rhythms rapidly (<b>&lt;3 min</b>), give adrenaline rapidly for non-shockable rhythms and treat reversible causes.'),
+        L('Tüm personel arresti tanıyabilmeli, yardım çağırabilmeli, KPR başlatabilmeli ve defibrile edebilmeli (OED veya manuel). Standart bir kardiyak arrest çağrı numarası kullanılmalı (ERC: 2222).', 'All staff should be able to recognise arrest, call for help, start CPR and defibrillate (AED or manual). A standard cardiac arrest call number should be used (ERC: 2222).'),
+        L('Akredite erişkin ALS kursunu tamamlamış üyelerden oluşan, hemen yanıt veren bir resüsitasyon ekibi; ekip vardiya başında tanışıp görev dağılımı yapmalı. Ekipman standartlaştırılmalı.', 'A resuscitation team that responds immediately, with members who completed an accredited adult ALS course; the team should meet at the start of each shift to allocate roles. Equipment should be standardised.'),
+        L('Önleme: erken uyarı skoru (izle ve tetikle) sistemi, klinik endişe nedeniyle de yardım çağırma yetkisi, yapılandırılmış iletişim araçları ve KPR kararlarını içeren ortak karar verme / ileri bakım planlaması.', 'Prevention: a track-and-trigger early warning score, empowering staff to call for help based on clinical concern, structured communication tools, and shared decision making / advance care planning that includes CPR decisions.'),
+        L('Sonlandırma kuralları (TOR) hastane içinde tek başına sonlandırma stratejisi olarak kullanılmamalıdır. Kurtarıcılarla veriye dayalı, performans odaklı debriefing yapın.', 'Termination of resuscitation (TOR) rules should not be used as the sole strategy in hospital. Use data-driven, performance-focused debriefing of rescuers.'),
+    ])
+
+    yeni = _tbl([L('Konu', 'Topic'), L('2025’te yeni veya değişen', 'New or changed in 2025')], [
+        (L('Vurgu', 'Emphasis'), L('ALS’yi mümkün olan en erken başlatmak; yüksek kaliteli kompresyonla birlikte etkili oksijenasyon ve ventilasyon; doğru apikal (lateral) ped yeri; tüp yerini kapnografiyle doğrulamak.', 'Starting ALS as early as possible; effective oxygenation and ventilation with high-quality compressions; correct apical (lateral) pad position; confirming tube placement with capnography.')),
+        (L('Çıkarılanlar', 'What’s out'), L('Kalsiyum ve sodyum bikarbonatın çok özel endikasyonlar dışında KPR’de yeri yok. Prekordiyal yumruk artık kılavuzda yer almıyor.', 'Calcium and sodium bicarbonate have no role during CPR except for very specific indications. The precordial thump is no longer included.')),
+        (L('İnce VF', 'Fine VF'), L('Her genlikteki VF (ince VF dahil) hemen defibrile edilir.', 'VF of any amplitude (even fine VF) should be defibrillated immediately.')),
+        (L('Refrakter VF', 'Refractory VF'), L('Art arda 3 şoktan sonra süren VF olarak tanımlandı; antero-posterior ped ile vektör değişikliği; DSD rutin önerilmiyor.', 'Defined as VF after three consecutive shocks; vector change with antero-posterior pads; DSD not recommended routinely.')),
+        (L('Havayolu', 'Airway'), L('Balon-maskede iki kişilik teknik; SGA olarak i-gel; özofageal yerleşimi dışlamak için süreklilik gösteren ETCO<sub>2</sub>; KPR’de ventilatör ayarları tanımlandı.', 'Two-person bag-mask technique; i-gel as SGA; sustained ETCO<sub>2</sub> to exclude oesophageal placement; ventilator settings during CPR defined.')),
+        (L('Damar yolu', 'Vascular access'), L('Önce IV; 2 girişimde olmazsa IO.', 'IV first; IO if not achieved within two attempts.')),
+        (L('Yeni başlıklar', 'New topics'), L('Kısıtlı kaynaklı ortamlarda ALS, KPR’ye bağlı bilinç, monitörize arrest ve fizyoloji rehberli KPR; taşikardi bölümü “taşiaritmiler” oldu.', 'ALS in low-resource settings, CPR-induced consciousness, monitored arrest and physiology-guided CPR; the tachycardia section was renamed tachyarrhythmias.')),
+    ], L('ERC 2025 ALS yenilikleri', 'What is new in ERC 2025 ALS'), 'n2')
+    yeni += _src(L('Tablo 1.', 'Table 1.'))
+
+    cit, url, pm = ALS_REF
+    ref = (f'<ol class="ref-list"><li id="k1"><span class="n">1</span><span>{E(cit)}<br>'
+           f'<a class="verify" href="{url}" target="_blank" rel="noopener noreferrer">DOI: {url.split("doi.org/")[1]}</a> · '
+           f'<a class="verify" href="https://pubmed.ncbi.nlm.nih.gov/{pm}/" target="_blank" rel="noopener noreferrer">PMID: {pm}</a></span></li></ol>')
+
+    body = f'''    <div class="callout danger" role="note"><strong>{L('Klinik karar yerine geçmez · orijinal kılavuz esastır', 'Does not replace clinical judgement · the original guideline prevails')}</strong>{L('Bu sayfa, ERC 2025 Erişkin İleri Yaşam Desteği kılavuzunun eğitim amaçlı, sadeleştirilmiş Türkçe özetidir; resmi bir çeviri değildir. Uygulamada orijinal kılavuz metni, kurum protokolleri ve hekimin klinik değerlendirmesi esastır.', 'This page is a simplified educational summary of the ERC 2025 Adult Advanced Life Support guideline, not an official translation. In practice, the original guideline, institutional protocols and the clinician’s judgement prevail.')}</div>
+    <nav class="sss-toc last-toc" aria-label="{L('Bu sayfada', 'On this page')}">{toc}</nav>
+    <div class="card prose last als">
+      <h2 id="ozet">{L('Temel mesajlar', 'Key messages')}</h2>
+      {ozet}
+
+      <h2 id="algoritma">{L('ALS algoritması', 'ALS algorithm')}</h2>
+      {flow}
+
+      <h2 id="ilaclar">{L('Arrestte ilaçlar ve sıvılar', 'Drugs and fluids in cardiac arrest')}</h2>
+      {ilac}
+
+      <h2 id="nedenler">{L('Geri döndürülebilir nedenler (4H–4T)', 'Reversible causes (4 Hs and 4 Ts)')}</h2>
+      {nedenler}
+
+      <h2 id="defibrilasyon">{L('Defibrilasyon', 'Defibrillation')}</h2>
+      {defib}
+
+      <h2 id="havayolu">{L('Havayolu ve ventilasyon', 'Airway and ventilation')}</h2>
+      {havayolu}
+      {vent}
+
+      <h2 id="monitorize">{L('Damar yolu, monitörize arrest ve kapnografi', 'Vascular access, monitored arrest and capnography')}</h2>
+      {monitor}
+      {_src(L('Damar yolu, yüksek düzeyde monitörize arrest, kapnografi ve KPR’ye bağlı bilinç bölümleri.', 'Vascular access, highly monitored arrest, capnography and CPR-induced consciousness sections.'))}
+
+      <h2 id="diger">{L('Diğer girişimler', 'Other interventions')}</h2>
+      {diger}
+
+      <h2 id="tasiaritmi">{L('Periarrest taşiaritmi', 'Peri-arrest tachyarrhythmia')}</h2>
+      <p class="small">{L('Algoritma anormal kaynaklı taşiaritmiler içindir; sinüs taşikardisinde altta yatan nedeni tedavi edin, antiaritmik veya kardiyoversiyonla hızı düşürmeye çalışmayın. Taşiaritmi veya hayatı tehdit eden bulgular sürerse uzman yardımı isteyin.', 'The algorithm is for tachyarrhythmias of abnormal origin; in sinus tachycardia treat the underlying cause and do not try to normalise the rate with antiarrhythmics or cardioversion. Seek expert help if the tachyarrhythmia or life-threatening features persist.')}</p>
+      {tasi_unstable}
+      <h3>{L('Senkronize kardiyoversiyon', 'Synchronised cardioversion')}</h3>
+      {enerji}
+      <h3>{L('Stabil hasta: QRS’e göre yaklaşım', 'Stable patient: approach by QRS')}</h3>
+      {qrs}
+      <h3>{L('İlaç ve dozlar', 'Drugs and doses')}</h3>
+      <p class="small">{L('Acil durumda ilaçlar periferik IV yoldan verilebilir.', 'Drugs may be given via peripheral IV in an emergency.')}</p>
+      {tasi_ilac}
+      {_src(L('Şekil 8 (periarrest taşiaritmi algoritması) ve Tablo 6.', 'Fig. 8 (peri-arrest tachyarrhythmia algorithm) and Table 6.'))}
+
+      <h2 id="bradikardi">{L('Bradikardi', 'Bradycardia')}</h2>
+      {bradi}
+      {bradi_t}
+      {_src(L('Şekil 9 (bradikardi algoritması) ve bradikardi bölümü.', 'Fig. 9 (bradycardia algorithm) and bradycardia section.'))}
+
+      <h2 id="hastane">{L('Hastane içi arrest ve önleme', 'In-hospital cardiac arrest and prevention')}</h2>
+      {hastane}
+
+      <h2 id="yenilikler">{L('2021’den 2025’e neler değişti', 'What changed from 2021 to 2025')}</h2>
+      {yeni}
+
+      <h2 id="kaynak">{L('Kaynak', 'Reference')}</h2>
+      {ref}
+      <p class="muted small">{L('Bu özet yalnızca yukarıdaki kılavuza dayanır; orijinal metindeki kanıt düzeyleri ve ayrıntılar için kılavuzun tamamına başvurun. Özel durumlarda (ör. LAST, travma, gebelik) ERC 2025 Özel Durumlar bölümü geçerlidir.', 'This summary is based only on the guideline above; see the full text for levels of evidence and details. For special circumstances (e.g. LAST, trauma, pregnancy) the ERC 2025 Special Circumstances section applies.')} {L('Son güncelleme', 'Last updated')}: {L(*ALS_TARIH)}.</p>
+      <p class="last-links"><a class="btn btn-ghost" href="../last-protokolu/">{L('LAST Protokolü', 'LAST Protocol')}{icon("arrow-right")}</a> <a class="btn btn-ghost" href="../">{L('Tüm kılavuzlar', 'All guidelines')}{icon("arrow-right")}</a></p>
+    </div>'''
+
+    return head(f'{title} — Anestezim', lead, root, 'kilavuzlar/erc-2025-als/') + nav(root, 'kilavuzlar') + f'''
+<main id="icerik">
+<header class="page-hero anes">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="container">
+    <nav class="crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="../../">{L('Ana sayfa', 'Home')}</a>{icon("chevron-right")}<a href="../">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</a>{icon("chevron-right")}<span aria-current="page">{E(title)}</span></nav>
+    <span class="eyebrow">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</span>
+    <h1>{E(title)}</h1>
+    <p class="lead">{E(lead)}</p>
+  </div>
+</header>
+<section style="--c:var(--anes-ink)">
+  <div class="container tool-page wide">
+{body}
+  </div>
+</section>
+</main>
+''' + footer(root)
+
+
 # ---------------------------------------------------------------- Kılavuzlar ve Algoritmalar › LAST Protokolü
 # Ayrıntılı, kaynaklı LAST protokolü (Enes, 2026-12-20). Hızlı başvuru kontrol listesi /rejyonel/last-protokolu/
 # sayfasında aynen kalır; iki sayfa birbirine bağlantı verir. Buradaki her doz ve öneri aşağıdaki LAST_REF
@@ -1154,11 +1471,16 @@ def _lt(s):
     """'TR|EN' biçimindeki künyeden o anki dili seçer."""
     return s.split('|')[1 if LANG == 'en' else 0] if '|' in s else s
 
+# Kılavuzlar ve Algoritmalar altındaki ayrıntılı sayfalar (açılır panel, ☰ menü): (adres, TR, EN)
+KIL_SAYFALAR = [('last-protokolu/', 'LAST Protokolü', 'LAST Protocol'),
+                ('erc-2025-als/', 'ERC 2025 İleri Yaşam Desteği', 'ERC 2025 Advanced Life Support')]
+
 def kil_fly(root):
     """Üst menüde ve başlık bandında Kılavuzlar ve Algoritmalar'ın açılır paneli."""
     return (f'<div class="fly flat kil-fly" role="group" aria-label="{L("Kılavuzlar ve Algoritmalar alt sayfaları", "Guidelines and Algorithms pages")}">'
             f'<a class="fly-all" href="{root}kilavuzlar/">{L("Tüm kılavuzlar (PDF)", "All guidelines (PDF)")}{icon("arrow-right")}</a>'
-            f'<ul style="--c:#0B7268;--cs:#DDF7F2"><li><a href="{root}kilavuzlar/last-protokolu/">{L("LAST Protokolü", "LAST Protocol")}</a></li></ul></div>')
+            f'<ul style="--c:#0B7268;--cs:#DDF7F2">'
+            + ''.join(f'<li><a href="{root}kilavuzlar/{u}">{L(tr, en)}</a></li>' for u, tr, en in KIL_SAYFALAR) + '</ul></div>')
 
 def last_kilavuz_page():
     root = '../../'
@@ -1582,6 +1904,11 @@ def kilavuz_page():
                f'<span class="g-ic">{icon("siren")}<small>{L("Sayfa", "Page")}</small></span>'
                f'<span class="g-tx"><b>{L("LAST Protokolü", "LAST Protocol")}</b><small>ASRA 2020 · Association of Anaesthetists 2023 · ERC 2025 · AHA 2025</small>'
                f'<span>{L("Lokal anestezik sistemik toksisitesi: tanı, ilk müdahale, nöbet ve aritmi yönetimi, %20 lipid emülsiyonu dozlarının kılavuzlara göre karşılaştırması, izlem ve bildirim.", "Local anaesthetic systemic toxicity: recognition, first response, seizure and arrhythmia management, 20% lipid emulsion doses compared by guideline, monitoring and reporting.")}</span></span>'
+               f'{icon("arrow-right", "ic go")}</a>'
+               f'<a class="guide" href="erc-2025-als/" data-q="{L("ERC 2025 erişkin ileri yaşam desteği ALS İYD kardiyak arrest KPR resüsitasyon algoritma defibrilasyon adrenalin amiodaron taşikardi bradikardi", "ERC 2025 adult advanced life support ALS cardiac arrest CPR resuscitation algorithm defibrillation adrenaline amiodarone tachycardia bradycardia")}">'
+               f'<span class="g-ic">{icon("heart-pulse")}<small>{L("Sayfa", "Page")}</small></span>'
+               f'<span class="g-tx"><b>{L("ERC 2025 Erişkin İleri Yaşam Desteği", "ERC 2025 Adult Advanced Life Support")}</b><small>European Resuscitation Council · Resuscitation 2025</small>'
+               f'<span>{L("ALS algoritması, arrestte ilaç dozları, geri döndürülebilir nedenler (4H–4T), defibrilasyon, havayolu, periarrest taşiaritmi ve bradikardi; tablolarla Türkçe özet.", "ALS algorithm, drug doses in cardiac arrest, reversible causes (4 Hs and 4 Ts), defibrillation, airway, peri-arrest tachyarrhythmia and bradycardia; summarised in tables.")}</span></span>'
                f'{icon("arrow-right", "ic go")}</a></div></div>')
         body = note + flt + alg + ''.join(f'<div class="g-group"><h2>{E(KONU_EN.get(kn, kn) if LANG == "en" else kn)}</h2><div class="guides">{"".join(card(k) for k in KILAVUZLAR if k.get("konu", "Diğer") == kn)}</div></div>' for kn in konular) + empty
     else:
@@ -1955,6 +2282,9 @@ def search_json():
     pages.append(dict(t=L('LAST Protokolü', 'LAST Protocol'), s=L('Kılavuzlar ve Algoritmalar · ASRA, ERC 2025, AHA 2025 karşılaştırmalı', 'Guidelines and Algorithms · ASRA, ERC 2025, AHA 2025 compared'),
                       k='last protokol protokolu lokal anestezik sistemik toksisite toksisitesi lipid emulsiyonu intralipid asra aagbi association of anaesthetists erc aha nobet aritmi kardiyak arrest ecmo local anaesthetic anesthetic systemic toxicity lipid emulsion seizure arrest algorithm algoritma',
                       c=L('Algoritma', 'Algorithm'), sec=L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), u='kilavuzlar/last-protokolu/', col='#D42A4E', soft='#FFE6EC', ic=icon('siren'), featured=False))
+    pages.append(dict(t=L('ERC 2025 Erişkin İleri Yaşam Desteği', 'ERC 2025 Adult Advanced Life Support'), s=L('Kılavuzlar ve Algoritmalar · ALS algoritması, ilaç dozları, taşiaritmi ve bradikardi', 'Guidelines and Algorithms · ALS algorithm, drug doses, tachyarrhythmia and bradycardia'),
+                      k='erc 2025 als ileri yasam destegi iyd kardiyak arrest kardiyopulmoner resusitasyon kpr cpr algoritma defibrilasyon sok vf vt nea asistoli adrenalin amiodaron lidokain 4h 4t geri dondurulebilir nedenler rosc tasikardi tasiaritmi bradikardi atropin adenozin kardiyoversiyon advanced life support cardiac arrest resuscitation algorithm defibrillation adrenaline amiodarone reversible causes tachycardia bradycardia',
+                      c=L('Algoritma', 'Algorithm'), sec=L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), u='kilavuzlar/erc-2025-als/', col='#D42A4E', soft='#FFE6EC', ic=icon('heart-pulse'), featured=False))
     for k in map(kilavuz_l, KILAVUZLAR):
         pages.append(dict(
             t=k['baslik'],
@@ -2072,6 +2402,7 @@ def build(lang):
     out['rejyonel/lokal-anestezik-doz/index.html'] = local_dose_page()
     out['rejyonel/last-protokolu/index.html'] = last_page()
     out['kilavuzlar/last-protokolu/index.html'] = last_kilavuz_page()
+    out['kilavuzlar/erc-2025-als/index.html'] = als_kilavuz_page()
     return out
 
 if __name__ == '__main__':
