@@ -752,8 +752,9 @@ html:not(.js) .hb:hover > .fly,.hb.hov > .fly,.hb:focus-within > .fly{display:bl
 .als-card.als-danger{border-left:4px solid #D42A4E}
 .als-ht .als-card h3{color:var(--anes-ink);font-size:1.15rem}
 .cmp.n2{min-width:0}.cmp.n2 tbody th{width:24%;white-space:normal}
-.cmp.n3{min-width:640px}.cmp.n3 tbody th{white-space:normal;width:18%}
-.cmp.n4{min-width:760px}.cmp.n4 tbody th{white-space:normal;width:15%}
+@media (min-width:701px){.cmp.n3{min-width:640px}.cmp.n4{min-width:760px}}
+.cmp.n3 tbody th{white-space:normal;width:18%}
+.cmp.n4 tbody th{white-space:normal;width:15%}
 @media (max-width:860px){.af-cols,.als-grid,.als-grid.two{grid-template-columns:1fr}}
 @media (max-width:560px){.als-ht{grid-template-columns:1fr}}
 @media (max-width:700px){.cmp.n2 tbody th,.cmp.n3 tbody th,.cmp.n4 tbody th{width:auto}.cmp.n2 td::before{display:none}}
