@@ -589,18 +589,19 @@ footer.site button.cc-open:hover{color:#fff}
    tablette ortalanmış eşit karolar, telefonda 2 sütunlu ızgara. Paneli olan karo masaüstünde fareyle açılır
    (assets/js/site.js), dokunmatik/dar ekranda dokununca bandın altında tam genişlikte açılır. */
 .hbar{position:relative;z-index:50;background:color-mix(in srgb,var(--surface) 70%,transparent);border-bottom:1px solid var(--line)}
-.hbar ul{list-style:none;margin:0;padding:16px 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.hbar ul{list-style:none;margin:0;padding:12px 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .hb{position:relative;min-width:0;--c:var(--anes-ink);--cs:var(--anes-soft)}
 .hb.icu{--c:var(--icu-ink);--cs:var(--icu-soft)}
 .hb.site{--c:var(--ink-2);--cs:var(--bg-tint)}
-.hb-t{position:relative;box-sizing:border-box;height:100%;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-  padding:12px 10px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1);
-  color:var(--ink);font:700 .84rem/1.25 var(--f-sans);text-align:center;text-decoration:none;
+/* 2026-12-20 (Enes): karolar dikeyde kısaltıldı; ikon solda, ad sağda tek sıra (≈92px → ≈58px) */
+.hb-t{position:relative;box-sizing:border-box;height:100%;min-height:58px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;
+  padding:8px 18px 8px 8px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1);
+  color:var(--ink);font:700 .8rem/1.22 var(--f-sans);text-align:left;text-decoration:none;
   transition:border-color var(--d-fast),box-shadow var(--d-fast),transform var(--d-fast),background var(--d-fast)}
-.hb-t .sd{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--cs);color:var(--c);flex:none}
-.hb-t .sd .ic{width:18px;height:18px}
-.hb-t .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance;min-height:2.5em;align-content:center}
-.hb-t .hb-c{position:absolute;top:8px;right:8px;width:14px;height:14px;color:var(--ink-3);transition:transform var(--d-fast)}
+.hb-t .sd{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--cs);color:var(--c);flex:none}
+.hb-t .sd .ic{width:16px;height:16px}
+.hb-t .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance;min-width:0}
+.hb-t .hb-c{position:absolute;top:50%;margin-top:-6px;right:5px;width:12px;height:12px;color:var(--ink-3);transition:transform var(--d-fast)}
 .hb-t:hover,.hb.hov > .hb-t,.hb.open > .hb-t{border-color:color-mix(in srgb,var(--c) 50%,var(--line));box-shadow:var(--sh-2);transform:translateY(-1px)}
 .hb.hov > .hb-t .hb-c,.hb.open > .hb-t .hb-c{transform:rotate(180deg);color:var(--c)}
 .hb-t[aria-current="page"]{background:var(--cs);border-color:var(--c);color:var(--c)}
@@ -619,19 +620,23 @@ html:not(.js) .hb:hover > .fly,.hb.hov > .fly,.hb:focus-within > .fly{display:bl
   .hb > .fly{display:none !important}
   .hb.hov::after{display:none}
 }
+/* Dar masaüstü (karo ≈145px): ad tek kelimede sığsın diye ikon ve yazı biraz küçülür */
+@media (max-width:1240px) and (min-width:1101px){
+  .hb-t{gap:6px;padding:8px 16px 8px 7px;font-size:.76rem}
+  .hb-t .sd{width:26px;height:26px;border-radius:8px}
+  .hb-t .sd .ic{width:15px;height:15px}
+}
 /* Tablet: eşit genişlikte karolar, satırlar ortalı */
 @media (max-width:1100px){
   .hbar ul{display:flex;flex-wrap:wrap;justify-content:center}
-  .hb{flex:0 0 132px}
+  .hb{flex:0 0 164px}
 }
 /* Telefon: 2 sütunlu ızgara, yatay kompakt karolar (7 satır × 2) */
 @media (max-width:600px){
   .hbar ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 0}
-  .hb-t{min-height:52px;flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 26px 8px 8px;border-radius:14px;text-align:left;font-size:.8125rem}
-  .hb-t .sd{width:32px;height:32px;border-radius:10px}
+  .hb-t{min-height:46px;gap:8px;padding:6px 24px 6px 7px;border-radius:12px;font-size:.8125rem}
+  .hb-t .sd{width:30px;height:30px;border-radius:9px}
   .hb-t .sd .ic{width:16px;height:16px}
-  .hb-t .nm{min-height:0}
-  .hb-t .hb-c{top:50%;right:8px;margin-top:-7px}
   .hb-t:hover{transform:none}
   .hbar + main .hero{padding-top:var(--s-5)}
   .hbar + main .page-hero{padding-top:14px}
