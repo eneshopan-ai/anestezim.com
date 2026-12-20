@@ -611,7 +611,7 @@ def nav(root, current=None, bar=False):
     """bar=True: başlıklar bantta (hbar) olduğundan üst menü yalnız logo, tema ve aramadan oluşur (çift gösterim yok)."""
     home = root or './'
     # 'Hesaplayıcılar' sekmesi Enes'in isteğiyle kaldırıldı (2026-12-18); /anestezi/ adresi ve sol liste duruyor.
-    items = [(f'{root}kilavuzlar/', L('Kılavuzlar', 'Guidelines'), 'kilavuzlar'),
+    items = [(f'{root}kilavuzlar/', L('Kılavuzlar', 'Guidelines'), 'kilavuzlar'), (f'{root}sss/', L('SSS', 'FAQ'), 'sss'),
              (f'{home}#hakkinda', L('Hakkında', 'About'), None), (f'{root}iletisim/', L('İletişim', 'Contact'), 'iletisim')]
     cur = current
     lis = nav_dd(root, current) + '\n' + '\n'.join(f'      <li><a href="{h}"{" aria-current=\"page\"" if k and k == cur else ""}>{l}</a></li>' for h, l, k in items)
@@ -646,6 +646,7 @@ def footer(root):
       <div><h3>{E(SECTIONS['yogun-bakim']['title'])}</h3><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}</ul></div>
       <div><h3>Site</h3><ul>
         <li><a href="{root}kilavuzlar/">{L('Kılavuzlar', 'Guidelines')}</a></li>
+        <li><a href="{root}sss/">{L('Sık Sorulan Sorular', 'FAQ')}</a></li>
         <li><a href="{home}#hakkinda">{L('Hakkında', 'About')}</a></li>
         <li><a href="{root}iletisim/">{L('İletişim', 'Contact')}</a></li>
         <li><a href="{root}gizlilik/">{L('Gizlilik ve Çerez Politikası', 'Privacy and Cookie Policy')}</a></li>
@@ -1550,6 +1551,141 @@ def gizlilik_en(m):
     <h2>8. Changes</h2>
     <p>This notice is updated as the services used on the site change. The current version is always published on this page; the date at the top shows the last update.</p>'''
 
+# ---------------------------------------------------------------- Sık Sorulan Sorular (/sss/)
+# Tıbbi cevaplarda yalnızca doğrulanmış kılavuz/yayın bilgisi yazılır ve her cevabın kaynağı gösterilir; kaynağı
+# bulunamayan soru eklenmez. Sayısal değerler sitedeki araçların kendi kaynaklarıyla birebir aynıdır (blok zamanlama
+# motoru: assets/js/antikoagulan.js; LAST: last_page(); YBÜ beslenme: BESLENME_KAYNAK). Yeni doz/süre yazmayın.
+ICONS.setdefault('circle-help', '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>')
+SSS_TARIH = ('20 Aralık 2026', '20 December 2026')
+SSS_REF = {
+    'lee2006': ('Lee A, Fan LT, Gin T, Karmakar MK, Ngan Kee WD. A systematic review (meta-analysis) of the accuracy of the Mallampati tests to predict the difficult airway. Anesth Analg. 2006;102(6):1867–1878.', 'https://doi.org/10.1213/01.ane.0000217211.12232.55'),
+    'roth2018': ('Roth D, Pace NL, Lee A, et al. Airway physical examination tests for detection of difficult airway management in apparently normal adult patients. Cochrane Database Syst Rev. 2018;5(5):CD008874.', 'https://doi.org/10.1002/14651858.CD008874.pub2'),
+    'wilson1988': ('Wilson ME, Spiegelhalter D, Robertson JA, Lesser P. Predicting difficult intubation. Br J Anaesth. 1988;61(2):211–216.', 'https://doi.org/10.1093/bja/61.2.211'),
+    'elganzouri1996': ('El-Ganzouri AR, McCarthy RJ, Tuman KJ, Tanck EN, Ivankovich AD. Preoperative airway assessment: predictive value of a multivariate risk index. Anesth Analg. 1996;82(6):1197–1204.', 'https://doi.org/10.1097/00000539-199606000-00017'),
+    'reed2005': ('Reed MJ, Dunn MJ, McKeown DW. Can an airway assessment score predict difficulty at intubation in the emergency department? Emerg Med J. 2005;22(2):99–102.', 'https://doi.org/10.1136/emj.2003.008771'),
+    'dejong2013': ('De Jong A, Molinari N, Terzi N, et al. Early identification of patients at risk for difficult intubation in the intensive care unit: development and validation of the MACOCHA score in a multicenter cohort study. Am J Respir Crit Care Med. 2013;187(8):832–839.', 'https://doi.org/10.1164/rccm.201210-1851OC'),
+    'kietaibl2022': ('Kietaibl S, Ferrandis R, Godier A, et al. Regional anaesthesia in patients on antithrombotic drugs: Joint ESAIC/ESRA guidelines. Eur J Anaesthesiol. 2022;39(2):100–132.', 'https://doi.org/10.1097/EJA.0000000000001600'),
+    'neal2021': ('Neal JM, Neal EJ, Weinberg GL. American Society of Regional Anesthesia and Pain Medicine Local Anesthetic Systemic Toxicity checklist: 2020 version. Reg Anesth Pain Med. 2021;46(1):81–82.', 'https://doi.org/10.1136/rapm-2020-101986'),
+    'neal2018': (REF['neal2018'][0], REF['neal2018'][1]),
+    'rosenberg2004': (REF['rosenberg2004'][0], REF['rosenberg2004'][1]),
+    'singer2019': ('Singer P, Blaser AR, Berger MM, et al. ESPEN guideline on clinical nutrition in the intensive care unit. Clin Nutr. 2019;38(1):48–79.', 'https://doi.org/10.1016/j.clnu.2018.08.037'),
+}
+
+def _p(*xs):
+    return ''.join(f'<p>{x}</p>' for x in xs)
+
+# (grup id, grup başlığı (tr, en), ikon, [(soru (tr, en), cevap html (tr, en), kaynaklar, (bağlantı, etiket tr, etiket en) | None)])
+SSS = [
+    ('havayolu', ('Havayolu değerlendirmesi', 'Airway assessment'), 'mouth', [
+        (('Mallampati sınıflaması tek başına zor havayolunu öngörür mü?', 'Does the Mallampati classification alone predict a difficult airway?'),
+         (_p('Hayır. 42 prospektif çalışmayı (34.513 hasta) içeren meta-analizde modifiye Mallampati testi zor laringoskopi ve zor entübasyonu öngörmede iyi doğruluk gösterdi; ancak Mallampati testleri zor maske ventilasyonunu belirlemede zayıftı. Yazarlar, tek başına kullanıldığında doğruluğunun sınırlı olduğu ve bu nedenle yararlı bir tarama testi olmadığı sonucuna vardı.<sup>1</sup>',
+             '133 çalışmayı (844.206 katılımcı) içeren Cochrane derlemesinde incelenen tüm yatak başı havayolu testlerinin duyarlılığı düşük ve değişken, özgüllüğü ise belirgin olarak daha yüksekti. Zor entübasyon için modifiye Mallampati testinin özet duyarlılığı 0,51, özgüllüğü 0,87 bulundu. Derleme bu testlerin dikkatle yorumlanması gerektiğini; incelenen testler arasında en olumlu tanısal doğruluk özelliklerini üst dudak ısırma testinin gösterdiğini bildirdi.<sup>2</sup>'),
+          _p('No. In a meta-analysis of 42 prospective studies (34,513 patients), the modified Mallampati test had good accuracy for predicting difficult laryngoscopy and difficult intubation, but the Mallampati tests were poor at identifying difficult mask ventilation. The authors concluded that, used alone, the tests have limited accuracy and are therefore not useful screening tests.<sup>1</sup>',
+             'In a Cochrane review of 133 studies (844,206 participants), all bedside airway tests examined had relatively low and variable sensitivity, with consistently and markedly higher specificity. For difficult tracheal intubation, the modified Mallampati test had a summary sensitivity of 0.51 and specificity of 0.87. The review advises interpreting these tests with caution; among the tests examined, the upper lip bite test showed the most favourable diagnostic accuracy.<sup>2</sup>')),
+         ['lee2006', 'roth2018'], ('../asistan/#c-mallampatiScore', 'Mallampati sınıflaması', 'Mallampati classification')),
+        (('Mallampati hangi skorlarla birlikte değerlendirilebilir?', 'Which scores can the Mallampati class be combined with?'),
+         (_p('Birden fazla bulguyu bir araya getiren risk skorları sitede hesaplayıcı olarak bulunur:',
+             '<strong>El-Ganzouri (SARI)</strong> ağız açıklığı, tiromental mesafe, Mallampati sınıfı, boyun hareketi, prognati yapabilme, vücut ağırlığı ve zor entübasyon öyküsünü birleştiren çok değişkenli bir risk indeksidir.<sup>2</sup> <strong>LEMON</strong> acil serviste zor entübasyon öngörüsü için incelenmiştir.<sup>3</sup> <strong>MACOCHA</strong> yoğun bakımda zor entübasyon riskini erken belirlemek için geliştirilmiş ve doğrulanmıştır.<sup>4</sup> <strong>Wilson risk skoru</strong> Mallampati içermez; kilo, baş-boyun ve çene hareketi, geride çene ve öne çıkık dişleri değerlendirir.<sup>5</sup>',
+             'Cochrane derlemesi tek tek testlerin duyarlılığının düşük olduğunu gösterdiğinden, sonuçlar hastanın öyküsü ve diğer bulgularla birlikte yorumlanmalıdır.<sup>1</sup>'),
+          _p('Risk scores that combine several findings are available as calculators on the site:',
+             '<strong>El-Ganzouri (SARI)</strong> is a multivariate risk index combining mouth opening, thyromental distance, Mallampati class, neck movement, ability to prognath, body weight and history of difficult intubation.<sup>2</sup> <strong>LEMON</strong> has been studied for predicting difficult intubation in the emergency department.<sup>3</sup> <strong>MACOCHA</strong> was developed and validated to identify patients at risk of difficult intubation in the ICU.<sup>4</sup> The <strong>Wilson risk score</strong> does not include Mallampati; it assesses weight, head and neck movement, jaw movement, receding mandible and buck teeth.<sup>5</sup>',
+             'Because the Cochrane review found low sensitivity for individual tests, results should be interpreted together with the patient’s history and other findings.<sup>1</sup>')),
+         ['roth2018', 'elganzouri1996', 'reed2005', 'dejong2013', 'wilson1988'], ('../anestezi-skorlari/', 'Anestezi skorları', 'Anaesthesia scores')),
+    ]),
+    ('rejyonel', ('Rejyonel anestezi', 'Regional anaesthesia'), 'syringe', [
+        (('Antikoagülan kullanan hastada nöroaksiyel blok için bekleme süresi nasıl belirlenir?', 'How is the waiting time before a neuraxial block determined in a patient on anticoagulants?'),
+         (_p('ESAIC/ESRA 2022 kılavuzuna göre süre; ilacın kendisine, dozun düşük (profilaktik) ya da yüksek (terapötik) olmasına, böbrek fonksiyonuna (kreatinin klerensi) ve planlanan girişimin türüne (nöroaksiyel ya da derin blok mu, yüzeyel periferik blok mu) göre belirlenir; bazı durumlarda laboratuvar testi gerekir.<sup>1</sup>',
+             'Kılavuzdaki örnekler: düşük doz DMAH için son dozdan en az 12 saat (kreatinin klerensi &lt;30 mL/dk ise 24 saat), yüksek doz DMAH için en az 24 saat; yüksek doz rivaroksaban, apiksaban ve edoksaban için en az 72 saat; P2Y12 inhibitörlerinde tikagrelor için en az 5, klopidogrel için 5–7, prasugrel için 7 gün. Düşük doz aspirin (&lt;200 mg/gün) nöroaksiyel girişim için kontrendikasyon değildir; yüzeyel periferik bloklar için ilacın kesilmesi zorunlu değildir.<sup>1</sup>',
+             'Blok zamanlama aracı bu kuralları uygular, her sonuçta ilgili tablo ve öneri numarasını gösterir ve en erken tarih-saati hesaplar. Bireysel risk-yarar ve tromboz riski değerlendirmesi hekime aittir.'),
+          _p('According to the ESAIC/ESRA 2022 guideline, the interval depends on the drug, on whether the dose is low (prophylactic) or high (therapeutic), on renal function (creatinine clearance) and on the type of procedure (neuraxial or deep block versus superficial peripheral block); in some situations a laboratory test is required.<sup>1</sup>',
+             'Examples from the guideline: at least 12 hours after the last dose of low-dose LMWH (24 hours if creatinine clearance is &lt;30 mL/min) and at least 24 hours after high-dose LMWH; at least 72 hours after high-dose rivaroxaban, apixaban and edoxaban; for P2Y12 inhibitors at least 5 days for ticagrelor, 5–7 days for clopidogrel and 7 days for prasugrel. Low-dose aspirin (&lt;200 mg/day) is not a contraindication to neuraxial procedures, and stopping the drug is not mandatory for superficial peripheral blocks.<sup>1</sup>',
+             'The block timing tool (in Turkish) applies these rules, shows the relevant table and recommendation number with each result and calculates the earliest date and time. The individual risk–benefit and thrombosis risk assessment remains with the physician.')),
+         ['kietaibl2022'], ('../blok-zamanlama/', 'Blok zamanlama aracı', 'Block timing tool')),
+        (('LAST (lokal anestezik sistemik toksisitesi) gelişirse ilk adımlar nelerdir?', 'What are the first steps if LAST (local anaesthetic systemic toxicity) occurs?'),
+         (_p('ASRA LAST kontrol listesinin 2020 sürümüne göre: lokal anestezik enjeksiyonunu durdurun ve yardım çağırın; %20 lipid emülsiyonunu ve LAST kitini isteyin; %100 oksijenle havayolunu yönetip hipoksi ve asidozu önleyin; nöbet kontrolünde benzodiazepin tercih edin (kardiyovasküler instabilitede propofolden kaçının); kardiyak arrestte KPR başlatın, epinefrini düşük dozlarda (≤1 µg/kg) kullanın; lipid emülsiyonu bolus ve infüzyonunu başlatın ve kardiyopulmoner bypass olanağı olan en yakın merkezi bilgilendirin.<sup>1</sup>',
+             'Lipid emülsiyonu dozları ve izlem süreleri LAST protokolü sayfasındadır. Bu bilgiler kurumunuzun protokolünün yerine geçmez.<sup>1,2</sup>'),
+          _p('According to the 2020 version of the ASRA LAST checklist: stop injecting the local anaesthetic and call for help; ask for 20% lipid emulsion and the LAST kit; manage the airway with 100% oxygen and prevent hypoxia and acidosis; prefer benzodiazepines for seizure control (avoid propofol if there is cardiovascular instability); in cardiac arrest start CPR and use epinephrine in small doses (≤1 µg/kg); start the lipid emulsion bolus and infusion; and alert the nearest facility with cardiopulmonary bypass capability.<sup>1</sup>',
+             'Lipid emulsion doses and monitoring times are on the LAST protocol page. This information does not replace your institution’s protocol.<sup>1,2</sup>')),
+         ['neal2021', 'neal2018'], ('../rejyonel/last-protokolu/', 'LAST protokolü', 'LAST protocol')),
+        (('Lokal anesteziklerin maksimum dozu sabit bir mg/kg değeri midir?', 'Is the maximum dose of a local anaesthetic a fixed mg/kg value?'),
+         (_p('Hayır. Rosenberg ve ark., ders kitaplarında ve ürün bilgilerinde yer alan maksimum doz önerilerinin randomize kontrollü çalışmalara dayanmadığını; çoğu durumda kesin mg ya da mg/kg değerlerinin bilimsel gerekçesi olmadığını belirtir. Bunun yerine enjeksiyon yerini ve yaş, organ işlev bozukluğu ve gebelik gibi hasta faktörlerini dikkate alan, bloğa özgü güvenli doz aralıkları önerilir.<sup>1</sup>',
+             'Aynı derlemeye göre böbrek, karaciğer ve kalp hastalıklarına bağlı azalmış klerens, tekrarlanan ya da sürekli uygulamada dozu azaltmanın en önemli nedenidir.<sup>1</sup> Lokal anestezik doz hesaplayıcı toplam miligram ve mg/kg değerini gösterir.'),
+          _p('No. Rosenberg and colleagues note that the maximum dose recommendations in textbooks and product information are not based on randomised controlled studies, and that in most cases there is no scientific justification for exact mg or mg/kg maximum doses. Instead, they recommend block-specific safe dose ranges that take into account the injection site and patient factors such as age, organ dysfunction and pregnancy.<sup>1</sup>',
+             'According to the same review, reduced clearance due to renal, hepatic and cardiac disease is the most important reason to reduce the dose for repeated or continuous administration.<sup>1</sup> The local anaesthetic dose calculator shows the total milligrams and mg/kg.')),
+         ['rosenberg2004'], ('../rejyonel/lokal-anestezik-doz/', 'Lokal anestezik doz hesaplayıcı', 'Local anaesthetic dose calculator')),
+    ]),
+    ('yogun-bakim', ('Yoğun bakım', 'Intensive care'), 'utensils', [
+        (('Yoğun bakımda kalori ve protein hedefi nasıl seçilir?', 'How are calorie and protein targets chosen in the ICU?'),
+         (_p('ESPEN 2019 yoğun bakım beslenme kılavuzuna göre mekanik ventile hastalarda enerji harcaması mümkünse indirekt kalorimetri ile ölçülmelidir. Akut hastalığın erken döneminde enerji harcamasının %70’ini aşmayan hipokalorik beslenme önerilir; 3. günden sonra verilen enerji ölçülen harcamanın %80–100’üne çıkarılabilir. Enerji ihtiyacı prediktif denklemlerle tahmin ediliyorsa, ilk hafta tahmini ihtiyacın %70’inin altında hipokalorik beslenme izokalorik beslenmeye tercih edilmelidir.<sup>1</sup>',
+             'Protein için kılavuz, kritik hastalık sırasında günde 1,3 g/kg protein eşdeğerinin kademeli olarak verilebileceğini belirtir.<sup>1</sup>',
+             'YBÜ kalori-protein aracındaki 25 kcal/kg ve 1,3 g/kg başlangıç değerleridir; araç alınan kalori ve proteini bu hedefle karşılaştırır. Kişisel hedefi hastayı izleyen hekim veya diyetisyen belirler.'),
+          _p('According to the 2019 ESPEN ICU nutrition guideline, energy expenditure in mechanically ventilated patients should be measured by indirect calorimetry where available. Hypocaloric nutrition not exceeding 70% of energy expenditure is recommended in the early phase of acute illness; after day 3, energy delivery can be increased to 80–100% of measured expenditure. If predictive equations are used to estimate energy needs, hypocaloric nutrition below 70% of estimated needs should be preferred over isocaloric nutrition during the first week.<sup>1</sup>',
+             'For protein, the guideline states that 1.3 g/kg protein equivalents per day can be delivered progressively during critical illness.<sup>1</sup>',
+             'The 25 kcal/kg and 1.3 g/kg in the ICU calorie-protein tool (in Turkish) are starting values; the tool compares the calories and protein received with that target. The individual target is set by the treating physician or dietitian.')),
+         ['singer2019'], ('../ybu-kalori-protein/', 'YBÜ kalori-protein aracı', 'ICU calorie-protein tool')),
+    ]),
+    ('site', ('Site kullanımı', 'Using the site'), 'info', [
+        (('Anestezim.com ücretsiz mi, üyelik gerekiyor mu?', 'Is Anestezim.com free? Do I need an account?'),
+         (_p('Evet, ücretsizdir. Hesaplayıcılar, skorlar ve kılavuzlar üyelik ya da giriş gerektirmez. Site reklamla desteklenebilir; reklam çerezleri yalnızca çerez bildiriminde “Kabul et” seçilirse yüklenir. Ayrıntılar <a href="../gizlilik/">Gizlilik ve Çerez Politikası</a> sayfasındadır.'),
+          _p('Yes, it is free. The calculators, scores and guidelines need no account or sign-in. The site may be supported by advertising; advertising cookies are loaded only if you choose “Accept” in the cookie notice. Details are on the <a href="../gizlilik/">Privacy and Cookie Policy</a> page.')),
+         [], None),
+        (('Hesaplayıcılar klinik kararın yerine geçer mi?', 'Do the calculators replace clinical judgement?'),
+         (_p('Hayır. Hesaplayıcılar karar destek amaçlıdır; onaylı bir tıbbi cihaz değildir ve klinik değerlendirmenin yerini almaz. Doz ve tedavi kararları hastanın durumu, kurum protokolleri ve güncel kılavuzlar gözetilerek hekim tarafından verilir. Her hesaplayıcının kaynakçası kendi sayfasında yer alır.'),
+          _p('No. The calculators are decision-support tools; they are not an approved medical device and do not replace clinical judgement. Dose and treatment decisions are made by the physician, taking into account the patient’s condition, institutional protocols and current guidelines. Each calculator lists its references on its own page.')),
+         [], None),
+        (('Girdiğim hasta bilgileri bir yere gönderiliyor mu?', 'Is the patient information I enter sent anywhere?'),
+         (_p('Hayır. Hesaplamalar tarayıcınızda yapılır; girdiğiniz değerler sunucuya gönderilmez. Blok zamanlama aracında girilen bilgiler çerez ya da yerel depoya da kaydedilmez ve sayfa kapatılınca silinir. Hesaplama için hastayı tanımlayabilecek bilgi (ad, T.C. kimlik no, dosya no) gerekmez; lütfen girmeyin.'),
+          _p('No. Calculations run in your browser; the values you enter are not sent to a server. In the block timing tool, entries are also not saved to cookies or local storage and are deleted when the page is closed. No information that could identify a patient (name, ID number, record number) is needed for any calculation; please do not enter it.')),
+         [], None),
+        (('Siteyi telefonumun ana ekranına nasıl eklerim?', 'How do I add the site to my phone’s home screen?'),
+         (_p('iPhone ve iPad’de Safari ile anestezim.com’u açın, <strong>Paylaş</strong> düğmesine dokunup <strong>Ana Ekrana Ekle</strong>’yi seçin. Android’de Chrome menüsünden (⋮) <strong>Ana ekrana ekle</strong> ya da <strong>Uygulamayı yükle</strong>’yi seçin. Simge “Anestezim” adıyla görünür.'),
+          _p('On iPhone and iPad, open anestezim.com in Safari, tap <strong>Share</strong> and choose <strong>Add to Home Screen</strong>. On Android, open the Chrome menu (⋮) and choose <strong>Add to Home screen</strong> or <strong>Install app</strong>. The icon appears as “Anestezim”.')),
+         [], None),
+        (('Hata ya da yanlış bilgi görürsem nasıl bildiririm?', 'How do I report an error or incorrect information?'),
+         (_p(f'<a href="mailto:{ILETISIM_EPOSTA}">{ILETISIM_EPOSTA}</a> adresine yazabilirsiniz. Sayfanın adresini (URL), girdiğiniz değerleri, beklediğiniz sonucu ve varsa dayandığınız kaynağı (kılavuz, makale, DOI) eklemeniz incelemeyi hızlandırır. Hastayı tanımlayabilecek bilgi eklemeyin.'),
+          _p(f'Write to <a href="mailto:{ILETISIM_EPOSTA}">{ILETISIM_EPOSTA}</a>. Including the page address (URL), the values you entered, the result you expected and, if any, the source you rely on (guideline, article, DOI) helps us review it faster. Do not include information that could identify a patient.')),
+         [], ('../iletisim/', 'İletişim', 'Contact')),
+        (('Sitenin İngilizce sürümü var mı?', 'Is there an English version of the site?'),
+         (_p('Evet. Sağ üstteki tema düğmesinin yanındaki <strong>EN</strong> düğmesiyle İngilizce sürüme (anestezim.com/en/) geçebilirsiniz; seçiminiz hatırlanır. Blok zamanlama, YBÜ kalori-protein ve ilaç etkileşimleri araçları şimdilik yalnızca Türkçedir; PDF kılavuzlar Türkçedir.'),
+          _p('Yes, you are reading it. Use the <strong>TR</strong> button next to the theme button at the top right to switch to Turkish; your choice is remembered. The block timing, ICU calorie-protein and drug interaction tools are currently available in Turkish only, and the PDF guidelines are in Turkish.')),
+         [], None),
+    ]),
+]
+
+def _plain(h):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<sup>[^<]*</sup>|<[^>]+>', '', h))).strip()
+
+def sss_page():
+    root = '../'
+    lang = 1 if LANG == 'en' else 0
+    title = L('Sık Sorulan Sorular', 'Frequently Asked Questions')
+    lead = L('Havayolu, rejyonel anestezi, yoğun bakım beslenmesi ve sitenin kullanımı hakkında sık sorulan sorular; tıbbi cevaplar kaynaklarıyla.',
+             'Frequently asked questions on the airway, regional anaesthesia, ICU nutrition and using the site; medical answers come with references.')
+    faq, groups, toc = [], [], []
+    for gid, gt, gic, items in SSS:
+        toc.append(f'<a class="sss-chip" href="#{gid}">{icon(gic)}<span>{E(gt[lang])}</span></a>')
+        rows = []
+        for i, (q, a, refs, link) in enumerate(items):
+            qid = f'{gid}-{i + 1}'
+            faq.append({'@type': 'Question', 'name': q[lang], 'acceptedAnswer': {'@type': 'Answer', 'text': _plain(a[lang])}})
+            ref_html = ''
+            if refs:
+                lis = ''.join(f'<li>{E(SSS_REF[k][0])} <a class="verify" href="{SSS_REF[k][1]}" target="_blank" rel="noopener noreferrer">{L("Doğrula", "Verify")}</a></li>' for k in refs)
+                ref_html = f'<div class="sss-ref"><h3>{L("Kaynaklar", "References")}</h3><ol>{lis}</ol></div>'
+            link_html = f'<p class="sss-link"><a class="btn btn-ghost" href="{link[0]}">{E(link[1 + lang])}{icon("arrow-right")}</a></p>' if link else ''
+            rows.append(f'<details class="sss-q" id="{qid}"><summary><span>{E(q[lang])}</span>{icon("chevron-down", "ic sss-c")}</summary>'
+                        f'<div class="sss-a">{a[lang]}{link_html}{ref_html}</div></details>')
+        groups.append(f'<div class="sss-g" id="{gid}" role="region" aria-labelledby="{gid}-h"><h2 id="{gid}-h">{icon(gic)}{E(gt[lang])}</h2>{"".join(rows)}</div>')
+    ld = json.dumps({'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': L('tr-TR', 'en'),
+                     'url': SITE + L('', 'en/') + 'sss/', 'mainEntity': faq}, ensure_ascii=False).replace('</', '<\\/')
+    body = f'''    <nav class="sss-toc" aria-label="{L('Konular', 'Topics')}">{''.join(toc)}</nav>
+    <aside class="callout" role="note"><strong>{L('Bilgilendirme amaçlıdır.', 'For information only.')}</strong> {L('Cevaplar klinik değerlendirmenin, kurum protokollerinin ve güncel kılavuzların yerine geçmez. Tıbbi cevapların kaynakları her sorunun altındadır.', 'The answers do not replace clinical judgement, institutional protocols or current guidelines. References for the medical answers are listed under each question.')}</aside>
+    {''.join(groups)}
+    <p class="muted small">{L('Son güncelleme', 'Last updated')}: {SSS_TARIH[lang]}. {L('Sorunuz burada yoksa', 'If your question is not here, write to us via the')} <a href="../iletisim/">{L('İletişim', 'Contact')}</a>{L(' sayfasından yazabilirsiniz.', ' page.')}</p>'''
+    page = info_page('sss', title, L('SSS', 'FAQ'), lead, body)
+    page = page.replace('<div class="legal prose">', '<div class="legal prose sss">', 1)
+    return page.replace('</head>', f'<script type="application/ld+json">{ld}</script>\n</head>', 1)
+
 def search_json():
     seen = {}
     for slug, s in SECTIONS.items():
@@ -1581,6 +1717,9 @@ def search_json():
             ic=icon('file-text'),
             featured=False,
         ))
+    pages.append(dict(t=L('Sık Sorulan Sorular', 'Frequently Asked Questions'), s=L('Havayolu, rejyonel anestezi, YBÜ beslenmesi ve site kullanımı', 'Airway, regional anaesthesia, ICU nutrition and using the site'),
+                      k='sss sik sorulan sorular soru cevap yardim faq frequently asked questions help mallampati last antikoagulan blok kalori protein ' + ' '.join(q[0][0] + ' ' + q[0][1] for _, _, _, its in SSS for q in its).lower(),
+                      c=SAYFA, sec=SAYFA, u='sss/', col='#0B7268', soft='#DDF7F2', ic=icon('circle-help'), featured=False))
     pages.append(dict(t=L('İletişim', 'Contact'), s=L('Öneri, düzeltme ve iş birliği', 'Suggestions, corrections and collaboration'), k='iletisim e-posta mail ulasin contact email', c=SAYFA, sec=SAYFA, u='iletisim/', col='#0B7268', soft='#DDF7F2', ic=icon('info'), featured=False))
     pages.append(dict(t=L('Gizlilik ve Çerez Politikası', 'Privacy and Cookie Policy'), s=L('KVKK / GDPR aydınlatma metni ve çerez tercihleri', 'KVKK / GDPR privacy notice and cookie preferences'), k='gizlilik cerez kvkk gdpr aydinlatma kisisel veri privacy cookie personal data', c=SAYFA, sec=SAYFA, u='gizlilik/', col='#0B7268', soft='#DDF7F2', ic=icon('shield-check'), featured=False))
     items = list(seen.values()) + pages
@@ -1634,7 +1773,7 @@ ASISTAN_EN = [  # /asistan/index.html site çerçevesi metinleri → İngilizce 
     ('<link rel="canonical" href="https://anestezim.com/asistan/">', '<link rel="canonical" href="https://anestezim.com/en/asistan/">'),
     ('content="Anestezi Asistanı — Doz Hesaplayıcıları ve Klinik Skorlar"', 'content="Anaesthesia Assistant — Dose Calculators and Clinical Scores"'),
     ('>İçeriğe geç<', '>Skip to content<'), ('aria-label="Ana menü"', 'aria-label="Main menu"'),
-    ('>Kılavuzlar</a>', '>Guidelines</a>'), ('>Hakkında</a>', '>About</a>'), ('>İletişim</a>', '>Contact</a>'),
+    ('>Kılavuzlar</a>', '>Guidelines</a>'), ('>SSS</a>', '>FAQ</a>'), ('>Sık Sorulan Sorular</a>', '>FAQ</a>'), ('>Hakkında</a>', '>About</a>'), ('>İletişim</a>', '>Contact</a>'),
     ('aria-label="Sitede ara"', 'aria-label="Search the site"'), ('<span class="lbl">Ara</span>', '<span class="lbl">Search</span>'), ('aria-label="Menüyü aç"', 'aria-label="Open menu"'),
     ('aria-label="Konum"', 'aria-label="Breadcrumb"'), ('>Ana sayfa</a>', '>Home</a>'),
     ('<span id="sx-crumb">Hesaplayıcılar</span>', '<span id="sx-crumb">Calculators</span>'), ('<h1 id="sx-title">Hesaplayıcılar</h1>', '<h1 id="sx-title">Calculators</h1>'),
@@ -1678,6 +1817,7 @@ def build(lang):
     out['kilavuzlar/index.html'] = kilavuz_page()
     out['iletisim/index.html'] = iletisim_page()
     out['gizlilik/index.html'] = gizlilik_page()
+    out['sss/index.html'] = sss_page()
     out['rejyonel/lokal-anestezik-doz/index.html'] = local_dose_page()
     out['rejyonel/last-protokolu/index.html'] = last_page()
     return out
