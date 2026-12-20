@@ -759,3 +759,22 @@ html:not(.js) .hb:hover > .fly,.hb.hov > .fly,.hb:focus-within > .fly{display:bl
 @media (max-width:700px){.cmp.n2 tbody th,.cmp.n3 tbody th,.cmp.n4 tbody th{width:auto}.cmp.n2 td::before{display:none}}
 html[data-theme="dark"] .af-rhythm{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.3);color:#FDA4AF}
 @media (prefers-color-scheme:dark){html:not([data-theme="light"]) .af-rhythm{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.3);color:#FDA4AF}}
+/* Kılavuzlar › Malign Hipertermi: kriz algoritması akış kutuları (yukarıdan aşağı, aralarında ok) */
+.mh-flow{list-style:none;padding:0 !important;margin:var(--s-4) 0 var(--s-5)}
+.mh-flow > li{--fc:var(--anes-ink);--fs:var(--anes-soft);position:relative;margin:0 0 28px !important;padding:14px 16px 6px;border:1px solid var(--line);border-left:5px solid var(--fc);border-radius:16px;background:var(--surface)}
+.mh-flow > li:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-23px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);border-right:3px solid var(--line-strong);border-bottom:3px solid var(--line-strong)}
+.mh-flow .fl-when{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:var(--fs);color:var(--fc);margin-bottom:6px}
+.mh-flow .fl-t{display:block;font-family:var(--f-display);font-size:var(--t-md);color:var(--ink);margin-bottom:4px}
+.mh-flow ul{margin:6px 0 8px;padding-left:20px}
+.mh-flow li li{margin:4px 0}
+.mh-flow .f-red{--fc:#C81E45;--fs:#FFE6EC}
+.mh-flow .f-teal{--fc:var(--anes-ink);--fs:var(--anes-soft)}
+.mh-flow .f-sky{--fc:#0B6FA8;--fs:#E0F2FE}
+.mh-flow .f-amber{--fc:#9A5B00;--fs:#FFF1D6}
+.mh-flow .f-violet{--fc:var(--icu-ink);--fs:var(--icu-soft)}
+html[data-theme="dark"] .mh-flow > li{--fs:rgba(255,255,255,.08)}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .mh-flow > li{--fs:rgba(255,255,255,.08)}}
+html[data-theme="dark"] .mh-flow .f-red{--fc:#FDA4AF}html[data-theme="dark"] .mh-flow .f-sky{--fc:#7DD3FC}html[data-theme="dark"] .mh-flow .f-amber{--fc:#FCD34D}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .mh-flow .f-red{--fc:#FDA4AF}html:not([data-theme="light"]) .mh-flow .f-sky{--fc:#7DD3FC}html:not([data-theme="light"]) .mh-flow .f-amber{--fc:#FCD34D}}
+.mh .cmp td small,.mh .cmp th small{font-weight:600;color:var(--ink-3)}
+.ref-list li > span:last-child{min-width:0;overflow-wrap:anywhere}
