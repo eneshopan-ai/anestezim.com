@@ -459,6 +459,8 @@ SEO = {
     'ybu-kalori-protein/': ('YBÜ Kalori-Protein Hesaplama Aracı (Enteral Beslenme) — Anestezim',
                             'Enteral, oral ve modüler beslenme ürünlerinden alınan günlük kalori ve proteini hesaplayın; mevcut, ideal (Devine) veya düzeltilmiş ağırlığa göre kg başına hedefle karşılaştırın.'),
     'rejyonel/last-protokolu/': ('LAST Protokolü ve Lipid Emülsiyonu Dozu — Anestezim', None),
+    'kilavuzlar/malign-hipertermi/': ('Malign Hipertermi Kriz Algoritması: Dantrolen Dozu ve Yönetim (EMHG 2024, MHAUS, JSA 2025) — Anestezim',
+                                      'Malign hipertermi krizinde adım adım algoritma: tanı, dantrolen dozları, soğutma, hiperkalemi ve aritmi tedavisi, yoğun bakım izlemi, nüks ve sevk; EMHG 2024, MHAUS ve JSA 2025 karşılaştırmalı, kaynaklı.'),
     'kilavuzlar/last-protokolu/': ('LAST Protokolü: Lokal Anestezik Sistemik Toksisitesi Yönetimi (ASRA, ERC 2025) — Anestezim',
                                    'Lokal anestezik sistemik toksisitesi (LAST) protokolü: tanı, nöbet ve aritmi yönetimi, %20 lipid emülsiyonu dozları (ASRA 2020, Association of Anaesthetists 2023, ERC 2025, AHA 2025), izlem ve bildirim; kaynaklı.'),
     'kilavuzlar/erc-2025-als/': ('ERC 2025 Erişkin İleri Yaşam Desteği (ALS) Kılavuzu: Türkçe Özet ve Algoritma — Anestezim',
@@ -488,6 +490,8 @@ SEO_EN = {
     'rejyonel/lokal-anestezik-doz/': ('Local Anaesthetic Dose Calculator (mg and mg/kg) — Anestezim',
                                       'Total milligrams and mg/kg from local anaesthetic concentration and volume; patient weight only.'),
     'rejyonel/last-protokolu/': ('LAST Protocol and Lipid Emulsion Dose — Anestezim', None),
+    'kilavuzlar/malign-hipertermi/': ('Malignant Hyperthermia Crisis Algorithm: Dantrolene Dose and Management (EMHG 2024, MHAUS, JSA 2025) — Anestezim',
+                                      'Step-by-step algorithm for a malignant hyperthermia crisis: recognition, dantrolene doses, cooling, treatment of hyperkalaemia and arrhythmias, ICU monitoring, recrudescence and referral; EMHG 2024, MHAUS and JSA 2025 compared, with references.'),
     'kilavuzlar/last-protokolu/': ('LAST Protocol: Management of Local Anaesthetic Systemic Toxicity (ASRA, ERC 2025) — Anestezim',
                                    'Local anaesthetic systemic toxicity (LAST) protocol: recognition, seizure and arrhythmia management, 20% lipid emulsion doses (ASRA 2020, Association of Anaesthetists 2023, ERC 2025, AHA 2025), monitoring and reporting; with references.'),
     'kilavuzlar/erc-2025-als/': ('ERC 2025 Adult Advanced Life Support (ALS) Guideline: Summary and Algorithm — Anestezim',
@@ -1473,7 +1477,8 @@ def _lt(s):
 
 # Kılavuzlar ve Algoritmalar altındaki ayrıntılı sayfalar (açılır panel, ☰ menü): (adres, TR, EN)
 KIL_SAYFALAR = [('last-protokolu/', 'LAST Protokolü', 'LAST Protocol'),
-                ('erc-2025-als/', 'ERC 2025 İleri Yaşam Desteği', 'ERC 2025 Advanced Life Support')]
+                ('erc-2025-als/', 'ERC 2025 İleri Yaşam Desteği', 'ERC 2025 Advanced Life Support'),
+                ('malign-hipertermi/', 'Malign Hipertermi', 'Malignant Hyperthermia')]
 
 def kil_fly(root):
     """Üst menüde ve başlık bandında Kılavuzlar ve Algoritmalar'ın açılır paneli."""
@@ -1646,6 +1651,248 @@ def last_kilavuz_page():
       <p class="last-links"><a class="btn btn-ghost" href="../../rejyonel/last-protokolu/">{L('Hızlı LAST kontrol listesi', 'Quick LAST checklist')}{icon("arrow-right")}</a> <a class="btn btn-ghost" href="../">{L('Tüm kılavuzlar', 'All guidelines')}{icon("arrow-right")}</a></p>
     </div>'''
     return head(f'{title} — Anestezim', lead, root, 'kilavuzlar/last-protokolu/') + nav(root, 'kilavuzlar') + f'''
+<main id="icerik">
+<header class="page-hero anes">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="container">
+    <nav class="crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="../../">{L('Ana sayfa', 'Home')}</a>{icon("chevron-right")}<a href="../">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</a>{icon("chevron-right")}<span aria-current="page">{E(title)}</span></nav>
+    <span class="eyebrow">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</span>
+    <h1>{E(title)}</h1>
+    <p class="lead">{E(lead)}</p>
+  </div>
+</header>
+<section style="--c:var(--anes-ink)">
+  <div class="container tool-page wide">
+{body}
+  </div>
+</section>
+</main>
+''' + footer(root)
+
+
+# ---------------------------------------------------------------- Kılavuzlar ve Algoritmalar › Malign Hipertermi
+# Malign hipertermi (MH) kriz algoritması (Enes, 2026-12-20). Her doz ve öneri aşağıdaki MH_REF kaynaklarının
+# birincil metninden doğrulanmıştır: EMHG 2024 kriz kılavuzu (emhg.org v2024 metni; BJA 2025 yayını), MHAUS kriz ve
+# kriz sonrası sayfaları, JSA 2025 (PMC tam metin), EMHG 2020 dantrolen bulunabilirliği ve EMHG 2021 perioperatif
+# kılavuz (özet), BJA Education 2021, Burkman 2007, Larach 2010. Association of Anaesthetists 2020 kılavuzunun tam
+# metni okunamadığı için yalnızca özetindeki bilgiler kullanıldı. Doğrulanamayan öneri eklenmedi.
+MH_TARIH = ('20 Aralık 2026', '20 December 2026')
+MH_REF = [  # (anahtar, künye 'TR|EN' ya da tek dil, DOI/URL, PMID, ek bağlantı (etiket TR, etiket EN, URL) ya da None)
+    ('emhg2024', 'Glahn KPE, Girard T, Hellblom A, Hopkins PM, Johannsen S, Rüffert H, Snoeck MM, Urwyler A; European Malignant Hyperthermia Group. Recognition and management of a malignant hyperthermia crisis: updated 2024 guideline from the European Malignant Hyperthermia Group. Br J Anaesth. 2025;134(1):221–223.',
+     'https://doi.org/10.1016/j.bja.2024.09.022', '39482150',
+     ('EMHG kriz kılavuzu v2024 (web)', 'EMHG crisis guideline v2024 (web)', 'https://www.emhg.org/recommendations-1/2024/11/4/recognising-and-managing-a-malignant-hyperthermia-crisis-v2024')),
+    ('mhaus', 'Malignant Hyperthermia Association of the United States (MHAUS). Managing an MH crisis (sağlık profesyonelleri için acil tedavi sayfası). Erişim: 20 Aralık 2026.|Malignant Hyperthermia Association of the United States (MHAUS). Managing an MH crisis (emergency therapy page for healthcare professionals). Accessed 20 December 2026.',
+     'https://www.mhaus.org/healthcare-professionals/managing-a-crisis/', None, None),
+    ('mhaus2', 'MHAUS. Post-acute phase; Dantrolene administration after an MH event (MHAUS önerisi). Erişim: 20 Aralık 2026.|MHAUS. Post-acute phase; Dantrolene administration after an MH event (MHAUS recommendation). Accessed 20 December 2026.',
+     'https://www.mhaus.org/healthcare-professionals/after-a-crisis/post-acute-phase/', None,
+     ('Kriz sonrası dantrolen önerisi', 'Dantrolene after an MH event', 'https://www.mhaus.org/healthcare-professionals/mhaus-recommendations/dantrolene-administration-after-an-mh-event/')),
+    ('jsa2025', 'Tsutsumi YM, Nagasaka H, Mukaida K, Ichihara Y, Yasuda T, Miyoshi H; Safety Committee of the Japanese Society of Anesthesiologists. JSA guideline for management of malignant hyperthermia in 2025. J Anesth. 2026;40(1):4–12.',
+     'https://doi.org/10.1007/s00540-025-03647-y', '41504952', None),
+    ('emhg2020', 'Glahn KPE, Bendixen D, Girard T, Hopkins PM, Johannsen S, Rüffert H, Snoeck MM, Urwyler A; European Malignant Hyperthermia Group. Availability of dantrolene for the management of malignant hyperthermia crises: European Malignant Hyperthermia Group guidelines. Br J Anaesth. 2020;125(2):133–140.',
+     'https://doi.org/10.1016/j.bja.2020.04.089', '32591088', None),
+    ('emhg2021', 'Rüffert H, Bastian B, Bendixen D, Girard T, Heiderich S, Hellblom A, Hopkins PM, Johannsen S, Snoeck MM, Urwyler A, Glahn KPE; European Malignant Hyperthermia Group. Consensus guidelines on perioperative management of malignant hyperthermia suspected or susceptible patients from the European Malignant Hyperthermia Group. Br J Anaesth. 2021;126(1):120–130.',
+     'https://doi.org/10.1016/j.bja.2020.09.029', '33131754', None),
+    ('aoa2020', 'Hopkins PM, Girard T, Dalay S, Jenkins B, Thacker A, Patteril M, McGrady E. Malignant hyperthermia 2020: Guideline from the Association of Anaesthetists. Anaesthesia. 2021;76(5):655–664.',
+     'https://doi.org/10.1111/anae.15317', '33399225', None),
+    ('gupta2021', 'Gupta PK, Bilmen JG, Hopkins PM. Anaesthetic management of a known or suspected malignant hyperthermia susceptible patient. BJA Educ. 2021;21(6):218–224.',
+     'https://doi.org/10.1016/j.bjae.2021.01.003', '34026275', None),
+    ('burkman2007', 'Burkman JM, Posner KL, Domino KB. Analysis of the clinical variables associated with recrudescence after malignant hyperthermia reactions. Anesthesiology. 2007;106(5):901–906.',
+     'https://doi.org/10.1097/01.anes.0000265148.86566.68', '17457120', None),
+    ('larach2010', 'Larach MG, Gronert GA, Allen GC, Brandom BW, Lehman EB. Clinical presentation, treatment, and complications of malignant hyperthermia in North America from 1987 to 2006. Anesth Analg. 2010;110(2):498–507.',
+     'https://doi.org/10.1213/ANE.0b013e3181c6b9b2', '20081135', None),
+    ('larach1994', 'Larach MG, Localio AR, Allen GC, et al. A clinical grading scale to predict malignant hyperthermia susceptibility. Anesthesiology. 1994;80(4):771–779.',
+     'https://doi.org/10.1097/00000542-199404000-00008', '8024130', None),
+]
+MH_N = {k: i + 1 for i, (k, *_) in enumerate(MH_REF)}
+
+def _mc(*keys):
+    """MH sayfası metin içi kaynak numarası."""
+    return '<sup class="cite">' + ','.join(f'<a href="#k{n}">{n}</a>' for n in sorted(MH_N[k] for k in keys)) + '</sup>'
+
+def mh_kilavuz_page():
+    root = '../../'
+    c = _mc
+    title = L('Malign Hipertermi', 'Malignant Hyperthermia')
+    lead = L('Malign hipertermi krizinde adım adım algoritma: tanı ve ayırıcı tanı, tetikleyicilerin kesilmesi, dantrolen dozları, soğutma, hiperkalemi, asidoz ve aritmi tedavisi, yoğun bakım izlemi, nüks, sevk ve MH’ye yatkın hastanın hazırlığı. EMHG 2024, MHAUS ve JSA 2025 karşılaştırmalı.',
+             'Step-by-step algorithm for a malignant hyperthermia crisis: recognition and differential diagnosis, stopping triggers, dantrolene doses, cooling, treatment of hyperkalaemia, acidosis and arrhythmias, ICU monitoring, recrudescence, referral and preparing for an MH-susceptible patient. EMHG 2024, MHAUS and JSA 2025 compared.')
+    def ul(items):
+        return '<ul>' + ''.join(f'<li>{x}</li>' for x in items) + '</ul>'
+    def table(label, heads, rows, wrap_label=None):
+        th = ''.join(f'<th scope="col">{h}</th>' for h in heads)
+        lbl = [re.sub(r'<[^>]+>', '', re.sub(r'<sup.*?</sup>', '', h)).strip() for h in heads[1:]]
+        tb = ''.join('<tr><th scope="row">' + r[0] + '</th>' + ''.join(f'<td data-label="{E(lbl[i])}">{x}</td>' for i, x in enumerate(r[1:])) + '</tr>' for r in rows)
+        return f'<div class="cmp-wrap" role="region" aria-label="{E(label)}" tabindex="0"><table class="cmp">{f"<thead><tr>{th}</tr></thead>"}<tbody>{tb}</tbody></table></div>'
+
+    toc_items = [('algoritma', L('Algoritma', 'Algorithm')), ('tani', L('Tanı', 'Recognition')), ('ayirici', L('Ayırıcı tanı', 'Differential')),
+                 ('dantrolen', L('Dantrolen', 'Dantrolene')), ('sogutma', L('Soğutma', 'Cooling')), ('komplikasyon', L('K⁺, asidoz, aritmi', 'K⁺, acidosis, arrhythmia')),
+                 ('ybu', L('YBÜ ve nüks', 'ICU and recrudescence')), ('sevk', L('Sevk ve bildirim', 'Referral and reporting')),
+                 ('hazirlik', L('Yatkın hasta', 'Susceptible patient')), ('farklar', L('Kılavuz farkları', 'Differences')), ('kaynaklar', L('Kaynaklar', 'References'))]
+    toc = ''.join(f'<a class="sss-chip" href="#{i}"><span>{E(t_)}</span></a>' for i, t_ in toc_items)
+
+    # Akış kutuları: (renk sınıfı, zaman etiketi, başlık, maddeler)
+    flow = [
+        ('f-red', L('0. dakika', 'Minute 0'), L('Şüphelen ve kriz ilan et', 'Suspect and declare a crisis'), [
+            L('Açıklanamayan ETCO₂ artışı (dakika ventilasyonu artırılmasına rağmen), açıklanamayan taşikardi, masseter spazmı / jeneralize rijidite, hızlı ısı artışı.', 'Unexplained rise in ETCO₂ (despite increased minute ventilation), unexplained tachycardia, masseter spasm / generalised rigidity, rapid temperature rise.') + c('emhg2024', 'jsa2025'),
+            L('Yardım çağırın, “MH acil durumu” ilan edin, dantrolen ve MH arabasını isteyin; cerrahı bilgilendirin, işlemi en kısa sürede bitirmesini/durdurmasını isteyin.', 'Call for help, declare an “MH emergency”, ask for dantrolene and the MH cart; inform the surgeon and ask them to finish or stop the procedure as soon as possible.') + c('mhaus', 'jsa2025'),
+            L('Kesin tanıyı beklemeyin: yeterli dozda dantrolenle hemen başlayın.', 'Do not wait for a definitive diagnosis: start promptly with an adequate dose of dantrolene.') + c('jsa2025')]),
+        ('f-red', L('Hemen', 'Immediately'), L('Tetikleyicileri kes, oksijenle yıka', 'Stop triggers, wash out with oxygen'), [
+            L('Tüm volatil ajanları ve süksinilkolini kesin; gerekiyorsa anesteziye TİVA ve nondepolarizan kas gevşetici ile devam edin.', 'Stop all volatile agents and succinylcholine; if needed, continue anaesthesia with TIVA and a non-depolarising neuromuscular blocker.') + c('emhg2024', 'mhaus', 'jsa2025'),
+            L('%100 O₂ ile yüksek akımda (≥10 L/dk) hiperventile edin (JSA: dakika ventilasyonunu en az iki katına çıkarın).', 'Hyperventilate with 100% O₂ at high flow (≥10 L/min) (JSA: at least double the minute ventilation).') + c('emhg2024', 'mhaus', 'jsa2025'),
+            L('Vaporizatörü çıkarın; varsa inspiratuvar ve ekspiratuvar kollara aktif kömür filtresi takın (MHAUS: filtreleri saatte bir değiştirin). Devreyi değiştirmek zorunlu değildir ve zaman/ek personel gerektirir.', 'Remove the vaporiser; if available, place activated charcoal filters on the inspiratory and expiratory limbs (MHAUS: change them hourly). Changing the circuit is not mandatory and costs time and staff.') + c('emhg2024', 'mhaus', 'jsa2025')]),
+        ('f-teal', L('İlk dakikalar', 'First minutes'), L('Dantrolen ver, 10 dakikada bir değerlendir', 'Give dantrolene, reassess every 10 minutes'), [
+            L('Dantrolen 2–2,5 mg/kg IV (gerçek vücut ağırlığına göre; EMHG: doz başına en fazla 300 mg), geniş lümenli damar yolundan hızla.', 'Dantrolene 2–2.5 mg/kg IV (by actual body weight; EMHG: maximum 300 mg per dose), rapidly through a large-bore line.') + c('emhg2024', 'mhaus', 'emhg2020'),
+            L('Hedefe ulaşılana kadar 10 dakikada bir tekrarlayın (EMHG hedefi: normal dakika ventilasyonunda PaCO₂ &lt;6 kPa ve düşen santral ısı).', 'Repeat every 10 minutes until the target is reached (EMHG target: PaCO₂ &lt;6 kPa at normal minute ventilation and falling core temperature).') + c('emhg2024'),
+            L('Toplam 10 mg/kg aşılabilir; yüksek dozlara yanıt yoksa tanıyı yeniden gözden geçirin.', 'The total of 10 mg/kg may be exceeded; if large doses do not work, reconsider the diagnosis.') + c('emhg2024', 'mhaus')]),
+        ('f-sky', L('Eşzamanlı', 'In parallel'), L('Soğut, izle, örnek al', 'Cool, monitor, sample'), [
+            L('Soğutma: soğuk kristaloid (EMHG: 4–8 °C, 2–3 L IV) ve yüzeyel soğutma; santral ısı 38,5 °C’nin (EMHG) / 38 °C’nin (MHAUS, JSA) altına inince bırakın.', 'Cooling: cold crystalloid (EMHG: 4–8 °C, 2–3 L IV) and surface cooling; stop once core temperature is below 38.5 °C (EMHG) / 38 °C (MHAUS, JSA).') + c('emhg2024', 'mhaus', 'jsa2025'),
+            L('Santral ısı, arter kanülü, idrar sondası, geniş damar yolları; santral venöz kateter düşünün.', 'Core temperature, arterial line, urinary catheter, wide-bore IV access; consider a central venous line.') + c('emhg2024'),
+            L('Sık aralıklarla kan gazı, K⁺, CK, miyoglobin, glukoz; böbrek, karaciğer ve koagülasyon (DİK) testleri.', 'Frequent blood gases, K⁺, CK, myoglobin, glucose; renal, hepatic and coagulation (DIC) tests.') + c('emhg2024', 'jsa2025')]),
+        ('f-amber', L('Gerektikçe', 'As needed'), L('Komplikasyonları tedavi et', 'Treat complications'), [
+            L('Hiperkalemi: kalsiyum, insülin + glukoz, bikarbonat; dirençli olguda β₂-agonist, diyaliz (MHAUS: ECMO).', 'Hyperkalaemia: calcium, insulin + glucose, bicarbonate; if refractory, β₂-agonist, dialysis (MHAUS: ECMO).') + c('emhg2024', 'mhaus'),
+            L('Asidoz: normokapniye ventile edin; pH &lt;7,2 ise bikarbonat (EMHG).', 'Acidosis: ventilate to normocapnia; bicarbonate if pH &lt;7.2 (EMHG).') + c('emhg2024'),
+            L('Aritmi: amiodaron / magnezyum; süren taşikardide beta bloker. Kalsiyum kanal blokeri vermeyin.', 'Arrhythmia: amiodarone / magnesium; beta blocker for persistent tachycardia. Do not give calcium channel blockers.') + c('emhg2024', 'mhaus', 'jsa2025'),
+            L('İdrar çıkışı &gt;1 mL/kg/sa; miyoglobinüride idrar alkalinizasyonu; kompartman sendromunu kontrol edin.', 'Urine output &gt;1 mL/kg/h; alkalinise urine for myoglobinuria; check for compartment syndrome.') + c('mhaus', 'jsa2025', 'emhg2024')]),
+        ('f-violet', L('Stabil olunca', 'Once stable'), L('Yoğun bakım, nüks izlemi, sevk', 'ICU, watch for recrudescence, refer'), [
+            L('En az 24 saat yoğun bakım/derlenme ünitesinde izleyin; nüks olursa 10 dakikada bir 2–2,5 mg/kg dantrolene dönün.', 'Monitor for at least 24 hours in critical care or a recovery unit; if signs recur, go back to dantrolene 2–2.5 mg/kg every 10 minutes.') + c('emhg2024', 'mhaus2'),
+            L('MHAUS: dantrolen 1 mg/kg IV 4–6 saatte bir, en az 24 saat.', 'MHAUS: dantrolene 1 mg/kg IV every 4–6 hours for at least 24 hours.') + c('mhaus2'),
+            L('Hastayı ve ailesini bilgilendirin; tanı doğrulaması için bir MH merkezine/laboratuvarına sevk edin; olayı bildirin.', 'Inform the patient and family; refer to an MH unit/laboratory for confirmation; report the event.') + c('emhg2024', 'mhaus2')]),
+    ]
+    flow_html = '<ol class="mh-flow">' + ''.join(
+        f'<li class="{cls}"><span class="fl-when">{when}</span><b class="fl-t">{t_}</b>{ul(items)}</li>' for cls, when, t_, items in flow) + '</ol>'
+
+    sign_tbl = table(L('Malign hipertermi bulguları', 'Signs of malignant hyperthermia'),
+        (L('Evre', 'Stage'), L('Bulgular', 'Signs'), L('Kaynak', 'Source')),
+        [(L('Erken', 'Early'), L('ETCO₂ artışı, O₂ tüketiminde artış, mikst metabolik ve respiratuvar asidoz, terleme ve alacalı cilt, uygunsuz taşikardi, aritmiler, değişken kan basıncı, süksinilkolin sonrası masseter spazmı, jeneralize rijidite', 'Raised ETCO₂, increased O₂ consumption, mixed metabolic and respiratory acidosis, sweating and mottled skin, inappropriate tachycardia, arrhythmias, unstable blood pressure, masseter spasm after succinylcholine, generalised rigidity'), 'EMHG 2024' + c('emhg2024')),
+         (L('Geç', 'Late'), L('Hiperkalemi, hızlı ısı artışı, çok yüksek CK ve miyoglobin, koyu (kola renkli) idrar, ciddi aritmi veya kardiyak arrest, DİK', 'Hyperkalaemia, rapid temperature rise, very high CK and myoglobin, dark (cola-coloured) urine, severe arrhythmia or cardiac arrest, DIC'), 'EMHG 2024' + c('emhg2024')),
+         (L('Sayısal ipuçları', 'Numeric clues'), L('ETCO₂ &gt;55 mmHg, 15 dakikada ≥0,5 °C ısı artışı, ≥38,8 °C, baz açığı ≤ −8', 'ETCO₂ &gt;55 mmHg, temperature rise ≥0.5 °C in 15 min, ≥38.8 °C, base excess ≤ −8'), 'JSA 2025' + c('jsa2025'))])
+
+    dd_list = ul([L('Yetersiz anestezi / analjezi', 'Inadequate anaesthesia / analgesia'), L('Sepsis', 'Sepsis'),
+                  L('Ventilasyon veya anestezi cihazı arızası', 'Ventilation or anaesthetic machine fault'), L('Anafilaksi', 'Anaphylaxis'),
+                  L('Feokromositoma', 'Phaeochromocytoma'), L('Tiroid krizi', 'Thyroid crisis'), L('Serotonin sendromu', 'Serotonin syndrome')])
+
+    dan_tbl = table(L('Dantrolen dozlarının kılavuzlara göre karşılaştırması', 'Dantrolene doses compared by guideline'),
+        (L('Dantrolen', 'Dantrolene'), 'EMHG 2024' + c('emhg2024'), 'MHAUS' + c('mhaus', 'mhaus2'), 'JSA 2025' + c('jsa2025')),
+        [(L('Başlangıç', 'Initial'), L('2–2,5 mg/kg IV, gerçek ağırlık; doz başına en fazla 300 mg', '2–2.5 mg/kg IV, actual body weight; max 300 mg per dose'),
+          L('2,5 mg/kg IV, hızla, geniş lümenli yoldan', '2.5 mg/kg IV, rapidly, through a large-bore line'),
+          L('En az 1 mg/kg, tercihen 2 mg/kg (gerçek ağırlık), ~10 dakikada', 'At least 1 mg/kg, preferably 2 mg/kg (actual weight), over ~10 min')),
+         (L('Tekrar', 'Repeat'), L('10 dakikada bir', 'Every 10 min'), L('Yanıt alınana kadar gerektikçe', 'As often as needed until response'), L('Gerektikçe; 10 dakikada bir değerlendirme', 'As needed; reassess every 10 min')),
+         (L('Yanıt / hedef', 'Response / target'), L('Normal dakika ventilasyonunda PaCO₂ &lt;6 kPa ve düşen santral ısı', 'PaCO₂ &lt;6 kPa at normal minute ventilation and falling core temperature'),
+          L('ETCO₂ düşmesi, rijiditenin azalması ve/veya kalp hızının düşmesi', 'Falling ETCO₂, decreasing rigidity and/or falling heart rate'),
+          L('ETCO₂ ve santral ısının düşmesi, rijiditenin düzelmesi', 'Falling ETCO₂ and core temperature, improving rigidity')),
+         (L('Toplam doz', 'Total dose'), L('Erişkinde 1200 mg’a kadar gerekebilir; 10 mg/kg aşılabilir (tanıyı yeniden düşünün)', 'Up to 1,200 mg may be needed in an adult; 10 mg/kg may be exceeded (reconsider the diagnosis)'),
+          L('Süren kontraktür/rijiditede &gt;10 mg/kg gerekebilir', '&gt;10 mg/kg may be needed for persistent contracture/rigidity'),
+          L('Japon prospektüsü en fazla 7 mg/kg; Batı kılavuzları etkiliyse &gt;10 mg/kg', 'Japanese package insert max 7 mg/kg; Western guidelines &gt;10 mg/kg if effective')),
+         (L('Kriz sonrası', 'After the crisis'), L('Nüks olursa 10 dakikada bir 2–2,5 mg/kg', 'If signs recur, 2–2.5 mg/kg every 10 min'),
+          L('1 mg/kg IV 4–6 saatte bir, en az 24 saat', '1 mg/kg IV every 4–6 h for at least 24 h'),
+          L('Belirtilmemiş (en az 24 saat izlem)', 'Not stated (monitor for at least 24 h)'))])
+
+    k_tbl = table(L('Hiperkalemi, asidoz ve aritmi tedavisi', 'Treatment of hyperkalaemia, acidosis and arrhythmia'),
+        (L('Sorun', 'Problem'), L('Tedavi ve doz', 'Treatment and dose'), L('Kaynak', 'Source')),
+        [(L('Hiperkalemi<br><small>MHAUS: K⁺ &gt;5,9 mmol/L veya daha düşük K⁺ ile EKG değişikliği</small>', 'Hyperkalaemia<br><small>MHAUS: K⁺ &gt;5.9 mmol/L, or lower with ECG changes</small>'),
+          L('Kalsiyum klorür 10 mg/kg (en fazla 2000 mg) veya kalsiyum glukonat 10–50 mg/kg (en fazla 3000 mg)<br>'
+            'İnsülin + glukoz: erişkin 10 Ü kristalize (regüler) insülin IV + 50 mL %50 dekstroz; çocuk 0,1 Ü/kg insülin IV + 2 mL/kg %25 dekstroz; kan şekerini saatlik izleyin<br>'
+            'Sodyum bikarbonat 1–2 mEq/kg IV<br>Dirençli olguda β₂-agonist (salbutamol), diyaliz veya ECMO',
+            'Calcium chloride 10 mg/kg (max 2,000 mg) or calcium gluconate 10–50 mg/kg (max 3,000 mg)<br>'
+            'Insulin + glucose: adult 10 units regular insulin IV + 50 mL 50% dextrose; child 0.1 units/kg insulin IV + 2 mL/kg 25% dextrose; check glucose hourly<br>'
+            'Sodium bicarbonate 1–2 mEq/kg IV<br>If refractory, β₂-agonist (salbutamol), dialysis or ECMO'), 'MHAUS' + c('mhaus') + ', EMHG' + c('emhg2024')),
+         (L('Metabolik asidoz', 'Metabolic acidosis'), L('Normokapniye ventile edin. EMHG: pH &lt;7,2 ise sodyum bikarbonat (veya başka tampon). MHAUS: baz açığı −8’den kötüyse bikarbonat 1–2 mEq/kg.', 'Ventilate to normocapnia. EMHG: sodium bicarbonate (or another buffer) if pH &lt;7.2. MHAUS: bicarbonate 1–2 mEq/kg if base excess is worse than −8.'), 'EMHG' + c('emhg2024') + ', MHAUS' + c('mhaus')),
+         (L('Aritmi', 'Arrhythmia'), L('Amiodaron veya magnezyum; taşikardi sürerse beta bloker (propranolol, metoprolol, esmolol). Kalsiyum kanal blokerlerinden kaçının: dantrolenle birlikte hiperkalemi, derin hipotansiyon ve kardiyak arreste yol açabilir.', 'Amiodarone or magnesium; beta blocker (propranolol, metoprolol, esmolol) if tachycardia persists. Avoid calcium channel blockers: with dantrolene they may cause hyperkalaemia, profound hypotension and cardiac arrest.'), 'EMHG' + c('emhg2024') + ', MHAUS' + c('mhaus') + ', JSA' + c('jsa2025')),
+         (L('Miyoglobinüri / böbrek', 'Myoglobinuria / kidney'), L('İdrar çıkışı &gt;1 mL/kg/sa (kriz sırasında; JSA: gerekirse furosemid); CK veya K⁺ yükseliyorsa bikarbonatla idrar alkalinizasyonu. Kriz sonrası MHAUS hedefi &gt;2 mL/kg/sa.', 'Urine output &gt;1 mL/kg/h (during the crisis; JSA: furosemide if needed); alkalinise urine with bicarbonate if CK or K⁺ rises. MHAUS target after the crisis &gt;2 mL/kg/h.'), 'MHAUS' + c('mhaus', 'mhaus2') + ', JSA' + c('jsa2025'))])
+
+    refs = ''.join(
+        f'<li id="k{i + 1}"><span class="n">{i + 1}</span><span>{E(_lt(cit))}<br>'
+        f'<a class="verify" href="{url}" target="_blank" rel="noopener noreferrer">{"DOI: " + url.split("doi.org/")[1] if "doi.org/" in url else L("Resmi sayfa", "Official page")}</a>'
+        f'{f" · <a class=\"verify\" href=\"https://pubmed.ncbi.nlm.nih.gov/{pm}/\" target=\"_blank\" rel=\"noopener noreferrer\">PMID: {pm}</a>" if pm else ""}'
+        + (f' · <a class="verify" href="{ex[2]}" target="_blank" rel="noopener noreferrer">{L(ex[0], ex[1])}</a>' if ex else '')
+        + '</span></li>'
+        for i, (k, cit, url, pm, ex) in enumerate(MH_REF))
+
+    body = f'''    <div class="callout danger" role="note"><strong>{L('Acil durum · klinik karar yerine geçmez', 'Emergency · does not replace clinical judgement')}</strong>{L('Bu sayfa eğitim ve hızlı başvuru amaçlıdır; kurumunuzun MH protokolünün, resmi kriz kartlarının, ilaç prospektüsünün ve hekimin klinik değerlendirmesinin yerine geçmez. Dozları kullanmadan önce kaynağın güncel sürümünden kontrol edin.', 'This page is for education and quick reference; it does not replace your institution’s MH protocol, the official crisis cards, the product information or the clinician’s judgement. Check doses against the current version of each source before use.')}</div>
+    <nav class="sss-toc last-toc" aria-label="{L('Bu sayfada', 'On this page')}">{toc}</nav>
+    <div class="card prose last mh">
+      <h2 id="algoritma">{L('Kriz algoritması', 'Crisis algorithm')}</h2>
+      <p class="muted small">{L('Adımlar sırayla başlar ama çoğu eşzamanlı yürütülür; görevleri ekip üyelerine dağıtın.', 'Steps start in order but most run in parallel; delegate tasks to team members.')}</p>
+      {flow_html}
+
+      <h2 id="tani">{L('Tanı: tetikleyiciler ve bulgular', 'Recognition: triggers and signs')}</h2>
+      {ul([
+        L('Tetikleyiciler: tüm volatil anestezikler (sevofluran, desfluran, izofluran vb.) ve süksinilkolin. Özgül bir klinik bulgu yoktur; erken tanınıp hızla tedavi edilmezse ölümcül olabilir.', 'Triggers: all volatile anaesthetics (sevoflurane, desflurane, isoflurane, etc.) and succinylcholine. There is no specific clinical feature; it may be fatal unless recognised early and treated promptly.') + c('emhg2024', 'aoa2020'),
+        L('Sedatifler, opioidler ve intravenöz anestezikler güvenli kabul edilir.', 'Sedatives, opioids and intravenous anaesthetics are considered safe.') + c('jsa2025'),
+        L('Kuzey Amerika kayıt verisinde (286 olay) en sık ilk bulgular hiperkarbi, sinüs taşikardisi veya masseter spazmıdır; olguların %63,5’inde ısı anormalliği ilk üç bulgudan biridir. Hastaların %78,6’sında hem kas bulguları hem respiratuvar asidoz varken metabolik asidoz yalnızca %26’sında görülmüştür.', 'In North American registry data (286 events) the most frequent initial signs were hypercarbia, sinus tachycardia or masseter spasm; a temperature abnormality was among the first three signs in 63.5%. 78.6% had both muscular signs and respiratory acidosis, but only 26% had metabolic acidosis.') + c('larach2010'),
+        L('MH anestezi sonrasında da başlayabilir; JSA’ya göre olguların çoğunda belirtiler cerrahiden sonraki 40 dakika içinde ortaya çıkar.', 'MH can also start after anaesthesia; according to JSA most cases present within 40 minutes of surgery.') + c('jsa2025'),
+        L('Sıklık: 100.000 genel anestezide 0,18–3,9 olgu; genetik yatkınlık taşıyıcılığı yaklaşık 1/856–1/1075.', 'Incidence: 0.18–3.9 cases per 100,000 general anaesthetics; carriers of a causative variant about 1 in 856 to 1 in 1,075.') + c('jsa2025'),
+        L('Larach klinik derecelendirme ölçeği, bir olayın MH olma olasılığını geriye dönük sıralamak için kullanılır; akut tedaviyi geciktirmemelidir.', 'The Larach clinical grading scale ranks the likelihood that an event was MH, retrospectively; it must not delay acute treatment.') + c('larach1994'),
+      ])}
+      {sign_tbl}
+
+      <h2 id="ayirici">{L('Ayırıcı tanı', 'Differential diagnosis')}</h2>
+      <p>{L('EMHG 2024 kılavuzunun ayırıcı tanıda saydığı durumlar:', 'Conditions listed in the differential diagnosis of the EMHG 2024 guideline:')}{c('emhg2024')}</p>
+      {dd_list}
+
+      <h2 id="dantrolen">{L('Dantrolen', 'Dantrolene')}</h2>
+      <p>{L('Dantrolen iskelet kasında RYR1 üzerinden sarkoplazmik retikulumdan kalsiyum salınımını baskılar; MH’nin özgül tedavisidir.', 'Dantrolene suppresses calcium release from the sarcoplasmic reticulum via RYR1 in skeletal muscle; it is the specific treatment for MH.')}{c('jsa2025')}</p>
+      {dan_tbl}
+      {ul([
+        L('Hazırlama: 20 mg’lık dantrolen flakonu 60 mL steril (enjeksiyonluk) su ile, berraklaşana kadar çalkalanarak sulandırılır. Ryanodex 250 mg flakon 5 mL steril su ile sulandırılır.', 'Preparation: each 20 mg dantrolene vial is reconstituted with 60 mL sterile water for injection and shaken until clear. Ryanodex 250 mg vials are reconstituted with 5 mL sterile water.') + c('mhaus', 'jsa2025'),
+        L('Ağırlık esası: gerçek (aktüel) vücut ağırlığı.', 'Weight basis: actual body weight.') + c('emhg2020', 'emhg2024'),
+        L('Gecikme zararlıdır: kayıt verisinde komplikasyon olasılığı dantrolendeki her 30 dakikalık gecikmede 1,6 kat, maksimum ısıdaki her 2 °C artışta 2,9 kat artmıştır (komplikasyon oranı %34,8; medyan toplam dantrolen 5,9 mg/kg).', 'Delay harms: in registry data the likelihood of complications rose 1.6-fold per 30-minute delay in dantrolene and 2.9-fold per 2 °C increase in maximum temperature (complication rate 34.8%; median total dantrolene 5.9 mg/kg).') + c('larach2010'),
+        L('Stok: EMHG, volatil anestezik veya süksinilkolin kullanılan her yerde dantrolen bulunmasını; 36 flakonun hemen, 24 flakonun 1 saat içinde erişilebilir olmasını önerir. JSA belirli bir sayı vermez ve toplam 7 mg/kg’a yetecek miktarın sağlanmasını ister.', 'Stock: EMHG recommends dantrolene wherever volatile anaesthetics or succinylcholine are used, with 36 vials immediately available and a further 24 within 1 hour. JSA gives no fixed number and asks for enough for a total of 7 mg/kg.') + c('emhg2020', 'jsa2025'),
+      ])}
+
+      <h2 id="sogutma">{L('Soğutma', 'Cooling')}</h2>
+      {table(L('Soğutma önerileri', 'Cooling recommendations'),
+        (L('Soğutma', 'Cooling'), 'EMHG 2024' + c('emhg2024'), 'MHAUS' + c('mhaus'), 'JSA 2025' + c('jsa2025')),
+        [(L('Ne zaman', 'When'), L('Kriz tedavisinin parçası olarak', 'As part of crisis treatment'), L('Santral ısı &gt;39 °C ise veya hızla yükseliyorsa daha düşükte', 'If core temperature &gt;39 °C, or lower if rising rapidly'), L('Kriz tedavisinin parçası olarak', 'As part of crisis treatment')),
+         (L('Yöntem', 'Method'), L('Soğuk (4–8 °C) kristaloid 2000–3000 mL IV; yüzeyel veya diğer soğutma cihazları', 'Chilled (4–8 °C) crystalloid 2,000–3,000 mL IV; surface or other cooling devices'), L('Yöntem belirtilmemiş', 'Method not specified'), L('Soğuk serum fizyolojik IV (en fazla 50–60 mL/kg); oda ısısını düşürme, oda ısısında hava akımıyla yüzeyel soğutma', 'Chilled normal saline IV (max 50–60 mL/kg); lower room temperature, surface cooling with room-temperature airflow')),
+         (L('Bırakma', 'Stop'), L('&lt;38,5 °C', '&lt;38.5 °C'), L('&lt;38 °C', '&lt;38 °C'), L('&lt;38 °C', '&lt;38 °C'))])}
+
+      <h2 id="komplikasyon">{L('Hiperkalemi, asidoz, aritmi ve böbrek', 'Hyperkalaemia, acidosis, arrhythmia and kidney')}</h2>
+      {k_tbl}
+
+      <h2 id="ybu">{L('Yoğun bakım izlemi ve nüks', 'ICU monitoring and recrudescence')}</h2>
+      {ul([
+        L('En az 24 saat yoğun bakım veya derlenme ünitesinde izlem (EMHG); MHAUS, MH bulguları geçtikten sonra en az 24 saat sürekli değerlendirme önerir.', 'Monitor for at least 24 hours in critical care or a recovery unit (EMHG); MHAUS advises continuous evaluation for at least 24 hours after signs of MH have resolved.') + c('emhg2024', 'mhaus2'),
+        L('Stabilite ölçütleri: ETCO₂ düşüyor veya normal, kalp hızı stabil/azalıyor ve tehlikeli aritmi yok, hipertermi geriliyor, varsa jeneralize rijidite düzelmiş.', 'Signs of stability: ETCO₂ falling or normal, heart rate stable or falling with no ominous arrhythmia, hyperthermia resolving, generalised rigidity (if present) resolved.') + c('mhaus'),
+        L('Laboratuvar (MHAUS): kan pH’ı, laktat, K⁺ ve CK (düşene dek) 8 saatte bir; koagülasyon başlangıçta ve kanama bulgusunda; miyoglobinüri olduysa kreatinin en az 24 saatte bir.', 'Laboratory (MHAUS): blood pH, lactate, K⁺ and CK (until decreasing) every 8 hours; coagulation at baseline and if there is bleeding; creatinine at least every 24 hours if myoglobinuria occurred.') + c('mhaus2'),
+        L('Dantrolen kesme (MHAUS): 24 saat metabolik stabilite, santral ısı &lt;38 °C, CK düşüyor, miyoglobinüri yok ve rijidite düzelmişse kesilebilir veya aralık 8–12 saate uzatılabilir.', 'Stopping dantrolene (MHAUS): may be stopped, or the interval extended to 8–12 hours, once there has been 24 hours of metabolic stability, core temperature &lt;38 °C, falling CK, no ongoing myoglobinuria and resolved rigidity.') + c('mhaus2'),
+        L('Nüks (rekrudesans): kayıt verisinde 308 hastanın %20’sinde, ilk reaksiyondan ortalama 13 saat sonra; kaslı vücut yapısı, ısı artışı ve indüksiyondan reaksiyona kadar geçen sürenin uzun olması riskle ilişkili. MHAUS olayların %25’inde nüks bildirir ve nüksün ölümcül olabileceğini vurgular.', 'Recrudescence: 20% of 308 patients in registry data, a mean of 13 hours after the initial reaction; muscular body type, a temperature increase and a longer time from induction to reaction were associated with risk. MHAUS reports relapse in 25% of MH events and stresses that it can be fatal.') + c('burkman2007', 'mhaus2'),
+        L('Kompartman sendromunu ve DİK’i izleyin.', 'Watch for compartment syndrome and DIC.') + c('emhg2024', 'jsa2025'),
+      ])}
+
+      <h2 id="sevk">{L('Sevk, test, bildirim ve aile', 'Referral, testing, reporting and family')}</h2>
+      {ul([
+        L('Olguyu bir MH merkezi ile görüşün ve şüpheli hastayı tanı doğrulaması için MH laboratuvarına sevk edin.', 'Discuss the case with an MH investigation unit and refer the suspected patient to an MH laboratory for confirmation.') + c('emhg2024'),
+        L('Tanı yöntemleri: kas biyopsisinde in vitro kontraktür testi (IVCT) / kafein-halotan kontraktür testi (CHCT) ve genetik test (RYR1, CACNA1S). Genetik testle yatkınlık olguların yaklaşık %50–70’inde gösterilebilir; negatif sonuç MH’yi dışlamaz.', 'Diagnostic methods: in vitro contracture test (IVCT) / caffeine–halothane contracture test (CHCT) on muscle biopsy, and genetic testing (RYR1, CACNA1S). Susceptibility is detected in about 50–70%; a negative result does not exclude MH.') + c('jsa2025'),
+        L('Aileyi bilgilendirin; kan akrabalarını teste yönlendirin. Kan akrabasında MH veya MH yatkınlığı saptanan kişi MH’ye yatkın kabul edilir.', 'Inform the family and refer blood relatives for testing. A person whose blood relative has MH or MH susceptibility is treated as MH susceptible.') + c('jsa2025', 'mhaus2'),
+        L('Bildirim: kurum içi olay bildirimi. ABD’de MHAUS kayıt sistemine AMRA formu ile bildirim yapılır.', 'Reporting: institutional incident reporting. In the USA, events are reported to the MHAUS registry on the AMRA form.') + c('mhaus2'),
+        L('MHAUS MH danışma hattı: ABD içinden 1-800-644-9737, ABD dışından 001-209-417-3722. Bu sayfa hazırlanırken Türkiye için doğrulanabilen ulusal bir MH danışma hattı bulunamadı.', 'MHAUS MH hotline: from the USA 1-800-644-9737, from outside the USA 001-209-417-3722. No verifiable national MH hotline for Türkiye was found when this page was prepared.') + c('mhaus'),
+      ])}
+
+      <h2 id="hazirlik">{L('MH’ye yatkın veya şüpheli hastanın anestezisi', 'Anaesthesia for an MH-susceptible or suspected patient')}</h2>
+      {ul([
+        L('En önemli öneri tetikleyicisiz anestezidir. Profilaktik dantrolen önerilmez (kas güçsüzlüğü ve bulantı); preoperatif yönetim, intraoperatif izlem ve derlenme MH yatkınlığı nedeniyle değişmez; hasta günübirlik cerrahide anestezi alabilir.', 'The key recommendation is trigger-free anaesthesia. Prophylactic dantrolene is not recommended (muscle weakness and nausea); preoperative management, intraoperative monitoring and PACU care are unchanged by MH susceptibility; patients may be anaesthetised as day cases.') + c('emhg2021', 'gupta2021'),
+        L('Güvenli seçenekler: rejyonel/lokal anestezi (tüm lokal anestezikler), TİVA; gerekirse roküronyum veya veküronyum ve geri döndürmede sugammadeks.', 'Safe options: regional/local anaesthesia (any local anaesthetic), TIVA; rocuronium or vecuronium if neuromuscular block is needed, with sugammadex for reversal.') + c('gupta2021', 'jsa2025'),
+        L('Anestezi makinesi: vaporizatörü çıkarın, devreyi, balonu ve CO₂ absorbanını yenileyin, yüksek akımla yıkayın. 10 L/dk taze gazla &lt;5 ppm’e inme süresi modele göre yaklaşık 5–104 dakikadır (yeni modellerde 60–100 dk). Akımı düşürmeyin veya beklemeye almayın (geri tepme).', 'Anaesthetic machine: remove the vaporiser, replace the circuit, bag and CO₂ absorbent, flush at high flow. Time to &lt;5 ppm at 10 L/min fresh gas varies by model from about 5 to 104 minutes (60–100 min in newer models). Do not reduce flow or put the machine on standby (rebound).') + c('gupta2021', 'jsa2025'),
+        L('Aktif kömür filtreleri ajan konsantrasyonunu 3 dakika içinde &lt;5 ppm’e indirir; &gt;1 L/dk taze gaz akımıyla en az 24 saat &lt;5 ppm’de tutar. Pratik öneri: 3 L/dk akım ve 12 saat sonra filtre değişimi.', 'Activated charcoal filters reduce agent concentration to &lt;5 ppm within 3 minutes and keep it there for at least 24 hours with fresh gas flow &gt;1 L/min. Practical advice: 3 L/min and change the filters after 12 hours.') + c('gupta2021'),
+        L('Sürekli ETCO₂ ve santral ısı izlemi yapın; tetikleyici kullanılmadan da MH bildirilmiştir (477 olgunun 7’si).', 'Monitor ETCO₂ and core temperature continuously; MH has been reported without triggering agents (7 of 477 cases).') + c('jsa2025'),
+      ])}
+
+      <h2 id="farklar">{L('Kılavuzlar arasındaki farklar', 'Differences between guidelines')}</h2>
+      {ul([
+        L('<b>Başlangıç dantrolen dozu:</b> EMHG 2–2,5 mg/kg (doz başına en fazla 300 mg), MHAUS 2,5 mg/kg. JSA 2025 Japon prospektüsüne uyarak en az 1 mg/kg, tercihen 2 mg/kg önerir ve uluslararası standartlara göre daha yüksek başlangıç dozunu benimsediğini belirtir.', '<b>Initial dantrolene dose:</b> EMHG 2–2.5 mg/kg (max 300 mg per dose), MHAUS 2.5 mg/kg. JSA 2025 follows the Japanese package insert with at least 1 mg/kg, preferably 2 mg/kg, and states that it moved to a higher initial dose in line with international standards.') + c('emhg2024', 'mhaus', 'jsa2025'),
+        L('<b>Soğutmayı bırakma:</b> EMHG &lt;38,5 °C; MHAUS ve JSA &lt;38 °C.', '<b>Stopping cooling:</b> EMHG &lt;38.5 °C; MHAUS and JSA &lt;38 °C.') + c('emhg2024', 'mhaus', 'jsa2025'),
+        L('<b>Kriz sonrası dantrolen:</b> MHAUS düzenli idame (1 mg/kg 4–6 saatte bir, ≥24 saat) önerir; EMHG 2024 metni idame dozu vermez, nüks olursa yeniden 2–2,5 mg/kg önerir.', '<b>Dantrolene after the crisis:</b> MHAUS advises regular maintenance (1 mg/kg every 4–6 h for ≥24 h); the EMHG 2024 text gives no maintenance dose and advises 2–2.5 mg/kg again if signs recur.') + c('mhaus2', 'emhg2024'),
+        L('<b>Dantrolen stoku:</b> EMHG sabit sayı verir (36 + 24 flakon); JSA kurumlara esneklik tanır.', '<b>Dantrolene stock:</b> EMHG gives a fixed number (36 + 24 vials); JSA leaves it to each institution.') + c('emhg2020', 'jsa2025'),
+        L('<b>Nüks oranı:</b> kayıt analizi %20, MHAUS sayfası %25.', '<b>Recrudescence rate:</b> 20% in the registry analysis, 25% on the MHAUS page.') + c('burkman2007', 'mhaus2'),
+        L('<b>Association of Anaesthetists 2020:</b> kriz yönetimi, kriz sonrası bakım, danışmanlık ve sevki kapsayan güncel İngiliz kılavuzudur; tam metni bu sayfa hazırlanırken incelenemediği için dozları ayrıca listelenmemiştir.', '<b>Association of Anaesthetists 2020:</b> the current UK guideline covering crisis management, post-crisis care, counselling and referral; its full text could not be reviewed when this page was prepared, so its doses are not listed separately.') + c('aoa2020'),
+      ])}
+
+      <h2 id="kaynaklar">{L('Kaynaklar', 'References')}</h2>
+      <ol class="ref-list">{refs}</ol>
+      <p class="muted small">{L('Son güncelleme', 'Last updated')}: {MH_TARIH[1 if LANG == 'en' else 0]}. {L('Kılavuzlar güncellendikçe bu sayfa yenilenir; kullanmadan önce kaynağın güncel sürümünü kontrol edin.', 'This page is revised as guidelines are updated; check the current version of each source before use.')}</p>
+      <p class="last-links"><a class="btn btn-ghost" href="../last-protokolu/">{L('LAST Protokolü', 'LAST Protocol')}{icon("arrow-right")}</a> <a class="btn btn-ghost" href="../">{L('Tüm kılavuzlar', 'All guidelines')}{icon("arrow-right")}</a></p>
+    </div>'''
+    return head(f'{title} — Anestezim', lead, root, 'kilavuzlar/malign-hipertermi/') + nav(root, 'kilavuzlar') + f'''
 <main id="icerik">
 <header class="page-hero anes">
   <div class="mesh" aria-hidden="true"></div>
@@ -1909,6 +2156,11 @@ def kilavuz_page():
                f'<span class="g-ic">{icon("heart-pulse")}<small>{L("Sayfa", "Page")}</small></span>'
                f'<span class="g-tx"><b>{L("ERC 2025 Erişkin İleri Yaşam Desteği", "ERC 2025 Adult Advanced Life Support")}</b><small>European Resuscitation Council · Resuscitation 2025</small>'
                f'<span>{L("ALS algoritması, arrestte ilaç dozları, geri döndürülebilir nedenler (4H–4T), defibrilasyon, havayolu, periarrest taşiaritmi ve bradikardi; tablolarla Türkçe özet.", "ALS algorithm, drug doses in cardiac arrest, reversible causes (4 Hs and 4 Ts), defibrillation, airway, peri-arrest tachyarrhythmia and bradycardia; summarised in tables.")}</span></span>'
+               f'{icon("arrow-right", "ic go")}</a>'
+               f'<a class="guide" href="malign-hipertermi/" data-q="{L("Malign hipertermi MH kriz algoritma dantrolen EMHG MHAUS JSA hiperkalemi soğutma", "Malignant hyperthermia MH crisis algorithm dantrolene EMHG MHAUS JSA hyperkalaemia cooling")}">'
+               f'<span class="g-ic">{icon("thermometer")}<small>{L("Sayfa", "Page")}</small></span>'
+               f'<span class="g-tx"><b>{L("Malign Hipertermi", "Malignant Hyperthermia")}</b><small>EMHG 2024 · MHAUS · JSA 2025</small>'
+               f'<span>{L("Malign hipertermi krizinde adım adım algoritma: tanı ve ayırıcı tanı, dantrolen dozları, soğutma, hiperkalemi, asidoz ve aritmi tedavisi, yoğun bakım izlemi, nüks ve sevk.", "Step-by-step algorithm for a malignant hyperthermia crisis: recognition and differential diagnosis, dantrolene doses, cooling, hyperkalaemia, acidosis and arrhythmia treatment, ICU monitoring, recrudescence and referral.")}</span></span>'
                f'{icon("arrow-right", "ic go")}</a></div></div>')
         body = note + flt + alg + ''.join(f'<div class="g-group"><h2>{E(KONU_EN.get(kn, kn) if LANG == "en" else kn)}</h2><div class="guides">{"".join(card(k) for k in KILAVUZLAR if k.get("konu", "Diğer") == kn)}</div></div>' for kn in konular) + empty
     else:
@@ -2285,6 +2537,9 @@ def search_json():
     pages.append(dict(t=L('ERC 2025 Erişkin İleri Yaşam Desteği', 'ERC 2025 Adult Advanced Life Support'), s=L('Kılavuzlar ve Algoritmalar · ALS algoritması, ilaç dozları, taşiaritmi ve bradikardi', 'Guidelines and Algorithms · ALS algorithm, drug doses, tachyarrhythmia and bradycardia'),
                       k='erc 2025 als ileri yasam destegi iyd kardiyak arrest kardiyopulmoner resusitasyon kpr cpr algoritma defibrilasyon sok vf vt nea asistoli adrenalin amiodaron lidokain 4h 4t geri dondurulebilir nedenler rosc tasikardi tasiaritmi bradikardi atropin adenozin kardiyoversiyon advanced life support cardiac arrest resuscitation algorithm defibrillation adrenaline amiodarone reversible causes tachycardia bradycardia',
                       c=L('Algoritma', 'Algorithm'), sec=L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), u='kilavuzlar/erc-2025-als/', col='#D42A4E', soft='#FFE6EC', ic=icon('heart-pulse'), featured=False))
+    pages.append(dict(t=L('Malign Hipertermi', 'Malignant Hyperthermia'), s=L('Kılavuzlar ve Algoritmalar · EMHG 2024, MHAUS, JSA 2025 karşılaştırmalı', 'Guidelines and Algorithms · EMHG 2024, MHAUS, JSA 2025 compared'),
+                      k='malign hipertermi mh kriz algoritma dantrolen dantrium ryanodex volatil suksinilkolin süksinilkolin hiperkalemi soğutma sogutma rijidite masseter emhg mhaus jsa malignant hyperthermia crisis algorithm dantrolene succinylcholine hyperkalaemia hyperkalemia cooling rigidity',
+                      c=L('Algoritma', 'Algorithm'), sec=L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), u='kilavuzlar/malign-hipertermi/', col='#D42A4E', soft='#FFE6EC', ic=icon('thermometer'), featured=False))
     for k in map(kilavuz_l, KILAVUZLAR):
         pages.append(dict(
             t=k['baslik'],
@@ -2403,6 +2658,7 @@ def build(lang):
     out['rejyonel/last-protokolu/index.html'] = last_page()
     out['kilavuzlar/last-protokolu/index.html'] = last_kilavuz_page()
     out['kilavuzlar/erc-2025-als/index.html'] = als_kilavuz_page()
+    out['kilavuzlar/malign-hipertermi/index.html'] = mh_kilavuz_page()
     return out
 
 if __name__ == '__main__':
