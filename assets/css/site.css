@@ -680,3 +680,41 @@ html:not(.js) .hb:hover > .fly,.hb.hov > .fly,.hb:focus-within > .fly{display:bl
 .nav #menu > li > a{white-space:nowrap}
 @media (min-width:1081px) and (max-width:1320px){.nav #menu > li > a{padding:9px 10px}}
 @media (min-width:1081px) and (max-width:1200px){.search-btn kbd{display:none}.nav #menu > li > a{padding:9px 8px}}
+
+/* Kılavuzlar › LAST Protokolü (tools/build.py → last_kilavuz_page): bölüm çipleri, adımlar ve kılavuz karşılaştırma tablosu */
+.last-toc{margin:var(--s-4) 0}
+.last h2{scroll-margin-top:calc(var(--nav-h) + 16px)}
+.last h2:not(:first-child){margin-top:var(--s-6)}
+.last-steps{counter-reset:ls;list-style:none;padding:0 !important}
+.last-steps > li{counter-increment:ls;position:relative;padding:8px 0 8px 40px;margin:0}
+.last-steps > li::before{content:counter(ls);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--anes-soft);color:var(--anes-ink);font-weight:800;font-size:13px}
+.last sup.cite a{color:var(--anes-ink);text-decoration:none;font-weight:700}
+.last sup.cite a:hover{text-decoration:underline}
+.ref-list li:target{background:var(--anes-soft);border-radius:12px;outline:6px solid var(--anes-soft)}
+.cmp-wrap{overflow-x:auto;margin:var(--s-4) 0;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.cmp-wrap:focus-visible{outline:2.5px solid var(--anes-ink);outline-offset:2px}
+.cmp{border-collapse:collapse;width:100%;min-width:760px;font-size:var(--t-sm);line-height:1.5}
+.cmp th,.cmp td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.cmp thead th{background:var(--bg-tint);font-weight:800;color:var(--ink)}
+.cmp tbody th{font-weight:800;color:var(--anes-ink);white-space:nowrap}
+.cmp tbody tr:last-child > *{border-bottom:0}
+.last-links{display:flex;flex-wrap:wrap;gap:10px}
+/* Kılavuzlar açılır paneli: başlık bandında karo gri kalır, panel turkuaz */
+.hb.kil > .fly,.ndd.kil > .fly{--c:var(--anes-ink);--cs:var(--anes-soft)}
+.tool-page > .last,.tool-page > .last-toc{min-width:0}
+/* Üst menü 1081–1440 px: logo ile ilk başlık çakışmasın (Kılavuzlar açılır başlık olunca menü genişledi) */
+@media (min-width:1081px) and (max-width:1440px){.nav #menu > li > a{padding:9px 10px;gap:6px}.nav .container{gap:var(--s-3)}}
+@media (min-width:1081px) and (max-width:1240px){.nav #menu > li > a{padding:8px 7px;font-size:.84rem}}
+/* Telefonda karşılaştırma tablosu: her satır bir kart, her hücre kılavuz adıyla */
+@media (max-width:700px){
+  .cmp-wrap{overflow:visible;border:0;background:none}
+  .cmp{min-width:0}.cmp thead{display:none}
+  .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:auto}
+  .cmp tr{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:0 0 12px;overflow:hidden}
+  .cmp tbody th{background:var(--anes-soft);white-space:normal}
+  .cmp td{padding:8px 12px}
+  .cmp td::before{content:attr(data-label);display:block;font-size:12px;font-weight:800;color:var(--ink-3);letter-spacing:.02em;margin-bottom:2px}
+  .cmp tbody tr:last-child > *{border-bottom:1px solid var(--line)}.cmp tr > :last-child{border-bottom:0 !important}
+}
+@media (min-width:1081px){.nav .brand{flex-shrink:0}}
+@media (min-width:1081px) and (max-width:1320px){.nav .search-btn .lbl,.nav .search-btn kbd{display:none !important}.nav .brand{font-size:1.4rem}}

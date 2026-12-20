@@ -148,3 +148,5 @@ kbd[data-kbd][hidden]{display:none !important}
 .sx-menu > li > a{white-space:nowrap}
 @media (min-width:1081px) and (max-width:1320px){.sx-menu > li > a{padding:9px 10px}}
 @media (min-width:1081px) and (max-width:1200px){.sx-search kbd{display:none}.sx-menu > li > a{padding:9px 7px}}
+/* 1081–1240 px: Kılavuzlar açılır başlık olunca menü genişledi; arama düğmesi yalnız simge (tools/build.py → nav_dd) */
+@media (min-width:1081px) and (max-width:1240px){.sx-search .lbl,.sx-search kbd{display:none}.sx-search{width:44px;padding:0;justify-content:center}.sx-menu > li > a{padding-left:9px;padding-right:9px}.sx-brand{font-size:1.4rem}}
