@@ -585,11 +585,11 @@ footer.site button.cc-open:hover{color:#fff}
 
 
 /* ---------- Başlık bandı (tools/build.py → hbar) ----------
-   Sitedeki tüm başlıklar üst menünün altında eşit boyutlu karolar: masaüstünde 7 sütun × 2 satır,
+   Sitedeki tüm başlıklar üst menünün altında eşit boyutlu karolar: masaüstünde 5 sütun × 3 satır (15 karo, SSS dahil),
    tablette ortalanmış eşit karolar, telefonda 2 sütunlu ızgara. Paneli olan karo masaüstünde fareyle açılır
    (assets/js/site.js), dokunmatik/dar ekranda dokununca bandın altında tam genişlikte açılır. */
 .hbar{position:relative;z-index:50;background:color-mix(in srgb,var(--surface) 70%,transparent);border-bottom:1px solid var(--line)}
-.hbar ul{list-style:none;margin:0;padding:12px 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.hbar ul{list-style:none;margin:0;padding:12px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .hb{position:relative;min-width:0;--c:var(--anes-ink);--cs:var(--anes-soft)}
 .hb.icu{--c:var(--icu-ink);--cs:var(--icu-soft)}
 .hb.site{--c:var(--ink-2);--cs:var(--bg-tint)}
@@ -620,16 +620,15 @@ html:not(.js) .hb:hover > .fly,.hb.hov > .fly,.hb:focus-within > .fly{display:bl
   .hb > .fly{display:none !important}
   .hb.hov::after{display:none}
 }
-/* Dar masaüstü (karo ≈145px): ad tek kelimede sığsın diye ikon ve yazı biraz küçülür */
+/* Dar masaüstü: ikon ve yazı biraz küçülür */
 @media (max-width:1240px) and (min-width:1101px){
   .hb-t{gap:6px;padding:8px 16px 8px 7px;font-size:.76rem}
   .hb-t .sd{width:26px;height:26px;border-radius:8px}
   .hb-t .sd .ic{width:15px;height:15px}
 }
-/* Tablet: eşit genişlikte karolar, satırlar ortalı */
-@media (max-width:1100px){
-  .hbar ul{display:flex;flex-wrap:wrap;justify-content:center}
-  .hb{flex:0 0 164px}
+/* Tablet: 861-1100px'de 5 sütun kalır; dar tablette 3 sütun × 5 satır (15 karo, simetrik) */
+@media (max-width:860px){
+  .hbar ul{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 /* Telefon: 2 sütunlu ızgara, yatay kompakt karolar (7 satır × 2) */
 @media (max-width:600px){
@@ -638,6 +637,8 @@ html:not(.js) .hb:hover > .fly,.hb.hov > .fly,.hb:focus-within > .fly{display:bl
   .hb-t .sd{width:30px;height:30px;border-radius:9px}
   .hb-t .sd .ic{width:16px;height:16px}
   .hb-t:hover{transform:none}
+  /* tek sayıda karo: son karo iki sütunu kaplar, düzen simetrik kalır */
+  .hb:last-child:nth-child(odd){grid-column:1 / -1}
   .hbar + main .hero{padding-top:var(--s-5)}
   .hbar + main .page-hero{padding-top:14px}
 }

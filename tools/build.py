@@ -601,7 +601,9 @@ def hbar(root, current=None):
         lis.append(f'<li class="hb {sec["key"]}"><a class="hb-t" href="{main_href(sl, sec, root)}"{lab}{" aria-current=\"page\"" if on else ""}>'
                    f'<span class="sd">{icon(sec["icon"])}</span><span class="nm">{E(short or sec["title"])}</span>'
                    f'{icon("chevron-down", "ic hb-c") if f else ""}</a>{f}</li>')
-    for h, l, ic, k in ((f'{root}kilavuzlar/', L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), 'book-open', 'kilavuzlar'), (f'{home}#hakkinda', L('Hakkında', 'About'), 'user', None),
+    # SSS karosu (2026-12-20, Enes: ana sayfada SSS'ye giriş yoktu) → 15 karo: masaüstünde 5 sütun × 3 satır
+    for h, l, ic, k in ((f'{root}kilavuzlar/', L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), 'book-open', 'kilavuzlar'),
+                        (f'{root}sss/', L('Sık Sorulan Sorular', 'FAQ'), 'circle-help', 'sss'), (f'{home}#hakkinda', L('Hakkında', 'About'), 'user', None),
                         (f'{root}iletisim/', L('İletişim', 'Contact'), 'mail', 'iletisim')):
         kf = kil_fly(root) if k == 'kilavuzlar' else ''  # Kılavuzlar: LAST Protokolü alt sayfası açılır panelde
         lis.append(f'<li class="hb site{" kil" if kf else ""}"><a class="hb-t" href="{h}"{" aria-current=\"page\"" if k and k == current else ""}>'
