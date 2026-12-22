@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d041540af71491589e5d1371675e405"}'></script><!-- End Cloudflare Web Analytics -->
-<script>window.AA_BUILD = "71ff7d4955";</script>
+<script>window.AA_BUILD = "b9057caa7c";</script>
 <script>
 /* Sürüm denetimi: ana ekrana eklenen uygulama eski dosyaları önbellekten gösterebilir.
    version.json ile yüklü sürüm farklıysa sayfa bir kez yeni adresle yenilenir. */
@@ -46,14 +46,15 @@
 <script>try{if(localStorage.getItem('lang')==='tr')location.replace('/asistan/'+location.hash)}catch(e){}</script>
 <!-- alt:end -->
 <meta property="og:type" content="website"><meta property="og:site_name" content="Anestezim"><meta property="og:title" content="Anaesthesia Assistant — Dose Calculators and Clinical Scores"><meta property="og:description" content="Ameliyathane ve yoğun bakım için doz hesaplayıcıları ve klinik skorlar."><meta property="og:locale" content="tr_TR"><meta property="og:url" content="https://anestezim.com/asistan/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://anestezim.com/assets/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Anestezim.com">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#050D12">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Anestezim"><meta name="application-name" content="Anestezim">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/fonts.css">
 <style>
 /* Klinik monitör estetiği: koyu zemin, ince ölçüm ızgarası, deniz mavisi vurgu.
    Renkler iOS sürümündeki Theme.swift ile birebir aynıdır (açık / koyu). */
@@ -576,7 +577,6 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
 }
 @media (max-width: 360px) { .fields { grid-template-columns: minmax(0, 1fr); } .actions { grid-template-columns: 1fr; } }
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="/assets/css/palette.css">
 <link rel="stylesheet" href="/assets/css/asistan-site.css">
 <link rel="stylesheet" href="/assets/css/nav-dd.css">
@@ -586,6 +586,7 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
 <script src="/assets/js/consent.js" data-root="/en/" data-adsense-client="ca-pub-3884088250577166" defer></script>
 
 <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+<script src="/assets/js/lang.js"></script>
 <!-- anestezim.com site çerçevesi (yalnızca görünüm) -->
 <button class="sx-skip" type="button" onclick="document.getElementById('app').focus()">Skip to content</button>
 <nav class="sx-nav" aria-label="Main menu" data-open="false">
@@ -610,8 +611,8 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
       <li><a href="/en/#hakkinda">About</a></li>
       <li><a href="/en/iletisim/">Contact</a></li>
     </ul>
-    <!-- lang:start (tools/build.py) --><a class="sx-lang" href="/asistan/" hreflang="tr" lang="tr" data-lang-set="tr" aria-label="Türkçe" title="Türkçe">TR</a><!-- lang:end -->
-    <button class="sx-search" type="button" data-search-open aria-label="Search the site"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="lbl">Search</span><kbd data-kbd hidden>Ctrl K</kbd></button>
+    <!-- lang:start (tools/build.py) --><a class="sx-lang" href="/asistan/" hreflang="tr" lang="tr" data-lang-set="tr" aria-label="TR – Türkçe" title="Türkçe">TR</a><!-- lang:end -->
+    <button class="sx-search" type="button" data-search-open aria-label="Search the site"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="lbl">Search</span><kbd data-kbd aria-hidden="true" hidden>Ctrl K</kbd></button>
     <button class="sx-burger" type="button" aria-controls="sx-menu" aria-expanded="false" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </nav>
@@ -638,20 +639,19 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
 </footer>
 <script src="/assets/js/asistan-site.js" defer></script>
 <script src="/assets/js/nav-dd.js" defer></script>
-<script src="/assets/js/lang.js" defer></script>
 <script src="/assets/js/search.js" data-root="/en/" data-index="/assets/data/araclar-en.json" defer></script>
 
-<script src="/asistan/js/icons.js?v=71ff7d4955"></script>
-<script src="/asistan/js/core.js?v=71ff7d4955"></script>
-<script src="/asistan/js/data.js?v=71ff7d4955"></script>
-<script src="/asistan/js/engines.js?v=71ff7d4955"></script>
-<script src="/asistan/js/ui.js?v=71ff7d4955"></script>
-<script src="/asistan/js/firebase-config.js?v=71ff7d4955"></script>
-<script src="/asistan/js/account.js?v=71ff7d4955"></script>
-<script src="/asistan/js/screens-calc.js?v=71ff7d4955"></script>
-<script src="/asistan/js/screens-emergency.js?v=71ff7d4955"></script>
-<script src="/asistan/js/screens-neuromuscular.js?v=71ff7d4955"></script>
-<script src="/asistan/js/refs.js?v=71ff7d4955"></script>
-<script src="/asistan/js/airway-figures.js?v=71ff7d4955"></script>
-<script src="/asistan/js/app.js?v=71ff7d4955"></script>
+<script src="/asistan/js/icons.js?v=b9057caa7c"></script>
+<script src="/asistan/js/core.js?v=b9057caa7c"></script>
+<script src="/asistan/js/data.js?v=b9057caa7c"></script>
+<script src="/asistan/js/engines.js?v=b9057caa7c"></script>
+<script src="/asistan/js/ui.js?v=b9057caa7c"></script>
+<script src="/asistan/js/firebase-config.js?v=b9057caa7c"></script>
+<script src="/asistan/js/account.js?v=b9057caa7c"></script>
+<script src="/asistan/js/screens-calc.js?v=b9057caa7c"></script>
+<script src="/asistan/js/screens-emergency.js?v=b9057caa7c"></script>
+<script src="/asistan/js/screens-neuromuscular.js?v=b9057caa7c"></script>
+<script src="/asistan/js/refs.js?v=b9057caa7c"></script>
+<script src="/asistan/js/airway-figures.js?v=b9057caa7c"></script>
+<script src="/asistan/js/app.js?v=b9057caa7c"></script>
 </html>

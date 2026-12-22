@@ -95,7 +95,7 @@
   var alt=$('kp-alt'),ozet=document.querySelector('.kp-ozet');
   if('IntersectionObserver' in window&&alt&&ozet){
     var gor=false,icinde=false;
-    var upd=function(){alt.classList.toggle('show',icinde&&!gor)};
+    var upd=function(){var g=icinde&&!gor;alt.classList.toggle('show',g);alt.inert=!g};
     new IntersectionObserver(function(e){gor=e[0].isIntersecting;upd()}).observe(ozet);
     new IntersectionObserver(function(e){icinde=e[0].isIntersecting;upd()}).observe(root.querySelector('.kp-col'));
   }

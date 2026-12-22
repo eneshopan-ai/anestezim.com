@@ -1,5 +1,5 @@
 /* anestezim.com — çevrimdışı (offline) klinik erişim için hafif Service Worker */
-const CACHE = 'anestezim-v7';
+const CACHE = 'anestezim-v8';
 const CORE = [
   '/',
   '/kilavuzlar/',
@@ -10,6 +10,11 @@ const CORE = [
   '/kan-gazi/',
   '/anestezi-skorlari/',
   '/yogun-bakim-skorlari/',
+  '/assets/css/fonts.css',
+  '/assets/fonts/inter-latin.woff2',
+  '/assets/fonts/inter-latin-ext.woff2',
+  '/assets/fonts/plus-jakarta-sans-latin.woff2',
+  '/assets/fonts/plus-jakarta-sans-latin-ext.woff2',
   '/assets/css/tokens.css',
   '/assets/css/site.css',
   '/assets/css/palette.css',
@@ -44,8 +49,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
 
-  /* PDF ve görseller: önce önbellek, yoksa ağdan alıp önbelleğe ekle */
-  if (url.pathname.startsWith('/kilavuzlar/pdf/') || url.pathname.startsWith('/assets/img/')) {
+  /* PDF, görsel ve yazı tipleri: önce önbellek, yoksa ağdan alıp önbelleğe ekle */
+  if (url.pathname.startsWith('/kilavuzlar/pdf/') || url.pathname.startsWith('/assets/img/') || url.pathname.startsWith('/assets/fonts/')) {
     e.respondWith(
       caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
         if (res.ok) { const cl = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, cl)); }

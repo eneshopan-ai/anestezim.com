@@ -105,8 +105,8 @@
     warningRow(w) {
       const map = [['info', 'info'], ['caution', 'triangle-alert'], ['critical', 'octagon-alert']];
       const tint = ['info', 'warning', 'danger'][w.severity] || 'info';
-      return '<button type="button" class="warn" data-act="toggle-warn" style="' + tintStyle(tint) + '" aria-label="' + esc(T('severity.' + map[w.severity][0])) + '">' +
-        icon(map[w.severity][1]) + '<span class="wt"><b><span>' + esc(w.title) + '</span>' + icon('chevron-down') + '</b><p>' + rich(w.message) + '</p></span></button>';
+      return '<button type="button" class="warn" data-act="toggle-warn" style="' + tintStyle(tint) + '" aria-expanded="false">' +
+        icon(map[w.severity][1]) + '<span class="sr-only">' + esc(T('severity.' + map[w.severity][0])) + ': </span>' + '<span class="wt"><b><span>' + esc(w.title) + '</span>' + icon('chevron-down') + '</b><p>' + rich(w.message) + '</p></span></button>';
     },
 
     warningsCard(warnings) {
@@ -115,7 +115,7 @@
     },
 
     emptyState({ icon: ic, title, message, tint = 'accent', action = '' }) {
-      return UI.card('<div class="e-ico">' + icon(ic) + '</div><h3>' + esc(title) + '</h3><p>' + esc(message) + '</p>' + action,
+      return UI.card('<div class="e-ico">' + icon(ic) + '</div><h3 aria-level="2">' + esc(title) + '</h3><p>' + esc(message) + '</p>' + action,
         { cls: 'empty', tint, pad: 'l' });
     },
 
