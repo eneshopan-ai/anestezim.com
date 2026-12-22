@@ -268,7 +268,8 @@ def page(L, icon, head, nav, footer):
                 '<div class="bi-ic"><div class="bi-hesap"></div>'
                 + (f'<p class="bi-not bi-adjn">{cite(pick(b["adjn"]))}</p>' if b['adjn'] else '')
                 + f'<details class="bi-hakkinda"><summary>{L("Bu blok hakkında ve kaynaklar", "About this block and references")}</summary><div class="bi-ozet">{vucut(b, L)}<dl><div><dt>{L("Hacim", "Volume")} <i>/ {E(pick(b["birim"]))}</i></dt><dd class="bi-buyuk">{hacim(b)}{sup(b["refs"])}</dd></div>'
-                f'<div><dt>{L("Derişim", "Concentration")}</dt><dd>{E(pick(b["der"]))}</dd></div></dl>'
+                f'<div class="bi-sizin" hidden><dt>{L("Seçtiğiniz derişim", "Your concentration")}</dt><dd></dd></div>'
+                f'<div><dt>{L("Kaynaklarda kullanılan", "Used in the sources")}</dt><dd>{E(pick(b["der"]))}</dd></div></dl>'
                 + (f'<p class="bi-not">{cite(pick(b["noti"]))}</p>' if b['noti'] else '') + '</div></details></div></details>')
 
     bolum = ''.join(f'<section class="bi-g" id="bolge-{g}" aria-labelledby="h-{g}"><h2 id="h-{g}">{E(pick(ad))}</h2><div class="bi-liste">{"".join(blok(b) for b in bs)}</div></section>' for g, ad, bs in BOLGE)
