@@ -857,3 +857,5 @@ html[data-theme="dark"] .ms-dur .ms-sec{color:#FDA4AF}
 .ms-yasak{background:#FFE4E9;color:#5E0B21}.ms-yasak b{color:#8F1233}
 .ps .ms-sec span{font-weight:600;font-size:var(--t-sm)}
 @media (min-width:1000px){.ps .ms-sag{position:static}}
+/* kalori-protein: ürün arama */
+.kp-row[hidden],.kp-grup[hidden]{display:none!important}.kp-ara{margin:4px 0 8px}.kp-ara input{width:100%}

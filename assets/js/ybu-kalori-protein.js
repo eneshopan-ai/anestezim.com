@@ -83,6 +83,13 @@
     li.querySelector('[data-arti]').addEventListener('click',function(){var m=num(input.value);set((m>0?m:0)+step)});
     li.querySelector('[data-eksi]').addEventListener('click',function(){var m=num(input.value);set((m>0?m:0)-step)});
   });
+  var ara=$('kp-ara'),kucuk=function(x){return x.toLocaleLowerCase('tr-TR').replace(/ı/g,'i')};
+  ara.addEventListener('input',function(){
+    var q=kucuk(ara.value.trim()),n=0;
+    all('.kp-row').forEach(function(li){li.hidden=!!q&&kucuk(li.querySelector('.kp-ad').textContent).indexOf(q)<0;if(!li.hidden)n++});
+    all('.kp-grup ul').forEach(function(u){u.parentNode.hidden=!u.querySelector('.kp-row:not([hidden])')});
+    $('kp-yok').hidden=n>0;
+  });
   root.addEventListener('input',run);
   all('[data-cins]').forEach(function(b){b.addEventListener('click',function(){cins=b.getAttribute('data-cins');
     all('[data-cins]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});run()})});
