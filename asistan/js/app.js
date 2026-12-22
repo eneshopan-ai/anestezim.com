@@ -79,7 +79,8 @@
     screen: null,
     history: [],
 
-    current() { return (location.hash || '').replace(/^#/, ''); },
+    /** Hesaplayıcının kendi sayfasında (/hesaplayici/<ad>/) adreste işaret yoksa window.AA_ROUTE açılır. */
+    current() { return (location.hash || '').replace(/^#/, '') || window.AA_ROUTE || ''; },
 
     /** Uygulama içi liste/tercih ekranlarının site karşılığı (yoksa null). */
     sitePage(route) {
