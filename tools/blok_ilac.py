@@ -128,7 +128,7 @@ ADJ = [
     dict(k='mg', ana=0, ad=('Magnezyum sülfat', 'Magnesium sulfate'), d=150, u='mg', a=150, amp=('%15 ampul (150 mg/mL)', '15% ampoule (150 mg/mL)'),
          doz=('100–200 mg', '100–200 mg'), ne=('Duyusal bloğu yaklaşık 2 saat uzatır.', 'Prolongs sensory block by about 2 h.'),
          dik=('Etkisi sınırlı ve değişkendir; rutin kullanım için kanıt zayıftır.', 'Effect is modest and variable; evidence for routine use is weak.'), r=['zeng', 'kirks']),
-    dict(k='klon', ana=0, ad=('Klonidin', 'Clonidine'), d=100, u='µg', a=150, amp=('150 µg/mL ampul', '150 µg/mL ampoule'),
+    dict(k='klon', ana=0, ad=('Klonidin', 'Clonidine'), d=100, kgd=1.5, u='µg', a=150, amp=('150 µg/mL ampul', '150 µg/mL ampoule'),
          doz=('100–150 µg (en çok 1,5 µg/kg)', '100–150 µg (up to 1.5 µg/kg)'), ne=('Analjeziyi yaklaşık 2 saat uzatır.', 'Prolongs analgesia by about 2 h.'),
          dik=('Hipotansiyon, bayılma, bradikardi ve sedasyon riskini artırır.', 'Increases the risk of hypotension, fainting, bradycardia and sedation.'), r=['popp', 'n_adj']),
     dict(k='bupre', ana=0, ad=('Buprenorfin', 'Buprenorphine'), d=.3, u='mg', a=.3, amp=('0,3 mg/mL ampul', '0.3 mg/mL ampoule'),
@@ -265,11 +265,11 @@ def page(L, icon, head, nav, footer):
 
     def blok(b):
         return (f'<details class="bi-b" id="{b["id"]}" data-b="{b["id"]}"><summary><span class="bi-ad"><b>{E(pick(b["ad"]))}</b><small>{E(pick(b["yer"]))}</small></span><span class="bi-hc">{hacim(b)}</span>{icon("chevron-down")}</summary>'
-                f'<div class="bi-ic"><div class="bi-ozet">{vucut(b, L)}<dl><div><dt>{L("Hacim", "Volume")} <i>/ {E(pick(b["birim"]))}</i></dt><dd class="bi-buyuk">{hacim(b)}{sup(b["refs"])}</dd></div>'
+                '<div class="bi-ic"><div class="bi-hesap"></div>'
+                + (f'<p class="bi-not bi-adjn">{cite(pick(b["adjn"]))}</p>' if b['adjn'] else '')
+                + f'<details class="bi-hakkinda"><summary>{L("Bu blok hakkında ve kaynaklar", "About this block and references")}</summary><div class="bi-ozet">{vucut(b, L)}<dl><div><dt>{L("Hacim", "Volume")} <i>/ {E(pick(b["birim"]))}</i></dt><dd class="bi-buyuk">{hacim(b)}{sup(b["refs"])}</dd></div>'
                 f'<div><dt>{L("Derişim", "Concentration")}</dt><dd>{E(pick(b["der"]))}</dd></div></dl>'
-                + (f'<p class="bi-not">{cite(pick(b["noti"]))}</p>' if b['noti'] else '') + '</div>'
-                '<div class="bi-hesap"></div>'
-                + (f'<p class="bi-not bi-adjn">{cite(pick(b["adjn"]))}</p>' if b['adjn'] else '') + '</div></details>')
+                + (f'<p class="bi-not">{cite(pick(b["noti"]))}</p>' if b['noti'] else '') + '</div></details></div></details>')
 
     bolum = ''.join(f'<section class="bi-g" id="bolge-{g}" aria-labelledby="h-{g}"><h2 id="h-{g}">{E(pick(ad))}</h2><div class="bi-liste">{"".join(blok(b) for b in bs)}</div></section>' for g, ad, bs in BOLGE)
     sekme = ''.join(f'<a class="bi-s" href="#bolge-{g}" data-g="{g}">{E(pick(ad))}<em>{len(bs)}</em></a>' for g, ad, bs in BOLGE)
@@ -312,12 +312,12 @@ def page(L, icon, head, nav, footer):
                  + (f' · <a class="verify" href="https://pubmed.ncbi.nlm.nih.gov/{pm}/" target="_blank" rel="noopener noreferrer">PMID: {pm}</a>' if pm else '') + '</span></li>')
     veri = dict(
         la={k: dict(ad=pick(v['ad']), **{x: v[x] for x in v if x != 'ad'}) for k, v in LA.items()}, der=DER, guc=GUC,
-        adj={a['k']: dict(ad=pick(a['ad']), ana=a['ana'], d=a['d'], pml=a.get('pml'), u=a['u'], a=a['a'], amp=pick(a['amp']), doz=pick(a['doz']), ne=pick(a['ne']), dik=pick(a['dik'])) for a in ADJ},
+        adj={a['k']: dict(ad=pick(a['ad']), ana=a['ana'], d=a['d'], kgd=a.get('kgd'), pml=a.get('pml'), u=a['u'], a=a['a'], amp=pick(a['amp']), doz=pick(a['doz']), ne=pick(a['ne']), dik=pick(a['dik'])) for a in ADJ},
         b={b['id']: dict(ad=pick(b['ad']), v=b['v'], vd=b['vd'], s=b['sinif'], g=b['guc'], c=b['c'], adj=b['adj'], birim=pick(b['birim']), n=b['n'], nd=b['nd']) for b in BLOKLAR})
     js = json.dumps(veri, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
     title = L('Sinir Bloğu İlaç Hazırlama', 'Nerve Block Drug Preparation')
-    lead = L('Bloğu seçin: kaç mL gerektiğini, enjektörün nasıl hazırlanacağını ve hangi adjuvanın ne dozda eklenebileceğini görün.', 'Choose a block to see the volume, how to prepare the syringe, and which adjuvant can be added at what dose.')
+    lead = L('Bloğu seçin, hastanın kilosunu yazın, lokal anesteziği seçin: doz ve eklenebilecek adjuvanlar çıkar.', 'Choose a block, enter the weight and pick the local anaesthetic to get the dose and the adjuvants you can add.')
     return head(f'{title} — Anestezim', lead, root, 'sinir-blogu-ilac-hazirlama/') + nav(root, 'anestezi') + f"""
 <main id="icerik">
 <header class="page-hero anes pd-hero">
