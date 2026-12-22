@@ -14,7 +14,7 @@
     var a=e.target.closest&&e.target.closest('a[data-lang-set]');
     if(!a)return;
     store('lang',a.getAttribute('data-lang-set'));
-    if(/\/asistan\/$/.test(a.pathname)&&location.hash&&/\/asistan\/$/.test(location.pathname))a.hash=location.hash;
+    var base=function(p){return p.replace(/^\/en\//,'/')};if(location.hash&&/\/(asistan|hesaplayici\/[\w-]+)\/$/.test(location.pathname)&&base(a.pathname)===base(location.pathname))a.hash=location.hash;
   });
 
   // ---- İngilizce önerisi şeridi

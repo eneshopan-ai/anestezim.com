@@ -10,7 +10,9 @@
   }
   var EN=document.documentElement.getAttribute('data-site-lang')==='en',R=window.AA_SITE_ROOT||'../';
   var SEC=EN?{anesthesia:['Anaesthesiology',R+'anestezi/'],icu:['Intensive Care',R+'yogun-bakim/']}:{anesthesia:['Anesteziyoloji',R+'anestezi/'],icu:['Yoğun Bakım',R+'yogun-bakim/']};
-  var last='anesthesia',lastCalc=null;
+  // Hesaplayıcının kendi sayfası: başlık ve sekme adı sayfada yazılı olanlardır (tools/build.py)
+  var OWN=window.AA_ROUTE||'',ownTitle=document.title,h1=document.getElementById('sx-title'),ownName=h1?h1.textContent:'';
+  var last='anesthesia',lastCalc=OWN?{route:OWN,title:ownName}:null;
   function has(list,id){return !!(list&&list.some(function(e){return e.calcId===id}))}
   function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function section(h){
@@ -21,8 +23,11 @@
     }
     return last;
   }
+  if(OWN)last=section(OWN);
   function update(route,title){
     var h=route||'',k=section(h);last=k;
+    var own=!!OWN&&h===OWN;
+    if(own)title=ownName;
     var S=SEC[k],t=document.getElementById('sx-title'),c=document.getElementById('sx-crumb');
     var crumb='<a href="'+S[1]+'">'+S[0]+'</a>';
     if(h.indexOf('c-')===0&&title)lastCalc={route:h,title:title};
@@ -31,7 +36,7 @@
     if(title)crumb+='<span aria-hidden="true">›</span><span aria-current="page">'+esc(title)+'</span>';
     if(t)t.textContent=title||S[0];
     if(c)c.innerHTML=crumb;
-    document.title=(title?title+' — ':'')+(EN?'Calculators':'Hesaplayıcılar')+' — Anestezim';
+    document.title=own?ownTitle:(title?title+' — ':'')+(EN?'Calculators':'Hesaplayıcılar')+' — Anestezim';
     document.body.setAttribute('data-sx-sec',k);
   }
   document.addEventListener('aa:screen',function(e){update(e.detail.route,e.detail.title)});

@@ -58,6 +58,31 @@ SLUG = {'infusion': 'infuzyon', 'emergency': 'acil', 'neuromuscular': 'noromusku
         'fluids': 'sivi-kan', 'airway': 'havayolu', 'renal': 'renal', 'sepsis': 'yogun-bakim-skorlari',
         'scores': 'skorlar', 'electrolyte': 'sivi-elektrolit', 'bloodGas': 'kan-gazi', 'regional': 'rejyonel',
         'nutrition': 'ybu-kalori-protein', 'interaction': 'etkilesim-atlasi', 'ivFluid': 'intraoperatif-sivi', 'bloodLoss': 'kanama-tolerans'}
+# Her hesaplayıcının kendi sayfası (2026-12-22, Enes): /hesaplayici/<ad>/ ve /en/hesaplayici/<ad>/. Yayına çıkan ad DEĞİŞTİRİLMEZ.
+# Sayfalar asistan/index.html'den üretilir (aynı uygulama, window.AA_ROUTE ile o araçta açılır); eski /asistan/#c-... adresleri
+# buraya yönlenir. Kataloğa yeni hesaplayıcı eklenince buraya da bir ad yazılmalıdır (yoksa üretici durur).
+CALC_SLUG = {
+    'pentothalInfusion': 'pentotal-infuzyonu', 'propofolInfusion': 'propofol-infuzyonu', 'remifentanilInfusion': 'remifentanil-infuzyonu',
+    'ketamineInfusion': 'ketamin-infuzyonu', 'localAnestheticMax': 'lokal-anestezik-maksimum-doz', 'lastLipid': 'last-lipid-emulsiyonu',
+    'malignantHyperthermia': 'malign-hipertermi-dantrolen', 'pediatricEmergency': 'pediatrik-acil-ilac-dozlari', 'sugammadexReversal': 'sugammadeks-dozu',
+    'maintenanceFluid': 'intraoperatif-sivi', 'allowableBloodLoss': 'kanama-tolerans', 'mallampatiScore': 'mallampati', 'cormackLehaneScore': 'cormack-lehane',
+    'airwayMeasurements': 'havayolu-olcumleri', 'wilsonScore': 'wilson-skoru', 'elGanzouriScore': 'el-ganzouri', 'lemonScore': 'lemon', 'macochaScore': 'macocha',
+    'flaccScore': 'flacc', 'norepinephrineInfusion': 'noradrenalin-infuzyonu', 'epinephrineInfusion': 'adrenalin-infuzyonu', 'dopamineInfusion': 'dopamin-infuzyonu',
+    'vasopressinInfusion': 'vazopressin-infuzyonu', 'isoprenalineInfusion': 'izoprenalin-infuzyonu', 'dexmedetomidineInfusion': 'deksmedetomidin-infuzyonu',
+    'dobutamineInfusion': 'dobutamin-infuzyonu', 'milrinoneInfusion': 'milrinon-infuzyonu', 'esmololInfusion': 'esmolol-infuzyonu', 'sofaScore': 'sofa',
+    'sofa2Score': 'sofa-2', 'qsofaScore': 'qsofa', 'news2Score': 'news2', 'mewsScore': 'mews', 'apacheIIScore': 'apache-ii', 'sicScore': 'sic-skoru',
+    'dicScore': 'isth-dic', 'cpisScore': 'cpis', 'camICUScore': 'cam-icu', 'preDelericScore': 'pre-deliric', 'cpotScore': 'cpot',
+    'clinicalFrailtyScale': 'klinik-kirilganlik-olcegi', 'mNutricScore': 'mnutric', 'charlsonIndex': 'charlson', 'gcsScore': 'glasgow-koma-skalasi',
+    'gosScore': 'glasgow-sonuc-skalasi', 'ramsayScore': 'ramsay', 'sasScore': 'riker-sas', 'saps2Score': 'saps-ii', 'modsScore': 'mods', 'rifleScore': 'rifle',
+    'akinScore': 'akin', 'mehranScore': 'mehran', 'glimCriteria': 'glim', 'aldreteScore': 'aldrete', 'apfelScore': 'apfel', 'asaClass': 'asa-siniflamasi',
+    'bromageScore': 'bromage', 'sarcFScore': 'sarc-f', 'bloodGasAnalysis': 'kan-gazi-analizi', 'hyponatremiaCorrection': 'hiponatremi',
+    'hypernatremiaCorrection': 'hipernatremi', 'potassiumReplacement': 'potasyum-replasmani', 'electrolyteCorrections': 'duzeltilmis-sodyum-kalsiyum',
+    'anionGapPanel': 'anyon-acigi', 'cumulativeFluidBalance': 'kumulatif-sivi-dengesi', 'kdigoStaging': 'kdigo', 'fractionalExcretion': 'fena-feure',
+    'crystalloidTable': 'kristalloid-tablosu',
+}
+def calc_path(calc):
+    return f'hesaplayici/{CALC_SLUG[calc]}/'
+
 FEATURED = {'propofolInfusion', 'remifentanilInfusion', 'sugammadexReversal', 'localAnestheticMax',
             'norepinephrineInfusion', 'bloodGasAnalysis', 'sofaScore', 'hyponatremiaCorrection'}
 
@@ -406,7 +431,7 @@ def t(key, default=''):
     return (UI_EN if LANG == 'en' else UI).get(key, default)
 
 def tool_href(x, root):
-    return root + (x['href'] if x.get('href') else 'asistan/#c-' + x['calc'])
+    return root + (x['href'] if x.get('href') else calc_path(x['calc']))
 
 def tool_card(x, root):
     c, cs = COL[x['cat']]
@@ -862,8 +887,8 @@ def home_page():
     quick_items = [
         ('blok-zamanlama/', L('Blok zamanlama', 'Block timing'), COL['regional'][0], COL['regional'][1]),
         ('rejyonel/last-protokolu/', L('LAST protokolü', 'LAST protocol'), COL['emergency'][0], COL['emergency'][1]),
-        ('asistan/#c-norepinephrineInfusion', L('Noradrenalin', 'Noradrenaline'), COL['vasoactive'][0], COL['vasoactive'][1]),
-        ('asistan/#c-sugammadexReversal', L('Sugammadeks', 'Sugammadex'), COL['neuromuscular'][0], COL['neuromuscular'][1]),
+        (calc_path('norepinephrineInfusion'), L('Noradrenalin', 'Noradrenaline'), COL['vasoactive'][0], COL['vasoactive'][1]),
+        (calc_path('sugammadexReversal'), L('Sugammadeks', 'Sugammadex'), COL['neuromuscular'][0], COL['neuromuscular'][1]),
         ('kan-gazi/', L('Kan gazı', 'Blood gas'), COL['bloodGas'][0], COL['bloodGas'][1]),
         ('kilavuzlar/', L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), '#0B7268', '#DDF7F2'),
     ]
@@ -2612,7 +2637,7 @@ SSS = [
              '133 çalışmayı (844.206 katılımcı) içeren Cochrane derlemesinde incelenen tüm yatak başı havayolu testlerinin duyarlılığı düşük ve değişken, özgüllüğü ise belirgin olarak daha yüksekti. Zor entübasyon için modifiye Mallampati testinin özet duyarlılığı 0,51, özgüllüğü 0,87 bulundu. Derleme bu testlerin dikkatle yorumlanması gerektiğini; incelenen testler arasında en olumlu tanısal doğruluk özelliklerini üst dudak ısırma testinin gösterdiğini bildirdi.<sup>2</sup>'),
           _p('No. In a meta-analysis of 42 prospective studies (34,513 patients), the modified Mallampati test had good accuracy for predicting difficult laryngoscopy and difficult intubation, but the Mallampati tests were poor at identifying difficult mask ventilation. The authors concluded that, used alone, the tests have limited accuracy and are therefore not useful screening tests.<sup>1</sup>',
              'In a Cochrane review of 133 studies (844,206 participants), all bedside airway tests examined had relatively low and variable sensitivity, with consistently and markedly higher specificity. For difficult tracheal intubation, the modified Mallampati test had a summary sensitivity of 0.51 and specificity of 0.87. The review advises interpreting these tests with caution; among the tests examined, the upper lip bite test showed the most favourable diagnostic accuracy.<sup>2</sup>')),
-         ['lee2006', 'roth2018'], ('../asistan/#c-mallampatiScore', 'Mallampati sınıflaması', 'Mallampati classification')),
+         ['lee2006', 'roth2018'], ('../' + calc_path('mallampatiScore'), 'Mallampati sınıflaması', 'Mallampati classification')),
         (('Mallampati hangi skorlarla birlikte değerlendirilebilir?', 'Which scores can the Mallampati class be combined with?'),
          (_p('Birden fazla bulguyu bir araya getiren risk skorları sitede hesaplayıcı olarak bulunur:',
              '<strong>El-Ganzouri (SARI)</strong> ağız açıklığı, tiromental mesafe, Mallampati sınıfı, boyun hareketi, prognati yapabilme, vücut ağırlığı ve zor entübasyon öyküsünü birleştiren çok değişkenli bir risk indeksidir.<sup>2</sup> <strong>LEMON</strong> acil serviste zor entübasyon öngörüsü için incelenmiştir.<sup>3</sup> <strong>MACOCHA</strong> yoğun bakımda zor entübasyon riskini erken belirlemek için geliştirilmiş ve doğrulanmıştır.<sup>4</sup> <strong>Wilson risk skoru</strong> Mallampati içermez; kilo, baş-boyun ve çene hareketi, geride çene ve öne çıkık dişleri değerlendirir.<sup>5</sup>',
@@ -2726,7 +2751,7 @@ def search_json():
                 continue
             seen[x['calc']] = dict(t=t(f"catalog.{x['id']}.title"), s=t(f"catalog.{x['id']}.subtitle"),
                                    k=t(f"catalog.{x['id']}.keywords"), c=t('category.' + x['cat']), sec=s['title'],
-                                   u=x.get('href') or f"asistan/#c-{x['calc']}", col=c, soft=cs, ic=icon(x['icon']),
+                                   u=x.get('href') or calc_path(x['calc']), col=c, soft=cs, ic=icon(x['icon']),
                                    featured=x['calc'] in FEATURED)
     SAYFA = L('Sayfa', 'Page')
     pages = [dict(t=sec['title'], s=(f"{SECTIONS[sec['parent']]['title']} {L('alt başlığı', 'subsection')}" if sec.get('parent') else L('Ana başlık', 'Section')) + f" · {len(sec['ready'])} {L('araç', 'tools')}", k=sec['title'].lower() + L(' bolum baslik', ' section'), c=SAYFA, sec=SAYFA, u=sl + '/',
@@ -2789,7 +2814,7 @@ def alt_tags(canon, lang):
 
 def page_ld(txt, canon, lang):
     """Konum satırı (crumbs) olan sayfalara WebPage + BreadcrumbList ekler; tüm değerler sayfada görünen bilgilerden okunur."""
-    m = re.search(r'<nav class="crumbs"[^>]*>(.*?)</nav>', txt, re.S)
+    m = re.search(r'<nav class="(?:sx-)?crumbs"[^>]*>(.*?)</nav>', txt, re.S)
     if not m:
         return txt
     url = SITE + ('en/' if lang == 'en' else '') + canon
@@ -2803,7 +2828,9 @@ def page_ld(txt, canon, lang):
          'breadcrumb': {'@id': url + '#konum'}},
         {'@type': 'BreadcrumbList', '@id': url + '#konum', 'itemListElement': [
             {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': h} for i, (n, h) in enumerate(items)]}]}
-    return txt.replace('</head>', '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>\n</head>', 1)
+    tag = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>\n'
+    end = '</head>' if '</head>' in txt else '<div class="backdrop"'  # asistan/index.html'de açık </head> etiketi yok
+    return txt.replace(end, tag + end, 1)
 
 def fix_urls(txt, doc_dir, asistan=False):
     """/en/ sayfalarındaki göreli adresleri düzeltir: İngilizcesi olmayan sayfa ve dosyalar (assets, PDF, araçlar)
@@ -2863,6 +2890,66 @@ def asistan_en(at):
     at = at.replace('src="/assets/js/search.js" data-root="/en/"', 'src="/assets/js/search.js" data-root="/en/" data-index="/assets/data/araclar-en.json"')
     return at
 
+def between(txt, a, b, new):
+    return txt[:txt.index(a) + len(a)] + new + txt[txt.index(b):]
+
+def calc_entries():
+    """(katalog girdisi, bölüm) — her hesaplayıcı bir kez; iki katalogda da olan araç ilk (anestezi) bölümünde sayılır."""
+    seen = {}
+    for name, sec in (('ANESTHESIA_CATALOG', 'anestezi'), ('ICU_CATALOG', 'yogun-bakim')):
+        for x in catalog(name):
+            if x['calc'] and x['calc'] not in seen:
+                seen[x['calc']] = (x, sec)
+    if set(seen) != set(CALC_SLUG) or len(set(CALC_SLUG.values())) != len(CALC_SLUG):
+        raise SystemExit('CALC_SLUG kataloğa uymuyor: ' + str(set(seen) ^ set(CALC_SLUG)))
+    return list(seen.values())
+
+_DRUGS = {l: json.loads((ROOT / f'asistan/i18n/{f}.json').read_text(encoding='utf-8'))['drugs'] for l, f in (('tr', 'tr'), ('en', 'en-GB'))}
+_KEYS = {**dict(re.findall(r"id: '(\w+)', key: '(\w+)'", DATA)), 'crystalloidTable': 'crystalloids'}
+
+def calc_about(calc):
+    """Aracın kendi bilgi ekranındaki açıklama; infüzyonlarda ilacın kısa tanımı. Yeni tıbbi metin yazılmaz."""
+    k = _KEYS.get(calc, calc)
+    about = 'bg.about' if calc == 'bloodGasAnalysis' else next((p for p in (f'airway.{k}.about', f'sepsis.{k}.about', f'electro.{k}.about', f'emg.{calc}.about', f'nmb.{calc}.about') if t(p)), None)
+    if about:
+        return re.sub(r'\s+', ' ', t(about).replace('**', '')).strip()
+    tag = t(f'vaso.{k}.tagline') or _DRUGS[LANG].get(calc, {}).get('tagline', '')
+    return tag + '.' if tag else ''
+
+def calc_page(at, x, sec):
+    """asistan/index.html (ya da İngilizce kopyası) → tek hesaplayıcının sayfası. LANG ayarlı olmalıdır."""
+    calc, canon = x['calc'], calc_path(x['calc'])
+    title, sub, about = t(f"catalog.{x['id']}.title"), t(f"catalog.{x['id']}.subtitle"), calc_about(calc)
+    pre = L('/', '/en/')
+    url = SITE.rstrip('/') + pre + canon
+    desc = f'{title}: {sub}.' + (' ' + about if about else '')
+    if len(desc) > 165:
+        desc = desc[:164].rsplit(' ', 1)[0].rstrip(',;:.–—') + '…'
+    full = f'{title}: {sub} — Anestezim'
+    def rep(rx, new):
+        nonlocal at
+        at, n = re.subn(rx, lambda m: new, at, count=1)
+        if n != 1:
+            raise SystemExit(f'asistan/index.html: bulunamadı: {rx}')
+    if LANG == 'tr':
+        rep(r'<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/asistan/">')
+    rep(r'<!-- calc:start \(tools/build\.py\) -->.*?<!-- calc:end -->', f'<!-- tools/build.py ile üretilir; elle düzenlemeyin. --><script>window.AA_ROUTE = "c-{calc}";</script>')
+    rep(r'<title>.*?</title>', f'<title>{E(full)}</title>')
+    rep(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{E(desc)}">')
+    rep(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{url}">')
+    rep(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{E(title)}">')
+    rep(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{E(desc)}">')
+    rep(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url}">')
+    at = between(at, '<!-- alt:start (tools/build.py) -->', '<!-- alt:end -->', '\n' + alt_tags(canon, LANG) + '\n')
+    at = between(at, '<!-- lang:start (tools/build.py) -->', '<!-- lang:end -->',
+                 lang_btn('en', '/en/' + canon, 'sx-lang') if LANG == 'tr' else lang_btn('tr', '/' + canon, 'sx-lang'))
+    rep(r'(?s)<nav class="sx-crumbs".*?</nav>', f'''<nav class="sx-crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="{pre}">{L('Ana sayfa', 'Home')}</a><span aria-hidden="true">›</span><span id="sx-crumb"><a href="{pre}{sec}/">{E(SECTIONS[sec]['title'])}</a><span aria-hidden="true">›</span><span aria-current="page">{E(title)}</span></span></nav>''')
+    rep(r'<h1 id="sx-title">.*?</h1>', f'<h1 id="sx-title">{E(title)}</h1>')
+    rep(r'<div class="loading">.*?</div>', f'<div class="loading">{E(title)}…</div>')
+    rep(r'<footer class="sx-footer">', f'''<noscript><div class="sx-wrap"><p>{E(sub)}.{' ' + E(about) if about else ''}</p><p>{L("Hesaplayıcının çalışması için tarayıcınızda JavaScript açık olmalıdır.", "The calculator needs JavaScript to be enabled in your browser.")}</p></div></noscript>
+<footer class="sx-footer">''')
+    return page_ld(at, canon, LANG)
+
 def build(lang):
     set_lang(lang)
     out = {'index.html': home_page()}
@@ -2891,6 +2978,8 @@ if __name__ == '__main__':
     en_out = build('en')
     EN_PAGES.update('/en/' + (p[:-10] if p != 'index.html' else '') for p in en_out)
     EN_PAGES.add('/en/asistan/')
+    calcs = sorted(calc_path(x['calc']) for x, _ in calc_entries())
+    EN_PAGES.update('/en/' + c for c in calcs)
     en_search = search_json()
     set_lang('tr')
     out = {}
@@ -2907,13 +2996,13 @@ if __name__ == '__main__':
         f = ROOT / p
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(txt, encoding='utf-8')
-    urls = [''] + sorted([p[:-10] for p in tr_out if p not in ('index.html', '404.html')] + ['etkilesim-atlasi/'])
+    urls = [''] + sorted([p[:-10] for p in tr_out if p not in ('index.html', '404.html')] + ['etkilesim-atlasi/'] + calcs)
     def sm_url(loc, canon):
-        if canon + 'index.html' not in en_out and not (canon == '' and 'index.html' in en_out):
+        if canon not in calcs and canon + 'index.html' not in en_out and not (canon == '' and 'index.html' in en_out):
             return f'  <url><loc>{loc}</loc></url>'
         alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{pre}{canon}"/>' for h, pre in (('tr', ''), ('en', 'en/'), ('x-default', '')))
         return f'  <url><loc>{loc}</loc>{alts}</url>'
-    rows = [sm_url(SITE + u, u) for u in urls] + [sm_url(SITE + 'en/' + u, u) for u in [''] + sorted(p[:-10] for p in en_out if p != 'index.html')]
+    rows = [sm_url(SITE + u, u) for u in urls] + [sm_url(SITE + 'en/' + u, u) for u in [''] + sorted([p[:-10] for p in en_out if p != 'index.html'] + calcs)]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + \
          '\n'.join(rows) + '\n</urlset>\n'
     (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
@@ -2929,13 +3018,23 @@ if __name__ == '__main__':
         at = at[:at.index(l0) + len(l0)] + lang_btn('en', '/en/asistan/', 'sx-lang') + at[at.index(l1):]
         h0, h1 = '<!-- alt:start (tools/build.py) -->', '<!-- alt:end -->'
         at = at[:at.index(h0) + len(h0)] + '\n' + alt_tags('asistan/', 'tr') + '\n' + at[at.index(h1):]
+        # Eski hesaplayıcı adresleri (/asistan/#c-...) aracın kendi sayfasına gider
+        at = between(at, '<!-- calc:start (tools/build.py) -->', '<!-- calc:end -->',
+                     "<script>(function(){var m=" + json.dumps(CALC_SLUG, separators=(',', ':')) + ",h=location.hash.slice(1),s=h.indexOf('c-')===0&&m[h.slice(2)];if(s)location.replace((window.AA_SITE_ROOT||'/')+'hesaplayici/'+s+'/')})()</script>")
         ap.write_text(at, encoding='utf-8')
         # İngilizce hesaplayıcılar: aynı uygulama, /en/asistan/ adresinde en-GB metinleriyle (kopya üretilir, elle düzenlemeyin)
         set_lang('en')
         ep = ROOT / 'en/asistan/index.html'
         ep.parent.mkdir(parents=True, exist_ok=True)
-        ep.write_text(asistan_en(at), encoding='utf-8')
-        set_lang('tr')
+        en_at = asistan_en(at)
+        ep.write_text(en_at, encoding='utf-8')
+        # Hesaplayıcı sayfaları (TR + EN)
+        for lang, src, pre in (('en', en_at, 'en/'), ('tr', at, '')):
+            set_lang(lang)
+            for x, sec in calc_entries():
+                f = ROOT / pre / calc_path(x['calc']) / 'index.html'
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(calc_page(src, x, sec), encoding='utf-8')
     d = ROOT / 'assets/data'
     d.mkdir(parents=True, exist_ok=True)
     (d / 'araclar.json').write_text(json.dumps(search_json(), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

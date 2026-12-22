@@ -43,6 +43,7 @@ Alan adını aldıktan sonra Pages projesi → Custom domains → `anestezim.com
 Uygulamanın tüm dosyaları bu depoda, `asistan/` klasöründedir; geliştirme artık burada yapılır. İlk kopya `eneshopan-ai/AnesteziAsistan-` deposunun `e2268f8` sürümünden değiştirilmeden alındı.
 - Ayrıntılı notlar: `asistan/CLAUDE.md`, `asistan/README.md`
 - `asistan/js/` veya `asistan/i18n/` değiştiğinde commit'ten önce `asistan/bump-build.sh` çalıştırılır (sürüm etiketi ve otomatik yenileme).
+- Her hesaplayıcının kendi sayfası vardır: `hesaplayici/<ad>/` ve `en/hesaplayici/<ad>/`. `asistan/index.html`'den `tools/build.py` üretir (adlar: `CALC_SLUG`); `bump-build.sh`'den **sonra** `python3 tools/build.py` çalıştırın. Eski `/asistan/#c-…` adresleri bu sayfalara yönlenir.
 - İsteğe bağlı hesap girişi için yeni alan adları (ör. `anestezim.com`, `*.pages.dev`, `eneshopan-ai.github.io`) Firebase Console → Authentication → Settings → Authorized domains listesine eklenmelidir.
 
 ## Anestezi ve Yoğun Bakım sayfaları
