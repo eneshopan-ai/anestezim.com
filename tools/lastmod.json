@@ -90,11 +90,12 @@
 "en/rejyonel/lokal-anestezik-doz/": ["76c3769184fc", "2026-12-22"],
 "en/sinir-blogu-ilac-hazirlama/": ["ef32c1914c75", "2026-12-22"],
 "en/sss/": ["583f15ebf4f2", "2026-12-22"],
+"en/ybu-antibiyotik/": ["f2612256db54", "2026-12-22"],
 "en/ybu-crrt/": ["1512bbd3996b", "2026-12-22"],
 "en/ybu-mama-secimi/": ["342652e925e6", "2026-12-22"],
 "en/ybu-protein-amino-asit/": ["70321d3248c0", "2026-12-22"],
 "en/yogun-bakim-skorlari/": ["d481d15142cc", "2026-12-22"],
-"en/yogun-bakim/": ["3c720e00a5c0", "2026-12-22"],
+"en/yogun-bakim/": ["fbfbb78b9be2", "2026-12-22"],
 "etkilesim-atlasi/": ["54962b7e2a4e", "2026-12-22"],
 "gizlilik/": ["9b0159ef3361", "2026-12-22"],
 "hesaplayici/adrenalin-infuzyonu/": ["808e3e619910", "2026-12-22"],
@@ -178,10 +179,11 @@
 "rejyonel/lokal-anestezik-doz/": ["c94f566d1734", "2026-12-22"],
 "sinir-blogu-ilac-hazirlama/": ["deec458acb59", "2026-12-22"],
 "sss/": ["ca527276d0c7", "2026-12-22"],
+"ybu-antibiyotik/": ["56345cb89054", "2026-12-22"],
 "ybu-crrt/": ["2a19dbef0920", "2026-12-22"],
 "ybu-kalori-protein/": ["b60d53953e29", "2026-12-22"],
 "ybu-mama-secimi/": ["d6105dd28a33", "2026-12-22"],
 "ybu-protein-amino-asit/": ["1ecbc52fd538", "2026-12-22"],
 "yogun-bakim-skorlari/": ["dd44b65a8051", "2026-12-22"],
-"yogun-bakim/": ["b908090e7caf", "2026-12-22"]
+"yogun-bakim/": ["ba2e5acc500e", "2026-12-22"]
 }
