@@ -1051,6 +1051,7 @@ html[data-theme="dark"] .ms-dur .ms-sec{color:#FDA4AF}
   .pc-toc{gap:10px}.tool-page a.pc-s{padding:12px;gap:10px}.pc-s em{display:none}.pc-s b{font-size:.98rem}.pc-s .ic{width:24px;height:24px}
   .pc-liste,.pc-liste.n3{grid-template-columns:1fr;gap:14px}.pc-top{padding:14px 16px}.pc-alt{padding:14px 16px 16px;gap:10px}.pc-deg{margin-top:8px}
   .pc-k dl{gap:6px}.pc-k dl > div{padding:8px 12px;line-height:1.45}.pc-k dt,.pc-k dd{display:inline;margin:0}.pc-k dt::after{content:": "}
+}
 
 /* Sinir bloğu ilaç hazırlama (/sinir-blogu-ilac-hazirlama/) */
 .bi{display:grid;gap:var(--s-5);--bi-la:var(--anes);--bi-sf:#A9D3F5;--bi-ad:var(--sun)}
