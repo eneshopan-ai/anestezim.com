@@ -18,6 +18,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mama_secimi  # /ybu-mama-secimi/ içeriği
 import protein_secimi  # /ybu-protein-amino-asit/ içeriği
 import pediatrik_doz  # /pediatrik-ilac-dozlari/ içeriği
+import crrt  # /ybu-crrt/ içeriği
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = (ROOT / 'asistan/js/data.js').read_text(encoding='utf-8')
@@ -496,6 +497,8 @@ SEO = {
                                       'Lokal anestezik konsantrasyon ve hacminden toplam miligram ve mg/kg hesabı; yalnızca hasta kilosu ile.'),
     'ybu-kalori-protein/': ('YBÜ Kalori-Protein Hesaplama Aracı (Enteral Beslenme) — Anestezim',
                             'Enteral, oral ve modüler beslenme ürünlerinden alınan günlük kalori ve proteini hesaplayın; mevcut, ideal (Devine) veya düzeltilmiş ağırlığa göre kg başına hedefle karşılaştırın.'),
+    'ybu-crrt/': ('CRRT Reçetesi, Filtre ve Mod Seçimi (CVVH, CVVHD, CVVHDF) — Anestezim',
+                  'Yoğun bakımda endikasyona göre hemofiltre ve CRRT modu seçimi; kilo ve hematokritle doz, kan akımı, filtrasyon fraksiyonu, sitrat ve net ultrafiltrasyon hesabı. Güncel kaynaklı.'),
     'pediatrik-ilac-dozlari/': ('Pediatrik İlaç Dozları: Kilo ve m² ile Anestezi Dozu Hesaplama — Anestezim',
                                'Çocuklarda anestezik, opioid, kas gevşetici, acil, antiemetik, steroid ve analjezik ilaç dozları: kilo, yaş ve vücut yüzey alanına göre hesaplama, kaynaklı mg/kg dozları.'),
     'ybu-protein-amino-asit/': ('Yoğun Bakımda Protein ve Amino Asit Seçimi: Doz, Solüsyon, Ürün — Anestezim',
@@ -535,6 +538,8 @@ SEO_EN = {
                   'Block timing in patients on antithrombotic drugs, a local anaesthetic dose calculator and the LAST (local anaesthetic systemic toxicity) protocol.'),
     'rejyonel/lokal-anestezik-doz/': ('Local Anaesthetic Dose Calculator (mg and mg/kg) — Anestezim',
                                       'Total milligrams and mg/kg from local anaesthetic concentration and volume; patient weight only.'),
+    'ybu-crrt/': ('CRRT Prescription, Filter and Mode Selection (CVVH, CVVHD, CVVHDF) — Anestezim',
+                  'Choose the haemofilter and CRRT mode by ICU indication; calculate dose, blood flow, filtration fraction, citrate and net ultrafiltration from weight and haematocrit, with current references.'),
     'pediatrik-ilac-dozlari/': ('Paediatric Anaesthesia Drug Dose Calculator (mg/kg and m²) — Anestezim',
                                'Paediatric doses of anaesthetics, opioids, muscle relaxants, emergency drugs, antiemetics, steroids and analgesics, calculated by weight, age and body surface area, with references.'),
     'ybu-protein-amino-asit/': ('ICU Protein and Amino Acid Selection: Dose, Solution, Product — Anestezim',
@@ -723,7 +728,7 @@ def footer(root):
         <p>{L("İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.", "Content is for general information only and does not replace examination, diagnosis or treatment. The calculators are decision-support tools, not an approved medical device. In an emergency, call your local emergency number (112 in Türkiye).")}</p>
       </div>
       <div><h2>{E(SECTIONS['anestezi']['title'])}</h2><ul>{col('anestezi')}<li><a href="{root}pediatrik-ilac-dozlari/">{L('Pediatrik İlaç Dozları', 'Paediatric Drug Doses')}</a></li>{col('blok-zamanlama', 'rejyonel', 'etkilesim-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'anestezi-skorlari')}</ul></div>
-      <div><h2>{E(SECTIONS['yogun-bakim']['title'])}</h2><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}<li><a href="{root}ybu-mama-secimi/">{L('YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection')}</a></li><li><a href="{root}ybu-protein-amino-asit/">{L('YBÜ’de Protein ve Amino Asit', 'ICU Protein and Amino Acids')}</a></li></ul></div>
+      <div><h2>{E(SECTIONS['yogun-bakim']['title'])}</h2><ul>{col('yogun-bakim')}<li><a href="{root}ybu-crrt/">{L('CRRT: Filtre, Mod ve Reçete', 'CRRT: Filter, Mode, Prescription')}</a></li>{col('yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}<li><a href="{root}ybu-mama-secimi/">{L('YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection')}</a></li><li><a href="{root}ybu-protein-amino-asit/">{L('YBÜ’de Protein ve Amino Asit', 'ICU Protein and Amino Acids')}</a></li></ul></div>
       <div><h2>Site</h2><ul>
         <li><a href="{root}kilavuzlar/">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</a></li>
         <li><a href="{root}sss/">{L('Sık Sorulan Sorular', 'FAQ')}</a></li>
@@ -781,7 +786,8 @@ EK_SAYFALAR = {'ybu-kalori-protein': [('ybu-mama-secimi/', 'YBÜ’de Mama Seçi
                                   ('ybu-protein-amino-asit/', 'YBÜ’de Protein ve Amino Asit', 'ICU Protein and Amino Acids')]}
 
 # Kategorili başlığın panelinde en üstte duran ek sayfa bağlantıları (Enes, 2026-12-22): Anesteziyoloji → Pediatrik İlaç Dozları
-FLY_EK = {'anestezi': [('pediatrik-ilac-dozlari/', 'Pediatrik İlaç Dozları', 'Paediatric Drug Doses', 'baby')]}
+FLY_EK = {'anestezi': [('pediatrik-ilac-dozlari/', 'Pediatrik İlaç Dozları', 'Paediatric Drug Doses', 'baby')],
+          'yogun-bakim': [('ybu-crrt/', 'CRRT: Filtre, Mod ve Reçete', 'CRRT: Filter, Mode, Prescription', 'droplets')]}
 
 def fly_ek(sl, root):
     return ''.join(f'<a class="fly-all fly-ek" href="{root}{u}"><span class="fk-t">{icon(ic)}{L(tr, en)}</span>{icon("arrow-right")}</a>' for u, tr, en, ic in FLY_EK.get(sl, ()))
@@ -867,7 +873,7 @@ def section_page(slug, s):
   <div class="container">
     <div>
       {sec_nav}
-      {f'<p><a class="btn btn-ghost" href="../pediatrik-ilac-dozlari/">{icon("baby")}{L("Pediatrik İlaç Dozları", "Paediatric Drug Doses")}{icon("arrow-right")}</a></p>' if slug == 'anestezi' else ''}
+      {''.join(f'<p><a class="btn btn-ghost" href="../{u}">{icon(ic)}{L(tr, en)}{icon("arrow-right")}</a></p>' for u, tr, en, ic in FLY_EK.get(slug, ()))}
       <div class="filter">
         {icon("search")}
         <label class="sr-only" for="q">{L(E(s["title"]) + ' araçlarında ara', 'Search ' + E(s["title"]) + ' tools')}</label>
@@ -2858,6 +2864,9 @@ def search_json():
     pages.append(dict(t=L('Pediatrik İlaç Dozları', 'Paediatric Drug Doses'), s=L('Kilo, yaş ve m² ile doz hesabı · anestezi, acil, antiemetik, steroid, analjezik', 'Doses by weight, age and m² · anaesthesia, emergency, antiemetic, steroid, analgesic'),
                       k='pediatrik cocuk çocuk bebek yenidogan ilac doz dozlari mg/kg kilo paediatric pediatric child drug dose ' + ' '.join(f"{i['ad'][0]} {i['ad'][1]} {i['marka']}" for _, _, _, ils in pediatrik_doz.GRUPLAR for i in ils).lower(),
                       c=L('Pediatrik', 'Paediatric'), sec=L('Anesteziyoloji', 'Anaesthesiology'), u='pediatrik-ilac-dozlari/', col='#0B7268', soft='#DDF7F2', ic=icon('baby'), featured=False))
+    pages.append(dict(t=L('CRRT: Filtre, Mod ve Reçete', 'CRRT: Filter, Mode and Prescription'), s=L('Endikasyona göre hemofiltre ve mod · doz, sitrat, net UF ve filtrasyon fraksiyonu hesabı', 'Haemofilter and mode by indication · dose, citrate, net UF and filtration fraction'),
+                      k='crrt cvvh cvvhd cvvhdf rrt hemofiltrasyon hemodiyafiltrasyon hemodiyaliz diyaliz filtre recete reçete sitrat regiocit prismaflex prismax multifiltrate oxiris st150 st100 hf1400 emic2 cytosorb ultrafiltrasyon effluent efluent filtrasyon fraksiyonu aki abh bobrek böbrek haemofiltration dialysis citrate prescription filter kidney replacement',
+                      c=L('Böbrek', 'Kidney'), sec=L('Yoğun Bakım', 'Intensive Care'), u='ybu-crrt/', col='#5B2FD6', soft='#ECE6FF', ic=icon('droplets'), featured=False))
     pages.append(dict(t=L('YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection'), s=L('Ek hastalığa ve duruma göre enteral ürün · ürün tablosu', 'Enteral formula by comorbidity and status · product table'),
                       k='mama secimi enteral beslenme urun formul yogun bakim ybu diyabet bobrek abh kbh diyaliz crrt karaciger siroz ensefalopati koah ards pankreatit sepsis yanik travma obezite ishal refeeding hiperkalemi immunonutrisyon espen aspen nepro glucerna diason diben nutrison peptisorb cubison jevity osmolite isosource novasource fresubin hepa reconvan impact oxepa pulmocare abound vital ensure enteral nutrition tube feed formula selection diabetes renal hepatic icu',
                       c=L('Beslenme', 'Nutrition'), sec=L('Yoğun Bakım', 'Intensive Care'), u='ybu-mama-secimi/', col='#5B2FD6', soft='#ECE6FF', ic=icon('utensils'), featured=False))
@@ -3066,6 +3075,7 @@ def build(lang):
     if lang == 'tr':  # bu iki aracın arayüz metinleri JS içinde; İngilizceleri sonraki aşamada
         out['blok-zamanlama/index.html'] = blok_zamanlama_page()
         out['ybu-kalori-protein/index.html'] = ybu_kalori_protein_page()
+    out['ybu-crrt/index.html'] = crrt.page(L, icon, head, nav, footer)
     out['pediatrik-ilac-dozlari/index.html'] = pediatrik_doz.page(L, icon, head, nav, footer)
     out['ybu-mama-secimi/index.html'] = mama_secimi.page(L, icon, head, nav, footer)
     out['ybu-protein-amino-asit/index.html'] = protein_secimi.page(L, icon, head, nav, footer)
