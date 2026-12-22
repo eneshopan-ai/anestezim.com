@@ -21,6 +21,7 @@
     if(yasak.indexOf('glnen')>-1)en=en.filter(function(k){return k!=='glnen'});
     if(s.sepsis)en=en.filter(function(k){return k!=='arj'});
     if(s.pankreatit)en=en.filter(function(k){return k!=='arj'});
+    if(['sok','sepsis','abh','rrt','karaciger','he','alf','pankreatit'].some(function(k){return s[k]}))en=en.filter(function(k){return k!=='sase'});
     if(s.abh&&s.rrt)uy.push('abh_rrt');
     if(s.abh&&!s.rrt&&(s.yanik||s.obezite||s.travma))uy.push('abh_yuksek');
     if(s.kalp&&(s.abh||s.rrt||s.karaciger||s.he||s.alf))uy.push('kalp_abh');

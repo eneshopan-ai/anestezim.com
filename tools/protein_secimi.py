@@ -20,11 +20,15 @@ EK_REF = [
     ('bcaa26', 'Aamann L, Deshpande N, Dam G, et al. Branched-chain amino acids for people with cirrhosis and hepatic encephalopathy. Cochrane Database Syst Rev. 2026;1:CD001939.', '10.1002/14651858.CD001939.pub5', '41542879'),
     ('lola18', 'Goh ET, Stokes CS, Sidhu SS, et al. L-ornithine L-aspartate for prevention and treatment of hepatic encephalopathy in people with cirrhosis. Cochrane Database Syst Rev. 2018;5:CD012410.', '10.1002/14651858.CD012410.pub2', '29762873'),
     ('hmb25', 'Ren Y, Gao YB, Yu DX, et al. Beta-hydroxy-beta-methyl butyrate supplementation in critically ill patients: a systematic review and meta-analysis of randomized controlled trials. Front Nutr. 2025;12:1505797.', '10.3389/fnut.2025.1505797', '39917745'),
+    ('abound14', 'Armstrong DG, Hanft JR, Driver VR, et al. Effect of oral nutritional supplementation on wound healing in diabetic foot ulcers: a prospective randomized controlled trial. Diabet Med. 2014;31(9):1069-1077.', '10.1111/dme.12509', '24867069'),
     ('aamuscle24', 'Wittholz K, Bidgood E, Fetterplace K, et al. A systematic review to assess the impact of amino acids or their derivatives on skeletal muscle wasting in critically ill patients. Clin Nutr. 2024;43(10):2458-2472.', '10.1016/j.clnu.2024.09.025', '39305756'),
 ]
 
 # Ürün belgeleri: anahtar -> (kısa ad, adres)
 KAYNAK = {
+    'hepaselamin': ('KÜB (TR, Osel)', 'https://www.haver.com.tr/uploads/media/content/products/hepaselamin-aminoasit-iv-infuzyon-cozeltisi-setsiz-sise-kub.pdf'),
+    'abound': ('Abbott ES', 'https://dam.abbott.com/es-es/nutrition/a/Nutricion%20(adulta%20e%20infantil)%20-%20Cicatrizacion%20de%20heridas%20-%20ABOUND.pdf'),
+    'rglut': ('Apteline (PL) ürün sayfası', 'https://apteline.pl/resourcer-glutamin-20-saszetek'),
     'aminoven10': ('Fresenius KÜB (HR)', 'https://halmed.hr/upl/lijekovi/SPC/Aminoven-SPC.pdf'),
     'aminoven15': ('Fresenius KÜB (ES)', 'https://cima.aemps.es/cima/dochtml/ft/62983/FT_62983.html'),
     'aminoplasmal': ('B. Braun KÜB (UK)', 'https://www.medicines.org.uk/emc/product/15230/smpc'),
@@ -56,15 +60,17 @@ SINIF = {
     'modul': ('Protein modülü (toz) veya yüksek proteinli mama', 'Protein module (powder) or high-protein formula'),
     'glnen': ('Enteral glutamin', 'Enteral glutamine'),
     'arj': ('Arjininli immünonütrisyon / yara ürünü', 'Arginine-containing immunonutrition / wound formula'),
+    'sase': ('Yara desteği saşesi (arjinin + glutamin + HMB)', 'Wound support sachet (arginine + glutamine + HMB)'),
 }
 MARKA = {  # seçim aracında görünen piyasa adları
     'std': ['Freselamin %10', 'Freamine III %10', 'Aminoven %10', 'Aminoplasmal %10', 'PF Hiperalamine %10'],
     'yogun': ['Aminoven %15'],
     'renal': ['Nephrotect', 'Nefrasin', 'Nephramine'],
-    'hepatik': ['Aminosteril N-Hepa %8', 'Aminoplasmal Hepa %10', 'Hepatamine %8'],
+    'hepatik': ['Hepaselamin %8', 'Aminosteril N-Hepa %8', 'Aminoplasmal Hepa %10', 'Hepatamine %8'],
     'modul': ['Fresubin Protein Powder', 'Protifar', 'Resource whey protein'],
     'glnen': ['Resource Glutamine'],
     'arj': ['Impact Enteral', 'Reconvan', 'Nutrison Advanced Cubison'],
+    'sase': ['Abound'],
 }
 # Verilmemesi gerekenler
 YASAK = {
@@ -150,8 +156,10 @@ DURUMLAR = [
                ('ASPEN/SCCM daha yüksek hedef verir: 2,0–2,5 g/kg ideal ağırlık/gün.{aspen16}', 'ASPEN/SCCM gives a higher target: 2.0–2.5 g/kg ideal weight/day.{aspen16}')],
           kac=[('ABH’de yüksek hedeften kaçının.{effortaki}', 'Avoid the high target in AKI.{effortaki}')]),
         D('yara', 'bandage', ('Basınç yarası', 'Pressure injury'), None, ('Tek RKÇ', 'One RCT'),
-          ('1,3', '1.3'), ('g/kg/gün', 'g/kg/day'), en=('arj', 'modul'),
-          yap=[('Arjinin, çinko ve antioksidanlı yüksek proteinli formül basınç yarası alanını daha fazla küçülttü (yoğun bakım dışı, malnütre hastalar).{cereda15}', 'A high-protein formula with arginine, zinc and antioxidants reduced pressure ulcer area more (malnourished, non-ICU patients).{cereda15}')]),
+          ('1,3', '1.3'), ('g/kg/gün', 'g/kg/day'), en=('arj', 'sase', 'modul'),
+          yap=[('Arjinin, glutamin ve HMB saşesi (günde 2, 16 hafta) diyabetik ayak ülserinde genel iyileşmeyi artırmadı; albümini düşük veya bacak perfüzyonu bozuk alt grupta yarar bildirildi (yoğun bakım dışı, post-hoc).{abound14}', 'An arginine, glutamine and HMB sachet (twice daily, 16 weeks) did not improve overall healing of diabetic foot ulcers; benefit was reported in the post-hoc subgroup with low albumin or poor limb perfusion (non-ICU).{abound14}'),
+               ('Arjinin, çinko ve antioksidanlı yüksek proteinli formül basınç yarası alanını daha fazla küçülttü (yoğun bakım dışı, malnütre hastalar).{cereda15}', 'A high-protein formula with arginine, zinc and antioxidants reduced pressure ulcer area more (malnourished, non-ICU patients).{cereda15}')],
+          kac=[('Abound bir saşede 7,4 g glutamin içerir; bu çalışma yoğun bakım hastasında yapılmadı. Kritik veya unstabil hastada ve böbrek ya da karaciğer yetmezliğinde kullanmayın (glutamin uyarısı).{espen23}', 'Abound contains 7.4 g glutamine per sachet and the trial was not in ICU patients. Do not use it in critically ill or unstable patients or with kidney or liver failure (glutamine warning).{espen23}')]),
         D('pankreatit', 'flask-conical', ('Akut pankreatit', 'Acute pancreatitis'), None, ('ESPEN', 'ESPEN'),
           ('1,3', '1.3'), ('g/kg/gün', 'g/kg/day'), yasak=('arj',),
           yap=[('Standart polimerik mamayla enteral beslenme önceliklidir; immünonütrisyon ve probiyotik önerilmez.{panc24}', 'Enteral feeding with a standard polymeric formula comes first; immunonutrition and probiotics are not recommended.{panc24}')]),
@@ -174,6 +182,7 @@ IV = [
         ('Nefrasin', 53, None, 435, 20.8, None, 'nefrasin', 'yalnız esansiyel amino asit + histidin', 'essential amino acids + histidine only'),
         ('Nephramine %5,4', 53, None, None, 20.8, None, 'nephramine', 'yalnız esansiyel amino asit + histidin', 'essential amino acids + histidine only')]),
     ('hepatik', [
+        ('Hepaselamin %8', 80, 12, 785, 28.4, 6.0, 'hepaselamin', 'Türkiye KÜB’ü var; azot, doz aralığından hesaplandı', 'Turkish SmPC; nitrogen derived from its dose range'),
         ('Aminosteril N-Hepa %8', 80, 12.9, 770, 33.6, 10.7, 'nhepa', 'DZAA %42', 'BCAA 42%'),
         ('Aminoplasmal Hepa %10', 100, 15.3, 875, 33.0, 8.8, 'plasmalhepa', 'ornitin içerir', 'contains ornithine'),
         ('Hepatamine %8', 80, 12, 785, 28.4, 6.0, 'hepatamine', 'ABD etiketi', 'US label')]),
@@ -277,7 +286,11 @@ def page(L, icon, head, nav, footer):
     urun += tablo('modul', L('Enteral protein tozları (100 g’da)', 'Enteral protein powders (per 100 g)'),
                   [L('Ürün', 'Product'), L('Protein (g)', 'Protein (g)'), 'kcal', 'Na (mg)', 'K (mg)', 'P (mg)', L('Kaynak', 'Source')],
                   [(E(n) + f'<small>{E(ne if en else nt)}</small>', [num(p), num(kc), num(na), num(kk), num(pp), link(src)]) for n, p, kc, na, kk, pp, src, nt, ne in TOZ])
-    urun += f'<p class="muted small" id="s-glnen">{L("Enteral glutamin: Resource Glutamine (5 g saşe). Arjininli ürünlerin değerleri", "Enteral glutamine: Resource Glutamine (5 g sachet). Values of arginine-containing products are in the")} <a id="s-arj" href="../ybu-mama-secimi/#s-immun">{L("mama seçimi tablosunda", "formula selection table")}</a>.</p>'
+    urun += tablo('sase', L('Amino asit saşeleri (1 saşede)', 'Amino acid sachets (per sachet)'),
+                  [L('Ürün', 'Product'), L('İçerik', 'Contents'), 'kcal', L('Dikkat', 'Caution'), L('Kaynak', 'Source')],
+                  [('Abound<small>24 g</small>', [L('Arjinin 7,4 g, glutamin 7,4 g, CaHMB 1,55 g (HMB 1,3 g), kalsiyum 215 mg', 'Arginine 7.4 g, glutamine 7.4 g, CaHMB 1.55 g (HMB 1.3 g), calcium 215 mg'), '89', L('Galaktozemide uygun değil; arjinin ve glutamin kısıtlamaları geçerli', 'Not suitable in galactosaemia; arginine and glutamine restrictions apply'), link('abound')]),
+                   ('Resource Glutamine<small>5 g</small>', [L('L-glutamin tozu', 'L-glutamine powder'), '20', L('Yanık ve travma dışında YBÜ’de ek enteral glutamin verilmez', 'No additional enteral glutamine in ICU outside burns and trauma'), link('rglut')])])
+    urun += f'<p class="muted small" id="s-glnen">{L("Arjininli tüp mamalarının değerleri", "Values of arginine-containing tube formulas are in the")} <a id="s-arj" href="../ybu-mama-secimi/#s-immun">{L("mama seçimi tablosunda", "formula selection table")}</a>.</p>'
 
     data = dict(
         oncelik=ONCELIK, def_=dict(hedef=pick(VARSAYILAN['hedef']), birim=pick(VARSAYILAN['birim']), iv=VARSAYILAN['iv'], en=VARSAYILAN['en']),
