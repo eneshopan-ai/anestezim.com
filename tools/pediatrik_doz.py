@@ -526,16 +526,17 @@ def page(L, icon, head, nav, footer):
 
     def kart(d):
         q = E(' '.join([d['ad'][0], d['ad'][1], d['marka'], d['ara']]))
-        return (f'<article class="pd-i" data-q="{q}"><header><h3>{E(pick(d["ad"]))}</h3>' + (f'<span>{E(d["marka"])}</span>' if d['marka'] and d['marka'] not in d['ad'] else '') + '</header>'
+        marka = ', '.join(m for m in d['marka'].split(', ') if m not in d['ad'])  # adla aynı olan tekrarlanmaz
+        return (f'<details class="pd-i" data-q="{q}"><summary><h3>{E(pick(d["ad"]))}</h3>' + (f'<span>{E(marka)}</span>' if marka else '') + icon('chevron-down') + '</summary><div class="pd-ic">'
                 + (f'<ul>{"".join(satir(r) for r in d["rows"])}</ul>' if d['rows'] else '')
-                + (f'<p class="pd-w">{icon("triangle-alert")}<span>{cite(pick(d["uyari"]))}</span></p>' if d['uyari'] else '') + '</article>')
+                + (f'<p class="pd-w">{icon("triangle-alert")}<span>{cite(pick(d["uyari"]))}</span></p>' if d['uyari'] else '') + '</div></details>')
 
     root = '../'
     title = L('Pediatrik İlaç Dozları', 'Paediatric Drug Doses')
     lead = L('Anestezi, acil, antiemetik, steroid ve analjezik ilaçların çocuk dozları: kilo, yaş ve boyu girin, her ilacın dozu kiloya ya da vücut yüzey alanına göre hesaplansın.',
              'Paediatric doses of anaesthetic, emergency, antiemetic, steroid and analgesic drugs: enter weight, age and height, and each dose is calculated by weight or body surface area.')
     bolum = ''.join(
-        f'<section class="pd-g" aria-labelledby="{g}"><h2 id="{g}">{icon(ik)}{E(pick(ad))}</h2>{"".join(kart(x) for x in ils)}</section>' for g, ik, ad, ils in GRUPLAR)
+        f'<section class="pd-g" aria-labelledby="{g}"><h2 id="{g}">{icon(ik)}{E(pick(ad))}</h2><div class="pd-liste">{"".join(kart(x) for x in ils)}</div></section>' for g, ik, ad, ils in GRUPLAR)
     toc = ''.join(f'<a class="sss-chip" href="#{g}">{icon(ik)}<span>{E(pick(ad))}</span></a>' for g, ik, ad, _ in GRUPLAR)
     m2not = cite(L('Vücut yüzey alanı boy girilince Mosteller formülüyle,{most} boy yoksa yalnız kilodan Costeff formülüyle{cost} hesaplanır.', 'Body surface area uses the Mosteller formula when height is entered{most} and the weight-only Costeff formula otherwise.{cost}'))
     refs = ''
@@ -555,7 +556,6 @@ def page(L, icon, head, nav, footer):
       <div class="pd-ara">{icon('search')}<label class="sr-only" for="pd-q">{L('İlaç ara', 'Search drugs')}</label><input id="pd-q" type="search" placeholder="{L('İlaç veya piyasa adı ara: Contramal, Avil, Precedex…', 'Search a drug or brand: Contramal, Avil, Precedex…')}" autocomplete="off" spellcheck="false"></div>
       <nav class="sss-toc last-toc" aria-label="{L('İlaç grupları', 'Drug groups')}">{toc}</nav>
       <aside class="callout warn"><strong>{L('Vermeden önce ikinci kişiyle doğrulayın.', 'Double-check with a second person before giving.')}</strong> {L('Bu sayfa sağlık çalışanları için karar desteğidir. Dozlar sağlıklı çocuk içindir; prematürelik, organ yetmezliği, obezite ve birlikte verilen ilaçlar dozu değiştirir. Eldeki ampulün derişimini ve kurum protokolünü esas alın.', 'This page is decision support for healthcare professionals. Doses assume a healthy child; prematurity, organ failure, obesity and co-administered drugs change them. Rely on the concentration of the ampoule in hand and your local protocol.')}</aside>
-      <div class="pd-bas" aria-hidden="true"><span>{L('Kullanım', 'Use')}</span><span>{L('Literatür dozu', 'Published dose')}</span><span>{L('Bu hasta için', 'For this patient')}</span></div>
       {bolum}
       <p class="empty-t" id="pd-bos" role="status" hidden>{L('Bu adla ilaç bulunamadı.', 'No drug found with that name.')}</p>
       <section class="card prose" aria-labelledby="yontem">
@@ -571,7 +571,7 @@ def page(L, icon, head, nav, footer):
       </section>
       <section class="card prose" aria-labelledby="kaynaklar">
         <h2 id="kaynaklar">{L('Kaynaklar', 'References')}</h2>
-        <ol class="ref-list">{refs}</ol>
+        <details class="pd-kay" id="pd-kay"><summary>{L(f'{len(used)} kaynağı göster', f'Show {len(used)} references')}{icon('chevron-down')}</summary><ol class="ref-list">{refs}</ol></details>
         <p class="muted small">{L('Son güncelleme', 'Last updated')}: {pick(TARIH)}. {L('FDA ve Birleşik Krallık belgeleri Türkiye’deki KÜB’den farklı olabilir.', 'FDA and UK documents may differ from the Turkish SmPC.')}</p>
       </section>
     </div>"""
