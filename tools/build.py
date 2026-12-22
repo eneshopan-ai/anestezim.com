@@ -17,6 +17,7 @@ import json, re, html, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mama_secimi  # /ybu-mama-secimi/ içeriği
 import protein_secimi  # /ybu-protein-amino-asit/ içeriği
+import picco  # /picco-parametreleri/ içeriği
 import pediatrik_doz  # /pediatrik-ilac-dozlari/ içeriği
 import beyin_olumu  # /beyin-olumu/ içeriği
 
@@ -499,6 +500,8 @@ SEO = {
                             'Enteral, oral ve modüler beslenme ürünlerinden alınan günlük kalori ve proteini hesaplayın; mevcut, ideal (Devine) veya düzeltilmiş ağırlığa göre kg başına hedefle karşılaştırın.'),
     'beyin-olumu/': ('Beyin Ölümü Tanısı, Apne Testi ve Donör Bakımı Dozları — Anestezim',
                      'Beyin ölümü tanısı için gerekenler, adım adım işaretlenen apne testi ve organ donöründe vazopressin, noradrenalin, inotrop, desmopressin ve steroid dozları; kaynaklı.'),
+    'picco-parametreleri/': ('PiCCO Parametreleri: Normal Değerler ve Anlamları — Anestezim',
+                             'PiCCO monitöründeki CI, GEDI, SVV, PPV, SVRI, GEF, CFI, dPmx, ELWI, PVPI ve diğer parametrelerin normal aralıkları; düşük ve yüksek değer ne anlama gelir, kaynaklı.'),
     'pediatrik-ilac-dozlari/': ('Pediatrik İlaç Dozları: Kilo ve m² ile Anestezi Dozu Hesaplama — Anestezim',
                                'Çocuklarda anestezik, opioid, kas gevşetici, acil, antiemetik, steroid ve analjezik ilaç dozları: kilo, yaş ve vücut yüzey alanına göre hesaplama, kaynaklı mg/kg dozları.'),
     'ybu-protein-amino-asit/': ('Yoğun Bakımda Protein ve Amino Asit Seçimi: Doz, Solüsyon, Ürün — Anestezim',
@@ -540,6 +543,8 @@ SEO_EN = {
                                       'Total milligrams and mg/kg from local anaesthetic concentration and volume; patient weight only.'),
     'beyin-olumu/': ('Brain Death: Diagnosis, Apnoea Test and Donor Care Doses — Anestezim',
                      'Requirements for brain death diagnosis, a step-by-step tick-through apnoea test, and vasopressin, noradrenaline, inotrope, desmopressin and steroid doses for organ donors, with references.'),
+    'picco-parametreleri/': ('PiCCO Parameters: Normal Values and Meaning — Anestezim',
+                             'Normal ranges of CI, GEDI, SVV, PPV, SVRI, GEF, CFI, dPmx, ELWI, PVPI and the other PiCCO monitor parameters, and what low and high values mean, with references.'),
     'pediatrik-ilac-dozlari/': ('Paediatric Anaesthesia Drug Dose Calculator (mg/kg and m²) — Anestezim',
                                'Paediatric doses of anaesthetics, opioids, muscle relaxants, emergency drugs, antiemetics, steroids and analgesics, calculated by weight, age and body surface area, with references.'),
     'ybu-protein-amino-asit/': ('ICU Protein and Amino Acid Selection: Dose, Solution, Product — Anestezim',
@@ -728,7 +733,7 @@ def footer(root):
         <p>{L("İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.", "Content is for general information only and does not replace examination, diagnosis or treatment. The calculators are decision-support tools, not an approved medical device. In an emergency, call your local emergency number (112 in Türkiye).")}</p>
       </div>
       <div><h2>{E(SECTIONS['anestezi']['title'])}</h2><ul>{col('anestezi')}<li><a href="{root}pediatrik-ilac-dozlari/">{L('Pediatrik İlaç Dozları', 'Paediatric Drug Doses')}</a></li>{col('blok-zamanlama', 'rejyonel', 'etkilesim-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'anestezi-skorlari')}</ul></div>
-      <div><h2>{E(SECTIONS['yogun-bakim']['title'])}</h2><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}<li><a href="{root}beyin-olumu/">{L('Beyin Ölümü ve Donör Bakımı', 'Brain Death and Donor Care')}</a></li><li><a href="{root}ybu-mama-secimi/">{L('YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection')}</a></li><li><a href="{root}ybu-protein-amino-asit/">{L('YBÜ’de Protein ve Amino Asit', 'ICU Protein and Amino Acids')}</a></li></ul></div>
+      <div><h2>{E(SECTIONS['yogun-bakim']['title'])}</h2><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}<li><a href="{root}beyin-olumu/">{L('Beyin Ölümü ve Donör Bakımı', 'Brain Death and Donor Care')}</a></li><li><a href="{root}ybu-mama-secimi/">{L('YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection')}</a></li><li><a href="{root}ybu-protein-amino-asit/">{L('YBÜ’de Protein ve Amino Asit', 'ICU Protein and Amino Acids')}</a></li><li><a href="{root}picco-parametreleri/">{L('PiCCO Parametreleri', 'PiCCO Parameters')}</a></li></ul></div>
       <div><h2>Site</h2><ul>
         <li><a href="{root}kilavuzlar/">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</a></li>
         <li><a href="{root}sss/">{L('Sık Sorulan Sorular', 'FAQ')}</a></li>
@@ -787,7 +792,8 @@ EK_SAYFALAR = {'ybu-kalori-protein': [('ybu-mama-secimi/', 'YBÜ’de Mama Seçi
 
 # Kategorili başlığın panelinde en üstte duran ek sayfa bağlantıları (Enes, 2026-12-22): Anesteziyoloji → Pediatrik İlaç Dozları
 FLY_EK = {'anestezi': [('pediatrik-ilac-dozlari/', 'Pediatrik İlaç Dozları', 'Paediatric Drug Doses', 'baby')],
-          'yogun-bakim': [('beyin-olumu/', 'Beyin Ölümü ve Donör Bakımı', 'Brain Death and Donor Care', 'brain')]}
+          'yogun-bakim': [('picco-parametreleri/', 'PiCCO Parametreleri', 'PiCCO Parameters', 'monitor-dot'),
+                          ('beyin-olumu/', 'Beyin Ölümü ve Donör Bakımı', 'Brain Death and Donor Care', 'brain')]}
 
 def fly_ek(sl, root):
     return ''.join(f'<a class="fly-all fly-ek" href="{root}{u}"><span class="fk-t">{icon(ic)}{L(tr, en)}</span>{icon("arrow-right")}</a>' for u, tr, en, ic in FLY_EK.get(sl, ()))
@@ -2867,6 +2873,9 @@ def search_json():
     pages.append(dict(t=L('Beyin Ölümü ve Donör Bakımı', 'Brain Death and Donor Care'), s=L('Tanı, adım adım apne testi, donörde vazopressör ve inotrop dozları', 'Diagnosis, step-by-step apnoea test, donor vasopressor and inotrope doses'),
                       k='beyin olumu ölümü apne testi organ donoru donör bakimi bagisi nakil kadavra vazopressin noradrenalin dobutamin dopamin desmopressin metilprednizolon hidrokortizon diabetes insipidus beyin sapi refleksleri koma brain death brainstem apnea apnoea test organ donor management donation vasopressor inotrope',
                       c=L('Protokol', 'Protocol'), sec=L('Yoğun Bakım', 'Intensive Care'), u='beyin-olumu/', col='#5B2FD6', soft='#ECE6FF', ic=icon('brain'), featured=False))
+    pages.append(dict(t=L('PiCCO Parametreleri', 'PiCCO Parameters'), s=L('Normal değerler ve anlamları · CI, GEDI, SVV, SVRI, ELWI, PVPI', 'Normal values and meaning · CI, GEDI, SVV, SVRI, ELWI, PVPI'),
+                      k='picco pulsion getinge hemodinami hemodinamik monitor monitorizasyon termodilusyon thermodilution hemodynamic monitoring normal deger ' + ' '.join(f"{p['k']} {p['ad'][0]} {p['ad'][1]}" for g in picco.GRUPLAR for p in g[4]).lower().replace('₂', '2') + ' evlw evlwi gedv gedvi svr co kalp debisi',
+                      c=L('Hemodinami', 'Haemodynamics'), sec=L('Yoğun Bakım', 'Intensive Care'), u='picco-parametreleri/', col='#5B2FD6', soft='#ECE6FF', ic=icon('monitor-dot'), featured=False))
     pages.append(dict(t=L('YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection'), s=L('Ek hastalığa ve duruma göre enteral ürün · ürün tablosu', 'Enteral formula by comorbidity and status · product table'),
                       k='mama secimi enteral beslenme urun formul yogun bakim ybu diyabet bobrek abh kbh diyaliz crrt karaciger siroz ensefalopati koah ards pankreatit sepsis yanik travma obezite ishal refeeding hiperkalemi immunonutrisyon espen aspen nepro glucerna diason diben nutrison peptisorb cubison jevity osmolite isosource novasource fresubin hepa reconvan impact oxepa pulmocare abound vital ensure enteral nutrition tube feed formula selection diabetes renal hepatic icu',
                       c=L('Beslenme', 'Nutrition'), sec=L('Yoğun Bakım', 'Intensive Care'), u='ybu-mama-secimi/', col='#5B2FD6', soft='#ECE6FF', ic=icon('utensils'), featured=False))
@@ -3075,6 +3084,7 @@ def build(lang):
     if lang == 'tr':  # bu iki aracın arayüz metinleri JS içinde; İngilizceleri sonraki aşamada
         out['blok-zamanlama/index.html'] = blok_zamanlama_page()
         out['ybu-kalori-protein/index.html'] = ybu_kalori_protein_page()
+    out['picco-parametreleri/index.html'] = picco.page(L, icon, head, nav, footer)
     out['pediatrik-ilac-dozlari/index.html'] = pediatrik_doz.page(L, icon, head, nav, footer)
     out['beyin-olumu/index.html'] = beyin_olumu.page(L, icon, head, nav, footer)
     out['ybu-mama-secimi/index.html'] = mama_secimi.page(L, icon, head, nav, footer)
