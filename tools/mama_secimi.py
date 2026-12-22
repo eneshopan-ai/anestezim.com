@@ -234,6 +234,37 @@ DURUMLAR = [
 ]
 
 
+# Seçim kutuları: ikon, kısa başlık, alt satır (tam ad kartlarda ve sonuçta yazar)
+KUTU = {
+    'sok': ('siren', ('Kontrolsüz şok', 'Uncontrolled shock'), ('Hipoksemi, aktif GİS kanaması', 'Hypoxaemia, active GI bleeding')),
+    'sepsis': ('thermometer', ('Sepsis', 'Sepsis'), ('Septik şok (stabil)', 'Septic shock (stable)')),
+    'sivi': ('droplet-off', ('Sıvı kısıtlaması', 'Fluid restriction'), ('Hipervolemi', 'Volume overload')),
+    'elektrolit': ('zap', ('Hiperkalemi', 'Hyperkalaemia'), ('Hiperfosfatemi', 'High phosphate')),
+    'ishal': ('toilet', ('İnatçı ishal', 'Persistent diarrhoea'), ('Malabsorpsiyon', 'Malabsorption')),
+    'iskemi': ('heart-pulse', ('Bağırsak iskemisi riski', 'Bowel ischaemia risk'), ('Ağır dismotilite', 'Severe dysmotility')),
+    'refeeding': ('battery-low', ('Refeeding riski', 'Refeeding risk'), ('Hipofosfatemi', 'Low phosphate')),
+    'diyabet': ('candy', ('Diyabet', 'Diabetes'), ('Stres hiperglisemisi', 'Stress hyperglycaemia')),
+    'abh': ('bean', ('ABH / KBH', 'AKI / CKD'), ('RRT almıyor', 'Not on KRT')),
+    'rrt': ('refresh-cw', ('Diyaliz', 'Dialysis'), ('Sürekli RRT', 'Continuous KRT')),
+    'karaciger': ('test-tube', ('Siroz', 'Cirrhosis'), ('Akut karaciğer yetmezliği', 'Acute liver failure')),
+    'he': ('moon-star', ('Hepatik ensefalopati', 'Hepatic encephalopathy'), None),
+    'koah': ('lungs', ('KOAH', 'COPD'), ('Hiperkapnik solunum yetmezliği', 'Hypercapnic respiratory failure')),
+    'ards': ('wind', ('ARDS', 'ARDS'), ('Akut solunum sıkıntısı sendromu', 'Acute respiratory distress syndrome')),
+    'pankreatit': ('flask-conical', ('Akut pankreatit', 'Acute pancreatitis'), None),
+    'cerrahi': ('scissors', ('Majör cerrahi', 'Major surgery'), ('Özellikle tümör', 'Especially cancer')),
+    'travma': ('ambulance', ('Ağır travma', 'Severe trauma'), None),
+    'tbh': ('brain', ('Travmatik beyin hasarı', 'Traumatic brain injury'), None),
+    'yanik': ('flame', ('Majör yanık', 'Major burns'), None),
+    'obezite': ('scale', ('Obezite', 'Obesity'), ('BKİ ≥30', 'BMI ≥30')),
+    'yara': ('bandage', ('Basınç yarası', 'Pressure injury'), None),
+    'silo': ('milk', ('Şilöz kaçak', 'Chyle leak'), ('Şilotoraks', 'Chylothorax')),
+}
+GRUP = {
+    'durum': ('activity', ('Şu an hastada ne var?', 'What is happening now?')),
+    'hastalik': ('clipboard-list', ('Eşlik eden hastalık veya yatış tanısı', 'Coexisting disease or admission diagnosis')),
+}
+
+
 def page(L, icon, head, nav, footer):
     en = L('', 'x') == 'x'
     pick = lambda p: p if isinstance(p, str) else p[1 if en else 0]
@@ -256,8 +287,14 @@ def page(L, icon, head, nav, footer):
 
     secim = kartlar = ''
     for gid, gad, ds in DURUMLAR:
-        secim += (f'<fieldset class="ms-grup"><legend>{E(pick(gad))}</legend><div class="ms-chips">' + ''.join(
-            f'<label class="ms-chip"><input type="checkbox" value="{d["id"]}"><span>{E(pick(d["ad"]))}</span></label>' for d in ds) + '</div></fieldset>')
+        gik, galt = GRUP[gid]
+        secim += (f'<fieldset class="ms-grup ms-g-{gid}"><legend><span class="ms-gi">{icon(gik)}</span><span class="ms-gt"><b>{E(pick(gad))}</b><small>{E(pick(galt))}</small></span>'
+                  f'<span class="ms-say" hidden></span></legend><div class="ms-chips">')
+        for d in ds:
+            ik, kad, kalt = KUTU[d['id']]
+            secim += (f'<label class="ms-chip"><input type="checkbox" value="{d["id"]}"><span class="ms-k"><span class="ms-ki">{icon(ik)}</span><span class="ms-kt"><b>{E(pick(kad))}</b>'
+                      + (f'<small>{E(pick(kalt))}</small>' if kalt else '') + f'</span><span class="ms-tik">{icon("check")}</span></span></label>')
+        secim += '</div></fieldset>'
         kartlar += f'<h3 class="ms-gh" data-g="{gid}">{E(pick(gad))}</h3><div class="ms-kartlar" data-g="{gid}">'
         for d in ds:
             sinif = ''.join(f'<a class="ms-s" href="#s-{k}">{E(pick(SINIF[k]))}</a>' for k in d['sinif'])
@@ -289,14 +326,16 @@ def page(L, icon, head, nav, footer):
         f' · <a class="verify" href="https://pubmed.ncbi.nlm.nih.gov/{pm}/" target="_blank" rel="noopener noreferrer">PMID: {pm}</a></span></li>' for i, (_, cit, doi, pm) in enumerate(REF))
 
     # JS'nin kullandığı metinler: ürün sınıfı adları ve birden çok durum seçildiğinde gösterilen uyarılar
-    urunler = {k: ', '.join(u[0] for u in us) for k, _, us in URUNLER}
-    lifsiz = lambda k: ', '.join(u[0] for u in dict((a, c) for a, _, c in URUNLER)[k] if u[3] == 0)
+    urunler = {k: [u[0] for u in us] for k, _, us in URUNLER}
+    lifsiz = lambda k: [u[0] for u in dict((a, c) for a, _, c in URUNLER)[k] if u[3] == 0]
     data = dict(
         ad={d['id']: pick(d['ad']) for _, _, ds in DURUMLAR for d in ds}, sinif={k: pick(v) for k, v in SINIF.items()}, urun=urunler,
+        sec={d['id']: pick(d['sec']) for _, _, ds in DURUMLAR for d in ds},
         lifsiz={k: lifsiz(k) for k in ('standart', 'protein', 'enerji', 'peptid')},
         t=dict(
-            dur=L('Önce hastayı stabilize edin; enteral beslenmeyi erteleyin. Aşağıdaki seçim, beslenme başlatılabildiğinde geçerlidir.', 'Stabilise the patient first and delay enteral nutrition. The selection below applies once feeding can start.'),
-            ilk=L('İlk seçenek', 'First choice'), diger=L('Diğer seçilen durum için', 'For the other selected condition'), icin=L('Neden', 'Because of'),
+            dur=L('Enteral beslenmeyi erteleyin', 'Delay enteral nutrition'),
+            dur2=L('Önce hastayı stabilize edin. Aşağıdaki seçim, beslenme başlatılabildiğinde geçerlidir.', 'Stabilise the patient first. The selection below applies once feeding can start.'),
+            sonra=L('Beslenme başlayınca', 'Once feeding starts'), once=L('Önce stabilizasyon', 'Stabilise first'), ilk=L('Önerilen mama', 'Suggested formula'), veya=L('veya', 'or'), tablo=L('Değerleri karşılaştır', 'Compare values'), diger=L('Diğer seçilen durum için', 'For the other selected condition'), icin=L('Neden', 'Because of'),
             ornek=L('Ürünler', 'Products'), dikkat=L('Birlikte dikkat edilecekler', 'Points to watch together'),
             immun_sepsis=L('Sepsis seçili: immünomodülatör ürün rutin önerilmez, standart veya yüksek proteinli ürün kullanın.', 'Sepsis is selected: immune-modulating formula is not routinely advised; use a standard or high-protein formula.'),
             iskemi=L('Bağırsak iskemisi riski veya dismotilite seçili: listeden yalnız lifsiz ürünler gösterildi; içeriği doğrulanamayan veya lif içeren sınıflar çıkarıldı.', 'Bowel ischaemia risk or dysmotility is selected: only fibre-free products are shown; classes containing fibre or with unverified content were removed.'),
@@ -306,7 +345,7 @@ def page(L, icon, head, nav, footer):
             abh_protein=L('ABH (RRT yok) seçili: protein hedefini 1,0–1,3 g/kg/gün aralığında tutun; diğer durumlar için yazan yüksek hedefleri uygulamayın.', 'AKI without KRT is selected: keep protein at 1.0–1.3 g/kg/day; do not apply the higher targets listed for other conditions.'),
             yara_gln=L('Basınç yarası için glutaminli eklerden böbrek/karaciğer yetmezliği veya sepsis varken kaçının (çoklu organ yetmezliğinde mortalite artışı bildirilmiştir).', 'Avoid glutamine-containing wound supplements with renal/hepatic failure or sepsis (higher mortality was reported in multi-organ failure).'),
             abh_rrt=L('“RRT almıyor” ve “Diyaliz / sürekli RRT” birlikte seçildi; hastanın durumuna uyanı bırakın.', '“Not on KRT” and “Dialysis / continuous KRT” are both selected; keep the one that applies.'),
-            sayi=L('durum seçildi', 'selected')))
+            sayi=L('seçili', 'selected')))
     js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
 
     toc = ''.join(f'<a class="sss-chip" href="#{i}"><span>{t}</span></a>' for i, t in (
@@ -315,15 +354,24 @@ def page(L, icon, head, nav, footer):
     body = f"""    <nav class="sss-toc last-toc" aria-label="{L('Bu sayfada', 'On this page')}">{toc}</nav>
     <div id="ms" class="last ms">
       <section class="card ms-arac" id="secim" aria-labelledby="ms-h">
-        <div class="ms-bas"><h2 id="ms-h">{L('Hastanın durumunu seçin', 'Select the patient’s conditions')}</h2><button type="button" class="btn btn-ghost" id="ms-temizle" hidden>{L('Temizle', 'Clear')}</button></div>
-        <p class="muted small">{L('Birden fazla seçebilirsiniz. Seçim cihazınızdan çıkmaz ve saklanmaz.', 'You can select more than one. The selection is not stored and never leaves your device.')}</p>
-        {secim}
+        <div class="ms-sol">
+          <div class="ms-bas"><h2 id="ms-h">{L('Hastanın durumunu seçin', 'Select the patient’s conditions')}</h2><button type="button" class="ms-temizle" id="ms-temizle" hidden>{icon('rotate-ccw')}{L('Temizle', 'Clear')}</button></div>
+          <p class="muted small">{L('Birden fazla seçebilirsiniz. Seçim cihazınızdan çıkmaz ve saklanmaz.', 'You can select more than one. The selection is not stored and never leaves your device.')}</p>
+          {secim}
+        </div>
+        <div class="ms-sag">
         <div class="ms-sonuc" id="ms-sonuc" aria-live="polite">
-          <p class="ms-et">{L('Seçim yoksa başlangıç', 'Default starting point')}</p>
-          <p class="ms-ana">{E(pick(SINIF['standart']))} / {E(pick(SINIF['lifli']))}</p>
-          <p class="small">{L('ASPEN/SCCM: yoğun bakımda enteral beslenmeye standart polimerik ürünle başlayın.', 'ASPEN/SCCM: start enteral nutrition in the ICU with a standard polymeric formula.')}{cite('{aspen16}')}</p>
+          <div class="ms-o">
+            <p class="ms-et">{L('Seçim yoksa başlangıç', 'Default starting point')}</p>
+            <p class="ms-ana">{E(pick(SINIF['standart']))}</p>
+            <p class="ms-veya"><span>{L('veya', 'or')}</span></p>
+            <p class="ms-ana">{E(pick(SINIF['lifli']))}</p>
+            <p class="ms-not">{L('ASPEN/SCCM: yoğun bakımda enteral beslenmeye standart polimerik ürünle başlayın.', 'ASPEN/SCCM: start enteral nutrition in the ICU with a standard polymeric formula.')}{cite('{aspen16}')}</p>
+          </div>
         </div>
         <p class="muted small">{L('Birden fazla durum seçildiğinde çıkan özet, tek tek kılavuz önerilerinin birleştirilmesidir; ayrı bir kılavuz önerisi değildir.', 'With several conditions, the summary combines the individual guideline recommendations; it is not itself a guideline recommendation.')}</p>
+        </div>
+        <a class="ms-bar" id="ms-bar" href="#ms-sonuc" hidden><span><small></small><b></b></span>{icon('chevron-down')}</a>
       </section>
 
       <section class="card prose" aria-labelledby="ilkeler">
