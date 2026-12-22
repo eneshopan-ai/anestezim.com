@@ -1,5 +1,5 @@
 /* anestezim.com — çevrimdışı (offline) klinik erişim için hafif Service Worker */
-const CACHE = 'anestezim-v9';
+const CACHE = 'anestezim-v10';
 const CORE = [
   '/',
   '/kilavuzlar/',
@@ -60,9 +60,10 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  /* HTML/CSS/JS/JSON: önce ağ, ağ yoksa önbellek */
+  /* HTML/CSS/JS/JSON: önce ağ, ağ yoksa önbellek. no-cache: tarayıcının 10 dakikalık kopyası sunucuya sorulmadan
+     kullanılmaz; yoksa yeni sayfa bir dilde görünüp ötekinde görünmeyebiliyor */
   e.respondWith(
-    fetch(e.request).then((res) => {
+    fetch(e.request, { cache: 'no-cache' }).then((res) => {
       if (res.ok) { const cl = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, cl)); }
       return res;
     }).catch(() => caches.match(e.request))
