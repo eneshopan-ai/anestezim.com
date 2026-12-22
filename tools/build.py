@@ -2253,18 +2253,57 @@ BESLENME_URUNLERI = [
     ('Oxepa', 1.5, 0.06, 'cc', 'enteral', 'Pulmoner'),
     ('Abound', 89, 14.8, 'saşe', 'module', 'Saşe başına değer'),
     ('Fortimel Energy', 1.5, 0.06, 'cc', 'oral', 'Yüksek kalorili'),
-    ('Resource Glutamin', 85, 5, 'saşe', 'module', 'Saşe başına değer'),
-    ('Nutrison MF', 1.25, 0.063, 'cc', 'enteral', 'Multi fibre'),
+    ('Resource Glutamin', 20, 5, 'saşe', 'module', 'Saşe başına değer'),
+    ('Nutrison Multi Fibre', 1.03, 0.04, 'cc', 'enteral', 'Lifli'),
     ('Nutrivigor', 1.5, 0.09, 'cc', 'oral', 'Yüksek proteinli'),
-    ('Ensure Plus', 1.5, 0.065, 'cc', 'oral', 'Yüksek kalorili'),
+    ('Ensure Plus', 1.5, 0.0625, 'cc', 'oral', 'Yüksek kalorili'),
     ('Fresubin Hepa', 1.3, 0.04, 'cc', 'enteral', 'Hepatik'),
     ('Impact Glutamin', 1.013, 0.06, 'cc', 'enteral', 'İmmünonütrisyon'),
     ('Resource Diyabet', 1, 0.07, 'cc', 'oral', 'Diyabetik'),
     ('Vital', 1.5, 0.067, 'cc', 'enteral', 'Peptid bazlı'),
     ('Resource Energy', 1.5, 0.056, 'cc', 'oral', 'Yüksek kalorili'),
-    ('Nutrison', 1, 0.05, 'cc', 'enteral', 'Standart'),
+    ('Nutrison', 1, 0.04, 'cc', 'enteral', 'Standart'),
     ('Osmolite', 1, 0.04, 'cc', 'enteral', 'Standart izotonik'),
-    ('Jevity Plus', 1.2, 0.05, 'cc', 'enteral', 'Lifli'),
+    ('Jevity Plus', 1.2, 0.0555, 'cc', 'enteral', 'Lifli'),
+]
+
+# Belgesi doğrulanmış ek ürünler. Tüp mamalarının değerleri mama seçimi tablosundan okunur (tek kaynak).
+_MAMA = {u[0]: u for _, _, us in mama_secimi.URUNLER for u in us}
+for _ad, _not in [('Nutrison Protein Plus', 'Yüksek proteinli'), ('Nutrison Protein Plus Multi Fibre', 'Yüksek proteinli, lifli'),
+                  ('Nutrison Energy', 'Enerji yoğun'), ('Jevity', 'Lifli'), ('Isosource Standard Fibre', 'Lifli'), ('Isosource Protein', 'Yüksek proteinli'),
+                  ('Isosource Energy', 'Enerji yoğun'), ('Ensure TwoCal', 'Enerji yoğun'), ('Fresubin 1800 Complete', 'Yüksek proteinli'),
+                  ('Novasource GI Control', 'Çözünür lifli'), ('Glucerna Select', 'Diyabetik'), ('Nutrison Advanced Diason', 'Diyabetik'),
+                  ('Nutrison Advanced Diason Low Energy', 'Diyabetik, düşük enerjili'), ('Diben', 'Diyabetik'), ('Novasource Diabetes', 'Diyabetik'),
+                  ('Nutrison Advanced Peptisorb', 'Peptid bazlı'), ('Impact Enteral', 'İmmünonütrisyon'), ('Reconvan', 'İmmünonütrisyon'),
+                  ('Nutrison Advanced Cubison', 'Yara iyileşmesi')]:
+    BESLENME_URUNLERI.append((_ad, round(_MAMA[_ad][1] / 100, 4), round(_MAMA[_ad][2] / 100, 4), 'cc', 'enteral', _not))
+BESLENME_URUNLERI += [
+    ('Pulmocare', 1.51, 0.0625, 'cc', 'enteral', 'Pulmoner'),
+    ('Fortimel Compact Protein', 2.4, 0.144, 'cc', 'oral', 'Yüksek proteinli'),
+    ('Cubitan', 1.24, 0.088, 'cc', 'oral', 'Yara iyileşmesi'),
+    ('Diasip', 1.04, 0.049, 'cc', 'oral', 'Diyabetik'),
+    ('Fresubin Energy Drink / Energy Fibre', 1.5, 0.056, 'cc', 'oral', 'Yüksek kalorili'),
+    ('Fresubin 2 kcal Drink / 2 kcal Fibre', 2.0, 0.1, 'cc', 'oral', 'Yüksek kalorili, proteinli'),
+    ('Diben Drink', 1.5, 0.075, 'cc', 'oral', 'Diyabetik'),
+    ('Resource Protein', 1.25, 0.094, 'cc', 'oral', 'Yüksek proteinli'),
+    ('Resource 2.0 Fibre', 2.0, 0.09, 'cc', 'oral', 'Enerji yoğun, lifli'),
+    ('Ensure Plus Fibre', 1.55, 0.0625, 'cc', 'oral', 'Lifli'),
+    ('Impact Oral (toz, 74 g)', 303, 18, 'saşe', 'oral', 'İmmünonütrisyon'),
+    ('Fresubin YOcrème (125 g)', 187.5, 9.4, 'kap', 'oral', 'Yüksek proteinli krema'),
+    ('Fresubin Protein Powder', 3.6, 0.87, 'g', 'module', 'Protein tozu, gram başına'),
+    ('Protifar', 3.68, 0.872, 'g', 'module', 'Protein tozu, gram başına'),
+    ('Resource whey protein', 3.62, 0.88, 'g', 'module', 'Protein tozu, gram başına'),
+]
+# Hesaplayıcının ürün belgeleri
+BESLENME_BELGE = [(ad, url) for ad, url in mama_secimi.URUN_KAYNAK.values()] + [
+    (protein_secimi.KAYNAK[k][0], protein_secimi.KAYNAK[k][1]) for k in ('fkpp', 'protifar', 'resource', 'rglut')] + [
+    ('Abbott ES, Pulmocare', 'https://dam.abbott.com/es-es/nutrition/e/Nutricion%20(adulta%20e%20infantil)%20-%20Dietas%20estandar%20por%20patologia%20-%20EPOC%20Fibrisis%20quistica%20-%20PULMOCARE.pdf'),
+    ('Abbott IE 2019, Ensure Plus Fibre', 'https://www.abbottnutrition.ie/downloads/Ensure-Plus-Fibre-datasheet-HCP-version-9-October-2019.pdf'),
+    ('Nutricia PT 2025 (Fortimel, Cubitan, Diasip)', 'https://nutricia.pt/wp-content/uploads/2025/11/08_Vademecum-Completo-2025_Setembro.pdf'),
+    ('Fresenius Kabi 2025 (Fresubin, Diben Drink)', 'https://www.fresenius-kabi.com/content/dam/fresenius-kabi/at-homecare/documents/enterale-folder/OE-300445-Trink-Sonden-Pulverprodukte-RZ_250305_web.pdf.coredownload.pdf'),
+    ('Nestlé SG, Resource Protein', 'https://www.nestlehealthscience.sg/brands/resource/resource-protein-200ml'),
+    ('Nestlé UK 2023, Resource 2.0 Fibre', 'https://www.nestlehealthscience.co.uk/sites/default/files/2023-10/FS_NESTLE_RESOURCE_2.0_FIBRE.pdf'),
+    ('Nestlé CH 2025, Oral Impact', 'https://www.nestlehealthscience.ch/sites/default/files/2025-07/Oral_Impact_DE.pdf'),
 ]
 BESLENME_KAT = [('enteral', 'Enteral', 'Tüple verilen ürünler', 'droplet'), ('oral', 'Oral', 'Ağızdan destek ürünleri', 'milk'),
                 ('module', 'Modüler', 'Tek başına eklenen destekler', 'layers')]
@@ -2280,16 +2319,14 @@ BESLENME_KAYNAK = [
     ('Protein dışı kalori / azot oranı', 'Azot = protein ÷ 6,25.', [
         ('Mariotti F, Tomé D, Mirand PP. Converting nitrogen into protein — beyond 6.25 and Jones\' factors. Crit Rev Food Sci Nutr. 2008;48(2):177–184.', 'https://doi.org/10.1080/10408390701279749', 'doi:10.1080/10408390701279749')]),
     ('Ürün besin değerleri',
-     'Ürün değerleri başlangıç değerleridir. Üreticiler formülleri değiştirebilir; her ürünün güncel değeri için üretici etiketine bakın. Listede olmayan ya da değeri farklı bir ürün için "Diğer ürün" satırını kullanın.', [
-        ('Abbott', 'https://www.abbott.com/', 'abbott.com'), ('Nutricia', 'https://www.nutricia.com/', 'nutricia.com'),
-        ('Nestlé Health Science', 'https://www.nestlehealthscience.com/', 'nestlehealthscience.com'), ('Fresenius Kabi', 'https://www.fresenius-kabi.com/', 'fresenius-kabi.com')]),
+     'Ürün değerleri üretici belgelerindendir; bir kısmı yurt dışı belgesidir ve Türkiye etiketi farklı olabilir. Güncel değer için ürün etiketine bakın. Listede olmayan ya da değeri farklı bir ürün için "Diğer ürün" satırını kullanın.', []),
 ]
 
 def ybu_kalori_protein_page():
     def num(v):
         return ('%g' % v).replace('.', ',')
     def row(i, ad, kc, pr, birim, note):
-        step = 50 if birim == 'cc' else 1
+        step = {'cc': 50, 'g': 5}.get(birim, 1)
         return (f'<li class="kp-row" data-kcal="{kc}" data-prot="{pr}" data-step="{step}">'
                 f'<div class="kp-ad"><b>{E(ad)}</b><span>{E(note)} · {num(kc)} kcal/{birim} · {num(pr)} g/{birim}</span></div>'
                 f'<div class="kp-mik"><button type="button" class="kp-btn" data-eksi aria-label="{E(ad)} azalt">{icon("minus")}</button>'
@@ -2311,12 +2348,15 @@ def ybu_kalori_protein_page():
     kaynak = ''
     for baslik, not_, refs in BESLENME_KAYNAK:
         kaynak += f'<h3>{E(baslik)}</h3>' + (f'<p class="muted small">{E(not_)}</p>' if not_ else '')
+        refs = refs or [(ad, url, 'belge') for ad, url in BESLENME_BELGE]
         kaynak += '<ul class="kp-ref">' + ''.join(f'<li>{E(c)} <a href="{u}" target="_blank" rel="noopener noreferrer">{E(l)}</a></li>' for c, u, l in refs) + '</ul>'
     body = f"""    <div id="kp" class="kp">
       <div class="kp-col">
         <section class="card" aria-labelledby="kp-u-h">
           <div class="kp-bas"><h2 id="kp-u-h">Alınan ürünler <span class="kp-say" id="kp-say"></span></h2><button type="button" class="btn btn-ghost" data-kp-sifirla>Sıfırla</button></div>
-          <p class="muted small">Miktar girilen her ürün hesaba katılır. Kalori = birim başına kalori × miktar; protein = birim başına protein × miktar. − / + düğmeleri cc'de 50, saşede 1 basamak değiştirir.</p>
+          <p class="muted small">Miktar girilen her ürün hesaba katılır. Kalori = birim başına kalori × miktar; protein = birim başına protein × miktar. − / + düğmeleri cc'de 50, gramda 5, saşe ve kapta 1 basamak değiştirir.</p>
+          <div class="field kp-ara"><label for="kp-ara">Ürün ara</label><input id="kp-ara" type="search" autocomplete="off" placeholder="örn. Nutrison, diyabetik, protein"></div>
+          <p class="muted small" id="kp-yok" role="status" hidden>Eşleşen ürün yok. Aşağıdaki “Diğer ürün” satırını kullanabilirsiniz.</p>
           {gruplar}{diger}
         </section>
       </div>

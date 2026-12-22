@@ -920,3 +920,5 @@ html[data-theme="dark"] .ms-dur .ms-sec{color:#FDA4AF}
   .pd-u{grid-column:1/-1;font-weight:600}
   .pd-i{padding:12px 13px}
 }
+/* kalori-protein: ürün arama */
+.kp-row[hidden],.kp-grup[hidden]{display:none!important}.kp-ara{margin:4px 0 8px}.kp-ara input{width:100%}
