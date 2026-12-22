@@ -21,6 +21,7 @@ import blok_ilac  # /sinir-blogu-ilac-hazirlama/ içeriği
 import picco  # /picco-parametreleri/ içeriği
 import pediatrik_doz  # /pediatrik-ilac-dozlari/ içeriği
 import crrt  # /ybu-crrt/ içeriği
+import antibiyotik  # /ybu-antibiyotik/ içeriği
 import beyin_olumu  # /beyin-olumu/ içeriği
 import calc_seo  # hesaplayıcıların arama başlıkları ve ilgili sayfaları
 
@@ -503,6 +504,8 @@ SEO = {
                             'Enteral, oral ve modüler beslenme ürünlerinden alınan günlük kalori ve proteini hesaplayın; mevcut, ideal (Devine) veya düzeltilmiş ağırlığa göre kg başına hedefle karşılaştırın.'),
     'sinir-blogu-ilac-hazirlama/': ('Sinir Bloğu Dozları: Hacim, Derişim ve Adjuvan Hazırlama',
                                'Periferik sinir ve fasya planı bloklarında enjektör hazırlama: kaç mL lokal anestezik, hangi derişim, deksametazon, deksmedetomidin ve adrenalin dozu; kaynaklı hesaplama.'),
+    'ybu-antibiyotik/': ('Antibiyotik Renal Doz Ayarı: GFR, Kreatinin Klerensi ve CRRT — Anestezim',
+                        'Kilo ve kreatininle kreatinin klerensi ve eGFR hesabı; antibiyotik dozunun böbrek işlevine, hemodiyalize ve CRRT akımına göre ayarlanması. Kaynakları yan yana gösterilir.'),
     'ybu-crrt/': ('CRRT Reçetesi, Filtre ve Mod Seçimi (CVVH, CVVHD, CVVHDF) — Anestezim',
                   'Yoğun bakımda endikasyona göre hemofiltre ve CRRT modu seçimi; kilo ve hematokritle doz, kan akımı, filtrasyon fraksiyonu, sitrat ve net ultrafiltrasyon hesabı. Güncel kaynaklı.'),
     'beyin-olumu/': ('Beyin Ölümü Tanısı, Apne Testi ve Donör Bakımı — Anestezim',
@@ -550,6 +553,8 @@ SEO_EN = {
                                       'Total milligrams and mg/kg from local anaesthetic concentration and volume; patient weight only.'),
     'sinir-blogu-ilac-hazirlama/': ('Nerve Block Drug Preparation: Volume, Concentration, Adjuvants — Anestezim',
                                'Prepare the syringe for peripheral nerve and fascial plane blocks: local anaesthetic volume and concentration, dexamethasone, dexmedetomidine and epinephrine doses, with references.'),
+    'ybu-antibiyotik/': ('Antibiotic Renal Dosing: GFR, Creatinine Clearance and CRRT — Anestezim',
+                        'Calculate creatinine clearance and eGFR, then adjust antibiotic doses for renal function, haemodialysis or CRRT effluent flow, with sources shown side by side.'),
     'ybu-crrt/': ('CRRT Prescription, Filter and Mode Selection (CVVH, CVVHD, CVVHDF) — Anestezim',
                   'Choose the haemofilter and CRRT mode by ICU indication; calculate dose, blood flow, filtration fraction, citrate and net ultrafiltration from weight and haematocrit, with current references.'),
     'beyin-olumu/': ('Brain Death: Diagnosis, Apnoea Test and Donor Care Doses — Anestezim',
@@ -744,7 +749,7 @@ def footer(root):
         <p>{L("İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.", "Content is for general information only and does not replace examination, diagnosis or treatment. The calculators are decision-support tools, not an approved medical device. In an emergency, call your local emergency number (112 in Türkiye).")}</p>
       </div>
       <div><h2>{E(SECTIONS['anestezi']['title'])}</h2><ul>{col('anestezi')}<li><a href="{root}sinir-blogu-ilac-hazirlama/">{L('Sinir Bloğu İlaç Hazırlama', 'Nerve Block Drug Preparation')}</a></li><li><a href="{root}pediatrik-ilac-dozlari/">{L('Pediatrik İlaç Dozları', 'Paediatric Drug Doses')}</a></li>{col('blok-zamanlama', 'rejyonel', 'etkilesim-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'anestezi-skorlari')}</ul></div>
-      <div><h2>{E(SECTIONS['yogun-bakim']['title'])}</h2><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}<li><a href="{root}ybu-crrt/">{L('CRRT: Filtre, Mod ve Reçete', 'CRRT: Filter, Mode, Prescription')}</a></li><li><a href="{root}beyin-olumu/">{L('Beyin Ölümü ve Donör Bakımı', 'Brain Death and Donor Care')}</a></li><li><a href="{root}ybu-mama-secimi/">{L('YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection')}</a></li><li><a href="{root}ybu-protein-amino-asit/">{L('YBÜ’de Protein ve Amino Asit', 'ICU Protein and Amino Acids')}</a></li><li><a href="{root}picco-parametreleri/">{L('PiCCO Parametreleri', 'PiCCO Parameters')}</a></li></ul></div>
+      <div><h2>{E(SECTIONS['yogun-bakim']['title'])}</h2><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}<li><a href="{root}ybu-antibiyotik/">{L('Antibiyotik Renal ve CRRT Dozu', 'Antibiotic Renal and CRRT Dosing')}</a></li><li><a href="{root}ybu-crrt/">{L('CRRT: Filtre, Mod ve Reçete', 'CRRT: Filter, Mode, Prescription')}</a></li><li><a href="{root}beyin-olumu/">{L('Beyin Ölümü ve Donör Bakımı', 'Brain Death and Donor Care')}</a></li><li><a href="{root}ybu-mama-secimi/">{L('YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection')}</a></li><li><a href="{root}ybu-protein-amino-asit/">{L('YBÜ’de Protein ve Amino Asit', 'ICU Protein and Amino Acids')}</a></li><li><a href="{root}picco-parametreleri/">{L('PiCCO Parametreleri', 'PiCCO Parameters')}</a></li></ul></div>
       <div><h2>Site</h2><ul>
         <li><a href="{root}kilavuzlar/">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</a></li>
         <li><a href="{root}sss/">{L('Sık Sorulan Sorular', 'FAQ')}</a></li>
@@ -804,7 +809,8 @@ EK_SAYFALAR = {'ybu-kalori-protein': [('ybu-mama-secimi/', 'YBÜ’de Mama Seçi
 # Kategorili başlığın panelinde en üstte duran ek sayfa bağlantıları (Enes, 2026-12-22): Anesteziyoloji → Pediatrik İlaç Dozları
 FLY_EK = {'anestezi': [('sinir-blogu-ilac-hazirlama/', 'Sinir Bloğu İlaç Hazırlama', 'Nerve Block Drug Preparation', 'syringe'),
                        ('pediatrik-ilac-dozlari/', 'Pediatrik İlaç Dozları', 'Paediatric Drug Doses', 'baby')],
-          'yogun-bakim': [('ybu-crrt/', 'CRRT: Filtre, Mod ve Reçete', 'CRRT: Filter, Mode, Prescription', 'droplets'),
+          'yogun-bakim': [('ybu-antibiyotik/', 'Antibiyotik Renal / CRRT Dozu', 'Antibiotic Renal / CRRT Dosing', 'pill'),
+                          ('ybu-crrt/', 'CRRT: Filtre, Mod ve Reçete', 'CRRT: Filter, Mode, Prescription', 'droplets'),
                           ('picco-parametreleri/', 'PiCCO Parametreleri', 'PiCCO Parameters', 'monitor-dot'),
                           ('beyin-olumu/', 'Beyin Ölümü ve Donör Bakımı', 'Brain Death and Donor Care', 'brain')]}
 
@@ -2886,6 +2892,9 @@ def search_json():
     pages.append(dict(t=L('Pediatrik İlaç Dozları', 'Paediatric Drug Doses'), s=L('Kilo, yaş ve m² ile doz hesabı · anestezi, acil, antiemetik, steroid, analjezik', 'Doses by weight, age and m² · anaesthesia, emergency, antiemetic, steroid, analgesic'),
                       k='pediatrik cocuk çocuk bebek yenidogan ilac doz dozlari mg/kg kilo paediatric pediatric child drug dose ' + ' '.join(f"{i['ad'][0]} {i['ad'][1]} {i['marka']}" for _, _, _, ils in pediatrik_doz.GRUPLAR for i in ils).lower(),
                       c=L('Pediatrik', 'Paediatric'), sec=L('Anesteziyoloji', 'Anaesthesiology'), u='pediatrik-ilac-dozlari/', col='#0B7268', soft='#DDF7F2', ic=icon('baby'), featured=False))
+    pages.append(dict(t=L('Antibiyotik Renal ve CRRT Dozu', 'Antibiotic Renal and CRRT Dosing'), s=L('Kreatinin klerensi ve eGFR hesabı · böbrek işlevine, hemodiyalize ve CRRT akımına göre doz', 'Creatinine clearance and eGFR · doses by renal function, haemodialysis and CRRT flow'),
+                      k='antibiyotik antibiotic doz ayarı renal böbrek bobrek gfr egfr kreatinin klerensi crcl cockcroft gault crrt cvvh cvvhd cvvhdf hemodiyaliz diyaliz dosing kidney creatinine clearance ' + ' '.join(f"{d['ad'][0]} {d['ad'][1]} {d['ara']}" for d in antibiyotik.ILAC).lower(),
+                      c=L('Böbrek', 'Kidney'), sec=L('Yoğun Bakım', 'Intensive Care'), u='ybu-antibiyotik/', col='#5B2FD6', soft='#ECE6FF', ic=icon('pill'), featured=False))
     pages.append(dict(t=L('CRRT: Filtre, Mod ve Reçete', 'CRRT: Filter, Mode and Prescription'), s=L('Endikasyona göre hemofiltre ve mod · doz, sitrat, net UF ve filtrasyon fraksiyonu hesabı', 'Haemofilter and mode by indication · dose, citrate, net UF and filtration fraction'),
                       k='crrt cvvh cvvhd cvvhdf rrt hemofiltrasyon hemodiyafiltrasyon hemodiyaliz diyaliz filtre recete reçete sitrat regiocit prismaflex prismax multifiltrate oxiris st150 st100 hf1400 emic2 cytosorb ultrafiltrasyon effluent efluent filtrasyon fraksiyonu aki abh bobrek böbrek haemofiltration dialysis citrate prescription filter kidney replacement',
                       c=L('Böbrek', 'Kidney'), sec=L('Yoğun Bakım', 'Intensive Care'), u='ybu-crrt/', col='#5B2FD6', soft='#ECE6FF', ic=icon('droplets'), featured=False))
@@ -3157,6 +3166,7 @@ def build(lang):
         out['blok-zamanlama/index.html'] = blok_zamanlama_page()
         out['ybu-kalori-protein/index.html'] = ybu_kalori_protein_page()
     out['sinir-blogu-ilac-hazirlama/index.html'] = blok_ilac.page(L, icon, head, nav, footer)
+    out['ybu-antibiyotik/index.html'] = antibiyotik.page(L, icon, head, nav, footer)
     out['ybu-crrt/index.html'] = crrt.page(L, icon, head, nav, footer)
     out['picco-parametreleri/index.html'] = picco.page(L, icon, head, nav, footer)
     out['pediatrik-ilac-dozlari/index.html'] = pediatrik_doz.page(L, icon, head, nav, footer)
