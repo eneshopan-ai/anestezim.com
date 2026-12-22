@@ -44,6 +44,7 @@ Uygulamanın tüm dosyaları bu depoda, `asistan/` klasöründedir; geliştirme 
 - Ayrıntılı notlar: `asistan/CLAUDE.md`, `asistan/README.md`
 - `asistan/js/` veya `asistan/i18n/` değiştiğinde commit'ten önce `asistan/bump-build.sh` çalıştırılır (sürüm etiketi ve otomatik yenileme).
 - Her hesaplayıcının kendi sayfası vardır: `hesaplayici/<ad>/` ve `en/hesaplayici/<ad>/`. `asistan/index.html`'den `tools/build.py` üretir (adlar: `CALC_SLUG`); `bump-build.sh`'den **sonra** `python3 tools/build.py` çalıştırın. Eski `/asistan/#c-…` adresleri bu sayfalara yönlenir.
+- Arama motorları: hesaplayıcı sayfalarının ilk hali ve altındaki bilgi bölümü `tools/prerender/<dil>.json`'dan gelir. `asistan/js` ya da `asistan/i18n` değişince sırayla: `sh asistan/bump-build.sh && python3 tools/build.py && node tools/prerender.js && python3 tools/build.py`. Başlıklar ve ilgili sayfalar `tools/calc_seo.py`; site haritasındaki `lastmod` tarihleri `tools/lastmod.json` (kendiliğinden yenilenir).
 - İsteğe bağlı hesap girişi için yeni alan adları (ör. `anestezim.com`, `*.pages.dev`, `eneshopan-ai.github.io`) Firebase Console → Authentication → Settings → Authorized domains listesine eklenmelidir.
 
 ## Anestezi ve Yoğun Bakım sayfaları

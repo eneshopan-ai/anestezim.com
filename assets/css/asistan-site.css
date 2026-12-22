@@ -157,3 +157,15 @@ kbd[data-kbd][hidden]{display:none !important}
 @media (min-width:1081px) and (max-width:1320px){.sx-search kbd{display:none}}
 /* Araç yüklenene kadar yer ayrılır: alt bilgi görünüp aşağı kaymasın */
 #app:has(> .loading){min-height:100vh}
+
+/* ---------- Hesaplayıcı altındaki bilgi bölümü (tools/build.py calc_info) ---------- */
+.calc-info{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:22px 24px 0}
+.calc-info[hidden]{display:none}
+.calc-info h2.sec-title{margin:0}
+#app:has(.big-result) ~ .calc-info .ci-dup{display:none}
+.calc-info .ref-text{line-height:1.65}
+.calc-rel ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.calc-rel a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid var(--sx-line);background:var(--sx-tint);color:var(--text);text-decoration:none;font:600 14px/1.3 var(--font-body)}
+.calc-rel a:hover{border-color:var(--sx-accent-text);color:var(--sx-accent-text)}
+.calc-rel a:focus-visible{outline:2px solid var(--sx-accent-text);outline-offset:2px}
+@media (max-width:560px){.calc-info{padding-inline:16px}}

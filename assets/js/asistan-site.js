@@ -28,6 +28,8 @@
     var h=route||'',k=section(h);last=k;
     var own=!!OWN&&h===OWN;
     if(own)title=ownName;
+    // Araç altındaki bilgi bölümü yalnızca aracın kendi ekranında görünür (bilgi ekranında aynı metin yinelenmesin)
+    var ci=document.getElementById('calc-info');if(ci)ci.hidden=!own;
     var S=SEC[k],t=document.getElementById('sx-title'),c=document.getElementById('sx-crumb');
     var crumb='<a href="'+S[1]+'">'+S[0]+'</a>';
     if(h.indexOf('c-')===0&&title)lastCalc={route:h,title:title};

@@ -12,7 +12,7 @@ Dil düğmesi (TR/EN) tema düğmesinin solundadır; seçim localStorage 'lang' 
 Henüz İngilizcesi olmayan sayfalar (blok-zamanlama, ybu-kalori-protein, etkilesim-atlasi) /en/ sayfalarından Türkçe
 adreslerine bağlanır (fix_urls).
 """
-import json, re, html, pathlib, sys
+import datetime, hashlib, json, re, html, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mama_secimi  # /ybu-mama-secimi/ içeriği
@@ -22,6 +22,7 @@ import picco  # /picco-parametreleri/ içeriği
 import pediatrik_doz  # /pediatrik-ilac-dozlari/ içeriği
 import crrt  # /ybu-crrt/ içeriği
 import beyin_olumu  # /beyin-olumu/ içeriği
+import calc_seo  # hesaplayıcıların arama başlıkları ve ilgili sayfaları
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = (ROOT / 'asistan/js/data.js').read_text(encoding='utf-8')
@@ -485,7 +486,7 @@ SITE = 'https://anestezim.com/'
 # Arama sonuçlarında görünen <title> ve açıklama (sayfadaki görünür başlığı değiştirmez). Anahtar: canonical yol.
 # Yalnızca sayfada gerçekten bulunan içeriği anlatın; yeni tıbbi bilgi yazmayın.
 SEO = {
-    '': ('Anestezim — Anestezi ve Yoğun Bakım Hesaplayıcıları',
+    '': ('Anestezi ve Yoğun Bakım Hesaplayıcıları — Anestezim',
          'Anestezi ve yoğun bakım için doz hesaplayıcıları, klinik skorlar, kan gazı analizi, antikoagülan hastada blok zamanlaması ve PDF kılavuzlar tek yerde.'),
     'anestezi/': ('Anestezi Doz Hesaplayıcıları ve Araçlar — Anestezim',
                   'Ameliyathanede ilaç doz hesaplayıcıları, havayolu değerlendirmesi ve acil durum araçları; her araç doğrudan hesaplayıcıya açılır.'),
@@ -500,28 +501,28 @@ SEO = {
                                       'Lokal anestezik konsantrasyon ve hacminden toplam miligram ve mg/kg hesabı; yalnızca hasta kilosu ile.'),
     'ybu-kalori-protein/': ('YBÜ Kalori-Protein Hesaplama Aracı (Enteral Beslenme) — Anestezim',
                             'Enteral, oral ve modüler beslenme ürünlerinden alınan günlük kalori ve proteini hesaplayın; mevcut, ideal (Devine) veya düzeltilmiş ağırlığa göre kg başına hedefle karşılaştırın.'),
-    'sinir-blogu-ilac-hazirlama/': ('Sinir Bloğu İlaç Hazırlama: Hacim, Derişim ve Adjuvan Dozu — Anestezim',
+    'sinir-blogu-ilac-hazirlama/': ('Sinir Bloğu Dozları: Hacim, Derişim ve Adjuvan Hazırlama',
                                'Periferik sinir ve fasya planı bloklarında enjektör hazırlama: kaç mL lokal anestezik, hangi derişim, deksametazon, deksmedetomidin ve adrenalin dozu; kaynaklı hesaplama.'),
     'ybu-crrt/': ('CRRT Reçetesi, Filtre ve Mod Seçimi (CVVH, CVVHD, CVVHDF) — Anestezim',
                   'Yoğun bakımda endikasyona göre hemofiltre ve CRRT modu seçimi; kilo ve hematokritle doz, kan akımı, filtrasyon fraksiyonu, sitrat ve net ultrafiltrasyon hesabı. Güncel kaynaklı.'),
-    'beyin-olumu/': ('Beyin Ölümü Tanısı, Apne Testi ve Donör Bakımı Dozları — Anestezim',
+    'beyin-olumu/': ('Beyin Ölümü Tanısı, Apne Testi ve Donör Bakımı — Anestezim',
                      'Beyin ölümü tanısı için gerekenler, adım adım işaretlenen apne testi ve organ donöründe vazopressin, noradrenalin, inotrop, desmopressin ve steroid dozları; kaynaklı.'),
     'picco-parametreleri/': ('PiCCO Parametreleri: Normal Değerler ve Anlamları — Anestezim',
                              'PiCCO monitöründeki CI, GEDI, SVV, PPV, SVRI, GEF, CFI, dPmx, ELWI, PVPI ve diğer parametrelerin normal aralıkları; düşük ve yüksek değer ne anlama gelir, kaynaklı.'),
-    'pediatrik-ilac-dozlari/': ('Pediatrik İlaç Dozları: Kilo ve m² ile Anestezi Dozu Hesaplama — Anestezim',
+    'pediatrik-ilac-dozlari/': ('Pediatrik İlaç Dozları: Kiloya Göre Anestezi Dozu Hesaplama',
                                'Çocuklarda anestezik, opioid, kas gevşetici, acil, antiemetik, steroid ve analjezik ilaç dozları: kilo, yaş ve vücut yüzey alanına göre hesaplama, kaynaklı mg/kg dozları.'),
-    'ybu-protein-amino-asit/': ('Yoğun Bakımda Protein ve Amino Asit Seçimi: Doz, Solüsyon, Ürün — Anestezim',
+    'ybu-protein-amino-asit/': ('Yoğun Bakımda Protein ve Amino Asit Dozu, Solüsyon Seçimi',
                                 'Yoğun bakımda böbrek ve karaciğer yetmezliği, sepsis, yanık, obezite ve diğer durumlarda protein hedefi ve amino asit solüsyonu seçimi; piyasa adlarıyla ürün tabloları, kaynaklı.'),
-    'ybu-mama-secimi/': ('Yoğun Bakımda Mama Seçimi: Hastalığa Göre Enteral Ürün (ESPEN, ASPEN) — Anestezim',
+    'ybu-mama-secimi/': ('Yoğun Bakımda Mama Seçimi: Hastalığa Göre Enteral Ürün',
                          'Yoğun bakımda diyabet, böbrek ve karaciğer yetmezliği, KOAH, ARDS, pankreatit, sepsis ve diğer durumlarda hangi enteral mama: ESPEN ve ASPEN/SCCM önerileri, 28 ürünün karşılaştırma tablosu, kaynaklı.'),
-    'rejyonel/last-protokolu/': ('LAST Protokolü ve Lipid Emülsiyonu Dozu — Anestezim', None),
-    'kilavuzlar/malign-hipertermi/': ('Malign Hipertermi Kriz Algoritması: Dantrolen Dozu ve Yönetim (EMHG 2024, MHAUS, JSA 2025) — Anestezim',
+    'rejyonel/last-protokolu/': ('LAST Kontrol Listesi: Acil Adımlar ve Lipid Dozu — Anestezim', None),
+    'kilavuzlar/malign-hipertermi/': ('Malign Hipertermi Tedavisi: Kriz Algoritması ve Dantrolen Dozu',
                                       'Malign hipertermi krizinde adım adım algoritma: tanı, dantrolen dozları, soğutma, hiperkalemi ve aritmi tedavisi, yoğun bakım izlemi, nüks ve sevk; EMHG 2024, MHAUS ve JSA 2025 karşılaştırmalı, kaynaklı.'),
-    'kilavuzlar/last-protokolu/': ('LAST Protokolü: Lokal Anestezik Sistemik Toksisitesi Yönetimi (ASRA, ERC 2025) — Anestezim',
+    'kilavuzlar/last-protokolu/': ('Lokal Anestezik Sistemik Toksisitesi (LAST): Protokol ve Tedavi',
                                    'Lokal anestezik sistemik toksisitesi (LAST) protokolü: tanı, nöbet ve aritmi yönetimi, %20 lipid emülsiyonu dozları (ASRA 2020, Association of Anaesthetists 2023, ERC 2025, AHA 2025), izlem ve bildirim; kaynaklı.'),
-    'kilavuzlar/erc-2025-als/': ('ERC 2025 Erişkin İleri Yaşam Desteği (ALS) Kılavuzu: Türkçe Özet ve Algoritma — Anestezim',
+    'kilavuzlar/erc-2025-als/': ('ERC 2025 İleri Yaşam Desteği (ALS) Kılavuzu: Türkçe Özet',
                                  'ERC 2025 erişkin ileri yaşam desteği kılavuzunun Türkçe özeti: ALS algoritması, adrenalin ve amiodaron dozları, defibrilasyon, havayolu, 4H–4T, periarrest taşiaritmi ve bradikardi tabloları; kaynaklı.'),
-    'kilavuzlar/pediatrik-intraoperatif-arrest/': ('Pediatrik İntraoperatif Kardiyak Arrest Algoritması (AHA 2025, ERC 2025, PeRLS) — Anestezim',
+    'kilavuzlar/pediatrik-intraoperatif-arrest/': ('Pediatrik İntraoperatif Kardiyak Arrest: Algoritma ve Dozlar',
                                                    'Pediatrik intraoperatif kardiyak arrest yönetimi: AHA 2025 PALS, ERC 2025 PLS ve PeRLS 2025 temelinde algoritma, KPR hedefleri, adrenalin/amiodaron ve defibrilasyon dozları, ameliyathane nedenleri ve ROSC bakımı.'),
     'intraoperatif-sivi/': ('İntraoperatif Sıvı Hesabı: İdame Sıvı ve Açık Kaybı — Anestezim',
                             '4-2-1 kuralına göre saatlik idame sıvı, açlık defisiti ve cerrahi alan kaybı hesaplayıcısı.'),
@@ -529,13 +530,13 @@ SEO = {
                          'Tahmini kan hacmi ve hedef hematokrite göre izin verilen kan kaybı ve transfüzyon eşiği hesaplayıcısı.'),
     'anestezi-skorlari/': ('Anestezi Skorları: LEMON, MACOCHA, El-Ganzouri — Anestezim',
                            'Zor havayolu öngörüsü için LEMON, MACOCHA, Wilson risk skoru ve El-Ganzouri (SARI) hesaplayıcıları.'),
-    'yogun-bakim-skorlari/': ('Yoğun Bakım Skorları: SOFA, APACHE II, qSOFA — Anestezim',
+    'yogun-bakim-skorlari/': ('Yoğun Bakım Skorları: SOFA, APACHE II, GKS, Bromage — Anestezim',
                               'SOFA, SOFA-2, qSOFA, APACHE II, NEWS2, CAM-ICU, CPOT, mNUTRIC ve diğer yoğun bakım skorlarının hesaplayıcıları.'),
     'kilavuzlar/': ('Anestezi ve Yoğun Bakım Kılavuzları ve Algoritmaları (PDF) — Anestezim',
                     'Morbid obezite, yaşlı hasta farmakolojisi, ARDS, PADIS, postpartum kanama ve diğer konularda anestezi ve yoğun bakım kılavuzları, PDF olarak.'),
 }
 SEO_EN = {
-    '': ('Anestezim — Anaesthesia and Intensive Care Calculators',
+    '': ('Anaesthesia and Intensive Care Calculators — Anestezim',
          'Dose calculators, clinical scores, blood gas analysis, block timing in anticoagulated patients and PDF guidelines for anaesthesia and intensive care in one place.'),
     'anestezi/': ('Anaesthesia Dose Calculators and Tools — Anestezim',
                   'Drug dose calculators, airway assessment and emergency tools for the operating theatre; every tool opens straight to the calculator.'),
@@ -561,14 +562,14 @@ SEO_EN = {
                                 'Protein targets and amino acid solution choice in the ICU by kidney and liver failure, sepsis, burns, obesity and more; product tables by brand name, with references.'),
     'ybu-mama-secimi/': ('ICU Enteral Formula Selection by Disease (ESPEN, ASPEN) — Anestezim',
                          'Which enteral formula in the ICU for diabetes, kidney or liver failure, COPD, ARDS, pancreatitis, sepsis and more: ESPEN and ASPEN/SCCM recommendations and a comparison table of 28 products, with references.'),
-    'rejyonel/last-protokolu/': ('LAST Protocol and Lipid Emulsion Dose — Anestezim', None),
-    'kilavuzlar/malign-hipertermi/': ('Malignant Hyperthermia Crisis Algorithm: Dantrolene Dose and Management (EMHG 2024, MHAUS, JSA 2025) — Anestezim',
+    'rejyonel/last-protokolu/': ('LAST Checklist: Emergency Steps and Lipid Dose — Anestezim', None),
+    'kilavuzlar/malign-hipertermi/': ('Malignant Hyperthermia: Crisis Algorithm and Dantrolene Dose',
                                       'Step-by-step algorithm for a malignant hyperthermia crisis: recognition, dantrolene doses, cooling, treatment of hyperkalaemia and arrhythmias, ICU monitoring, recrudescence and referral; EMHG 2024, MHAUS and JSA 2025 compared, with references.'),
-    'kilavuzlar/last-protokolu/': ('LAST Protocol: Management of Local Anaesthetic Systemic Toxicity (ASRA, ERC 2025) — Anestezim',
+    'kilavuzlar/last-protokolu/': ('Local Anaesthetic Systemic Toxicity (LAST): Protocol and Treatment',
                                    'Local anaesthetic systemic toxicity (LAST) protocol: recognition, seizure and arrhythmia management, 20% lipid emulsion doses (ASRA 2020, Association of Anaesthetists 2023, ERC 2025, AHA 2025), monitoring and reporting; with references.'),
-    'kilavuzlar/erc-2025-als/': ('ERC 2025 Adult Advanced Life Support (ALS) Guideline: Summary and Algorithm — Anestezim',
+    'kilavuzlar/erc-2025-als/': ('ERC 2025 Adult ALS Guideline: Summary and Algorithm',
                                  'Summary of the ERC 2025 adult advanced life support guideline: ALS algorithm, adrenaline and amiodarone doses, defibrillation, airway, 4 Hs and 4 Ts, peri-arrest tachyarrhythmia and bradycardia tables; with reference.'),
-    'kilavuzlar/pediatrik-intraoperatif-arrest/': ('Paediatric Intraoperative Cardiac Arrest Algorithm (AHA 2025, ERC 2025, PeRLS) — Anestezim',
+    'kilavuzlar/pediatrik-intraoperatif-arrest/': ('Paediatric Intraoperative Cardiac Arrest: Algorithm and Doses',
                                                    'Paediatric intraoperative cardiac arrest management based on AHA 2025 PALS, ERC 2025 PLS and PeRLS 2025: crisis algorithm, CPR targets, adrenaline/amiodarone and defibrillation doses, operating room causes and post-ROSC care.'),
     'intraoperatif-sivi/': ('Intraoperative Fluid Calculator: Maintenance and Deficit — Anestezim',
                             'Hourly maintenance fluid, fasting deficit and surgical losses by the 4-2-1 rule.'),
@@ -3057,6 +3058,49 @@ def calc_about(calc):
     tag = t(f'vaso.{k}.tagline') or _DRUGS[LANG].get(calc, {}).get('tagline', '')
     return tag + '.' if tag else ''
 
+# Pompa hızı <-> doz çeviren infüzyon sayfaları: (Türkçe birim, İngilizce birim)
+INFUSION_UNIT = {'norepinephrineInfusion': ('mcg/kg/dk', 'mcg/kg/min'), 'epinephrineInfusion': ('mcg/kg/dk', 'mcg/kg/min'), 'dopamineInfusion': ('mcg/kg/dk', 'mcg/kg/min'),
+                 'vasopressinInfusion': ('Ü/dk', 'units/min'), 'isoprenalineInfusion': ('mcg/dk', 'mcg/min'), 'dexmedetomidineInfusion': ('mcg/kg/saat', 'mcg/kg/h'),
+                 'dobutamineInfusion': ('mcg/kg/dk', 'mcg/kg/min'), 'milrinoneInfusion': ('mcg/kg/dk', 'mcg/kg/min'), 'esmololInfusion': ('mcg/kg/dk', 'mcg/kg/min')}
+
+def _prerender():
+    """tools/prerender.js çıktısı. Uygulama metinleri değiştiyse (version.json) yenilenmesi gerektiğini bildirir."""
+    out, ver = {}, json.loads((ROOT / 'asistan/version.json').read_text(encoding='utf-8'))['build']
+    for l in ('tr', 'en'):
+        f = ROOT / f'tools/prerender/{l}.json'
+        d = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {'build': None, 'pages': {}}
+        if d['build'] != ver:
+            print(f'UYARI: tools/prerender/{l}.json eski. `node tools/prerender.js` ve ardından yeniden build.py çalıştırın.')
+        out[l] = d['pages']
+    return out
+PRERENDER = _prerender()
+
+def calc_info(calc, x, pr):
+    """Aracın altındaki bölüm: uygulamanın kendi bilgi kartları ve ilgili sayfalara bağlantılar."""
+    entries = {e['calc']: e for e, _ in calc_entries()}
+    pre, links, seen = L('/', '/en/'), [], {calc}
+    def add(k):
+        if k in seen or len(links) >= 6:
+            return
+        seen.add(k)
+        if k.startswith('/'):
+            page = PAGE_TITLES[LANG].get(k[1:])
+            if page:  # İngilizcesi olmayan sayfaya İngilizce sürümden bağlantı verilmez
+                links.append((pre + k[1:], page))
+        else:
+            links.append((pre + calc_path(k), t(f"catalog.{entries[k]['id']}.title")))
+    for k in calc_seo.RELATED.get(calc, ()):
+        add(k)
+    if len(links) < 4:
+        for k, e in entries.items():
+            if e['cat'] == x['cat']:
+                add(k)
+    rel = ''.join(f'<li><a href="{u}">{E(n)}</a></li>' for u, n in links)
+    return f'''<section class="calc-info" id="calc-info"><div class="page">{pr['info'] if pr else ''}<nav class="card calc-rel" aria-labelledby="calc-rel-h"><h2 class="sec-title" id="calc-rel-h">{L('İlgili araçlar ve sayfalar', 'Related tools and pages')}</h2><ul>{rel}</ul></nav></div></section>'''
+
+TEK_ARAC = {'kan-gazi/': calc_path('bloodGasAnalysis'), 'intraoperatif-sivi/': calc_path('maintenanceFluid'), 'kanama-tolerans/': calc_path('allowableBloodLoss')}
+PAGE_TITLES = {'tr': {}, 'en': {}}  # canonical yol -> görünür başlık (h1); ana akışta doldurulur
+
 def calc_page(at, x, sec):
     """asistan/index.html (ya da İngilizce kopyası) → tek hesaplayıcının sayfası. LANG ayarlı olmalıdır."""
     calc, canon = x['calc'], calc_path(x['calc'])
@@ -3066,7 +3110,13 @@ def calc_page(at, x, sec):
     desc = f'{title}: {sub}.' + (' ' + about if about else '')
     if len(desc) > 165:
         desc = desc[:164].rsplit(' ', 1)[0].rstrip(',;:.–—') + '…'
-    full = f'{title}: {sub} — Anestezim'
+    full = calc_seo.TITLES[calc][LANG == 'en']
+    if len(full) <= 48:
+        full += ' — Anestezim'
+    inf = calc in INFUSION_UNIT and INFUSION_UNIT[calc]
+    if inf:  # infüzyonlarda sayfanın ne yaptığı açıklamada düz cümleyle yazılır
+        desc = L(f'{title}: pompa hızını (mL/saat) {inf[0]} dozuna, dozu mL/saate çevirin. Hazırlama, doz aralıkları, uyarılar ve ilaç notları.',
+                 f'{title}: convert pump rate (mL/h) to {inf[1]} and dose to mL/h. Preparation, dose ranges, cautions and drug notes.')
     def rep(rx, new):
         nonlocal at
         at, n = re.subn(rx, lambda m: new, at, count=1)
@@ -3078,7 +3128,7 @@ def calc_page(at, x, sec):
     rep(r'<title>.*?</title>', f'<title>{E(full)}</title>')
     rep(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{E(desc)}">')
     rep(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{url}">')
-    rep(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{E(title)}">')
+    rep(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{E(full)}">')
     rep(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{E(desc)}">')
     rep(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url}">')
     at = between(at, '<!-- alt:start (tools/build.py) -->', '<!-- alt:end -->', '\n' + alt_tags(canon, LANG) + '\n')
@@ -3086,8 +3136,12 @@ def calc_page(at, x, sec):
                  lang_btn('en', '/en/' + canon, 'sx-lang') if LANG == 'tr' else lang_btn('tr', '/' + canon, 'sx-lang'))
     rep(r'(?s)<nav class="sx-crumbs".*?</nav>', f'''<nav class="sx-crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="{pre}">{L('Ana sayfa', 'Home')}</a><span aria-hidden="true">›</span><span id="sx-crumb"><a href="{pre}{sec}/">{E(SECTIONS[sec]['title'])}</a><span aria-hidden="true">›</span><span aria-current="page">{E(title)}</span></span></nav>''')
     rep(r'<h1 id="sx-title">.*?</h1>', f'<h1 id="sx-title">{E(title)}</h1>')
-    rep(r'<div class="loading">.*?</div>', f'<div class="loading">{E(title)}…</div>')
-    rep(r'<footer class="sx-footer">', f'''<noscript><div class="sx-wrap"><p>{E(sub)}.{' ' + E(about) if about else ''}</p><p>{L("Hesaplayıcının çalışması için tarayıcınızda JavaScript açık olmalıdır.", "The calculator needs JavaScript to be enabled in your browser.")}</p></div></noscript>
+    # Aracın ilk hali ve bilgi metinleri HTML'de hazır gelir (arama motorları ve yavaş bağlantı için); uygulama açılınca ilk hali kendisi yeniden çizer.
+    pr = PRERENDER[LANG].get(CALC_SLUG[calc])
+    if not pr:
+        print('UYARI: ön içerik yok, `node tools/prerender.js` çalıştırın:', LANG, calc)
+    rep(r'<div class="loading">.*?</div></div>', (pr['app'] if pr else f'<div class="loading">{E(title)}…</div>') + '</div>\n' + calc_info(calc, x, pr))
+    rep(r'<footer class="sx-footer">', f'''<noscript><div class="sx-wrap"><p>{L("Hesaplayıcının çalışması için tarayıcınızda JavaScript açık olmalıdır.", "The calculator needs JavaScript to be enabled in your browser.")}</p></div></noscript>
 <footer class="sx-footer">''')
     return page_ld(at, canon, LANG)
 
@@ -3121,11 +3175,34 @@ def build(lang):
     out['kilavuzlar/pediatrik-intraoperatif-arrest/index.html'] = pediatrik_arrest_kilavuz_page()
     return out
 
+class lastmod:
+    """<lastmod>: sayfanın başlığı, açıklaması ya da ana metni değiştiği gün. Kayıt: tools/lastmod.json (yol -> [özet, tarih])."""
+    def __init__(self):
+        self.f = ROOT / 'tools/lastmod.json'
+        self.old = json.loads(self.f.read_text(encoding='utf-8')) if self.f.exists() else {}
+        self.new = {}
+    def __call__(self, loc):
+        path = loc[len(SITE):]
+        txt = (ROOT / path / 'index.html').read_text(encoding='utf-8')
+        head_ = ''.join(re.findall(r'<title>.*?</title>|<meta name="description"[^>]*>', txt, re.S))
+        body = txt[txt.index('<main'):txt.rindex('<footer')] if '<main' in txt and '<footer' in txt else txt[max(txt.find('<body'), 0):]
+        body = re.sub(r'\s+', ' ', re.sub(r'<script.*?</script>|<svg.*?</svg>|<[^>]+>', ' ', body, flags=re.S))
+        h = hashlib.sha1((head_ + body).encode()).hexdigest()[:12]
+        o = self.old.get(path)
+        self.new[path] = o if o and o[0] == h else [h, datetime.date.today().isoformat()]
+        return f'<lastmod>{self.new[path][1]}</lastmod>'
+    def save(self):
+        self.f.write_text('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(v)}' for k, v in sorted(self.new.items())) + '\n}\n', encoding='utf-8')
+
 if __name__ == '__main__':
     tr_out = build('tr')
     en_out = build('en')
     EN_PAGES.update('/en/' + (p[:-10] if p != 'index.html' else '') for p in en_out)
     EN_PAGES.add('/en/asistan/')
+    for l, pages in (('tr', tr_out), ('en', en_out)):
+        PAGE_TITLES[l].update({p[:-10]: html.unescape(re.sub(r'<[^>]+>', '', m.group(1))).strip() for p, txt in pages.items() if (m := re.search(r'<h1[^>]*>(.*?)</h1>', txt, re.S))})
+    if set(calc_seo.TITLES) != set(CALC_SLUG):
+        raise SystemExit('tools/calc_seo.py TITLES kataloğa uymuyor: ' + str(set(calc_seo.TITLES) ^ set(CALC_SLUG)))
     calcs = sorted(calc_path(x['calc']) for x, _ in calc_entries())
     EN_PAGES.update('/en/' + c for c in calcs)
     en_search = search_json()
@@ -3140,20 +3217,17 @@ if __name__ == '__main__':
         canon = '' if p == 'index.html' else p[:-10]
         txt = txt.replace('<!--LANGBTN-->', lang_btn('tr', '/' + canon)).replace('<!--ALT-->', alt_tags(canon, 'en'))
         out['en/' + p] = page_ld(fix_urls(txt, '/en/' + canon), canon, 'en')
+    # Tek araçlık bölüm sayfaları arama motorlarına aracın kendi sayfasını asıl adres olarak gösterir (aynı konuda iki sayfa yarışmasın)
+    for sl, target in TEK_ARAC.items():
+        for pre in ('', 'en/'):
+            p, a, b = f'{pre}{sl}index.html', SITE + pre + sl, SITE + pre + target
+            out[p] = re.sub(r'<link rel="alternate" hreflang="[^"]*" href="[^"]*">', '', out[p]).replace(f'<link rel="canonical" href="{a}">', f'<link rel="canonical" href="{b}">')
+            if f'<link rel="canonical" href="{b}">' not in out[p]:
+                raise SystemExit('canonical yazılamadı: ' + p)
     for p, txt in out.items():
         f = ROOT / p
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(txt, encoding='utf-8')
-    urls = [''] + sorted([p[:-10] for p in tr_out if p not in ('index.html', '404.html')] + ['etkilesim-atlasi/'] + calcs)
-    def sm_url(loc, canon):
-        if canon not in calcs and canon + 'index.html' not in en_out and not (canon == '' and 'index.html' in en_out):
-            return f'  <url><loc>{loc}</loc></url>'
-        alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{pre}{canon}"/>' for h, pre in (('tr', ''), ('en', 'en/'), ('x-default', '')))
-        return f'  <url><loc>{loc}</loc>{alts}</url>'
-    rows = [sm_url(SITE + u, u) for u in urls] + [sm_url(SITE + 'en/' + u, u) for u in [''] + sorted([p[:-10] for p in en_out if p != 'index.html'] + calcs)]
-    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + \
-         '\n'.join(rows) + '\n</urlset>\n'
-    (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
     if ADSENSE_CLIENT:  # AdSense yetkili satıcı kaydı (ads.txt)
         (ROOT / 'ads.txt').write_text(f"google.com, {ADSENSE_CLIENT.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n", encoding='utf-8')
     # /asistan/index.html elle yazılır; yalnızca üst menüdeki açılır başlıklar işaretler arasına yazılır.
@@ -3183,6 +3257,19 @@ if __name__ == '__main__':
                 f = ROOT / pre / calc_path(x['calc']) / 'index.html'
                 f.parent.mkdir(parents=True, exist_ok=True)
                 f.write_text(calc_page(src, x, sec), encoding='utf-8')
+    # Site haritası: sayfalar yazıldıktan sonra, içeriği gerçekten değişen sayfanın tarihi yenilenir
+    urls = [''] + sorted([p[:-10] for p in tr_out if p not in ('index.html', '404.html') and p[:-10] not in TEK_ARAC] + ['etkilesim-atlasi/'] + calcs)
+    lm = lastmod()
+    def sm_url(loc, canon):
+        if canon not in calcs and canon + 'index.html' not in en_out and not (canon == '' and 'index.html' in en_out):
+            return f'  <url><loc>{loc}</loc>{lm(loc)}</url>'
+        alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{pre}{canon}"/>' for h, pre in (('tr', ''), ('en', 'en/'), ('x-default', '')))
+        return f'  <url><loc>{loc}</loc>{lm(loc)}{alts}</url>'
+    rows = [sm_url(SITE + u, u) for u in urls] + [sm_url(SITE + 'en/' + u, u) for u in [''] + sorted([p[:-10] for p in en_out if p != 'index.html' and p[:-10] not in TEK_ARAC] + calcs)]
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + \
+         '\n'.join(rows) + '\n</urlset>\n'
+    (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
+    lm.save()
     d = ROOT / 'assets/data'
     d.mkdir(parents=True, exist_ok=True)
     (d / 'araclar.json').write_text(json.dumps(search_json(), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
