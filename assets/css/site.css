@@ -857,5 +857,68 @@ html[data-theme="dark"] .ms-dur .ms-sec{color:#FDA4AF}
 .ms-yasak{background:#FFE4E9;color:#5E0B21}.ms-yasak b{color:#8F1233}
 .ps .ms-sec span{font-weight:600;font-size:var(--t-sm)}
 @media (min-width:1000px){.ps .ms-sag{position:static}}
+
+/* Pediatrik ilaç dozları (/pediatrik-ilac-dozlari/) */
+.pd{display:grid;gap:var(--s-4)}
+.pd [hidden]{display:none!important}
+.pd-bar{position:sticky;top:calc(var(--nav-h) + 8px);z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-md);box-shadow:var(--sh-2)}
+.pd-f{min-width:0;display:grid;gap:4px;align-content:start}
+.pd-f label,.pd-f > span:first-child{font-size:12.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.pd-f i{font-style:normal;font-weight:500;color:var(--ink-3)}
+.pd-f input,.pd-f select,.pd-m2 output{height:42px;width:100%;min-width:0;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--bg);color:var(--ink);font:700 1rem/1 var(--f-sans);padding:0 10px;box-sizing:border-box}
+.pd-f input::placeholder{font-weight:500;color:var(--ink-3)}
+.pd-f input:focus-visible,.pd-f select:focus-visible,.pd-ara input:focus-visible{outline:2px solid var(--anes-ink);outline-offset:1px}
+.pd-f input[aria-invalid=true]{border-color:var(--danger)}
+.pd-fy > span{display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:6px}
+.pd-f select{padding:0 6px;font-size:.9rem}
+.pd-m2 output{display:flex;align-items:center;background:var(--anes-soft);border-color:transparent;color:var(--anes-ink)}
+.pd-uy{grid-column:1/-1;margin:0;font-size:13px;font-weight:600;color:var(--warn-ink)}
+.pd-ara{position:relative}
+.pd-ara .ic{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--ink-3)}
+.pd-ara input{width:100%;height:48px;box-sizing:border-box;padding:0 14px 0 42px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);color:var(--ink);font:500 1rem/1 var(--f-sans)}
+.pd .last-toc,.pd .callout{margin:0}
+.pd-bas,.pd-r{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.1fr) minmax(0,1fr);gap:2px 16px;align-items:baseline}
+.pd-bas{padding:0 17px;font-size:12.5px;font-weight:700;color:var(--ink-3)}
+.pd-bas span:last-child{text-align:right}
+.pd-g{display:grid;gap:10px;padding:0}
+.pd-g > h2{display:flex;align-items:center;gap:10px;margin:var(--s-4) 0 2px!important;scroll-margin-top:190px}
+.pd-g > h2 .ic{width:22px;height:22px;color:var(--anes-ink)}
+.pd-i{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px}
+.pd-i header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:4px}
+.pd-i h3{margin:0;font-size:1.08rem;font-weight:800;letter-spacing:-.01em}
+.pd-i header span{font-size:13.5px;color:var(--ink-3)}
+.pd-i ul{list-style:none;margin:0;padding:0}
+.pd-r{padding:9px 0;border-top:1px solid var(--line);font-size:.95rem}
+.pd-u{color:var(--ink-2)}
+.pd-yas{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--bg-tint);color:var(--ink-2);font-size:12px;font-weight:700;white-space:nowrap}
+.pd-l{color:var(--ink)}
+.pd-l .cite{margin-left:4px;font-weight:500}
+.pd-l i{font-style:normal;font-size:13px;color:var(--ink-3)}
+.pd-s{text-align:right;color:var(--ink-3)}
+.pd-s output b{display:block;font-size:1.12rem;font-weight:800;color:var(--anes-ink);font-variant-numeric:tabular-nums}
+.pd-s output small{display:block;font-size:12.5px;color:var(--ink-2)}
+.pd-s output .pd-sin{color:var(--warn-ink);font-weight:700}
+.pd-r.disi .pd-u,.pd-r.disi .pd-l,.pd-r.disi .pd-l b{color:var(--ink-3)}
+.pd-r.disi .pd-s{font-size:12.5px}
+.pd-n{grid-column:1/-1;margin:2px 0 0;font-size:13px;line-height:1.45;color:var(--ink-3)}
+.pd-w{display:flex;gap:8px;margin:8px 0 0;padding:9px 11px;border-radius:var(--r-sm);background:var(--warn-soft);color:var(--ink);font-size:13.5px;line-height:1.5}
+.pd-w .ic{flex:none;width:16px;height:16px;margin-top:2px;color:var(--warn-ink)}
+.pd .ref-list li{scroll-margin-top:200px}
+.fly-ek{margin-bottom:8px}.fly-ek .fk-t{display:flex;align-items:center;gap:8px}
+@media (max-width:640px){
+  .pd-bar{grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.85fr);gap:6px;padding:8px;top:calc(var(--nav-h) + 4px)}
+  .pd-f label,.pd-f > span:first-child{font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
+  .pd-f input,.pd-m2 output{padding:0 7px;font-size:16px}
+  .pd-f input::placeholder{font-size:13px}
+  .pd-fy > span{grid-template-columns:minmax(0,1fr) 54px;gap:4px}
+  .pd-f select{font-size:16px;padding:0 2px}
+  .pd-bas{display:none}
+  .pd-uz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .pd .last-toc{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--gutter,20px)*-1);padding:2px var(--gutter,20px) 6px;scrollbar-width:none}
+  .pd .last-toc .sss-chip{flex:none}
+  .pd-r{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 12px}
+  .pd-u{grid-column:1/-1;font-weight:600}
+  .pd-i{padding:12px 13px}
+}
 /* kalori-protein: ürün arama */
 .kp-row[hidden],.kp-grup[hidden]{display:none!important}.kp-ara{margin:4px 0 8px}.kp-ara input{width:100%}
