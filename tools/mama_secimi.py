@@ -66,6 +66,7 @@ URUN_KAYNAK = {
     'fk-nl': ('Fresenius NL 2024', 'https://fresenius-kabi.com/nl/documents/Productoverzicht_Sonde_jul24.pdf'),
     'fk-hepa': ('Fresenius 2019', 'https://www.fresubin.com/ua/sites/default/files/2020-02/Productsheet_Hepa_2019.pdf'),
     'fk-diben': ('Fresenius SE', 'https://cdn.hjm.aws.inera.se/8ea7154b-15cd-4be6-bd07-b443f675a31c/8f59109c-4919-4823-b846-4e9b873a1b49/FKSEN550022022_produktblad_diben.pdf'),
+    'nes-tr': ('Nestlé TR', 'https://www.nestlehealthscience.com.tr/markalar/impact/impact-glutamin'),
     'fk-rec': ('Fresenius DE 2024', 'https://fresubin.com/de/sites/default/files/2024-07/Datenblatt_LMIV_Reconvan_2024.pdf'),
 }
 KG = ' mOsm/kg'
@@ -105,6 +106,7 @@ URUNLER = [
         ('Vital 1.5', 147, 6.75, 0, 169, 200, 100, 487, 'abbott-nz', '', '')]),
     ('immun', ('İmmünomodülatör', 'Immune-modulating'), [
         ('Impact Enteral', 101, 5.6, None, 107, 134, None, 298, 'nes-imp', 'arjinin 1,3 g, omega-3 0,33 g, nükleotid', 'arginine 1.3 g, omega-3 0.33 g, nucleotides'),
+        ('Impact Glutamin', 113, 6.3, 1.4, 107, 150, 72, 390, 'nes-tr', 'glutamin 1,0 g, arjinin 1,4 g, omega-3 0,3 g, RNA 0,1 g; laktoz ve gluten içerir', 'glutamine 1.0 g, arginine 1.4 g, omega-3 0.3 g, RNA 0.1 g; contains lactose and gluten'),
         ('Reconvan', 100, 5.5, None, 138, 207, 60, 270, 'fk-rec', 'glutamin 1,0 g, arjinin 0,67 g, EPA+DHA 0,25 g', 'glutamine 1.0 g, arginine 0.67 g, EPA+DHA 0.25 g'),
         ('Nutrison Advanced Cubison', 104, 5.5, 1.5, 100, 150, 72, 315, 'nut-se', 'arjinin 0,7 g; yara iyileşmesi ürünü', 'arginine 0.7 g; wound-healing product'),
         ('Oxepa', 152, 6.25, None, 131, 196, 100, 384, 'abbott-pt', 'EPA + GLA + antioksidan; enerjinin %56’sı yağ', 'EPA + GLA + antioxidants; 56% of energy as fat')]),
@@ -338,6 +340,7 @@ def page(L, icon, head, nav, footer):
             sonra=L('Beslenme başlayınca', 'Once feeding starts'), once=L('Önce stabilizasyon', 'Stabilise first'), ilk=L('Önerilen mama', 'Suggested formula'), veya=L('veya', 'or'), tablo=L('Değerleri karşılaştır', 'Compare values'), diger=L('Diğer seçilen durum için', 'For the other selected condition'), icin=L('Neden', 'Because of'),
             ornek=L('Ürünler', 'Products'), dikkat=L('Birlikte dikkat edilecekler', 'Points to watch together'),
             immun_sepsis=L('Sepsis seçili: immünomodülatör ürün rutin önerilmez, standart veya yüksek proteinli ürün kullanın.', 'Sepsis is selected: immune-modulating formula is not routinely advised; use a standard or high-protein formula.'),
+            immun_gln=L('Impact Glutamin ve Reconvan glutamin içerir: yanık ve travma dışındaki yoğun bakım hastasında ek enteral glutamin önerilmez (ESPEN).', 'Impact Glutamine and Reconvan contain glutamine: additional enteral glutamine is not advised in ICU patients other than burns and trauma (ESPEN).'),
             iskemi=L('Bağırsak iskemisi riski veya dismotilite seçili: listeden yalnız lifsiz ürünler gösterildi; içeriği doğrulanamayan veya lif içeren sınıflar çıkarıldı.', 'Bowel ischaemia risk or dysmotility is selected: only fibre-free products are shown; classes containing fibre or with unverified content were removed.'),
             elektrolit_lif=L('Böbrek ürünü Nepro HP lif içerir (1,26 g/100 mL). İskemi riski nedeniyle lifsiz ürün listelendi; elektrolitleri tıbbi tedavi veya RRT ile yönetin.', 'The renal product Nepro HP contains fibre (1.26 g/100 mL). Fibre-free products are listed because of the ischaemia risk; manage electrolytes medically or with KRT.'),
             elektrolit_dm=L('Diyabet ve hiperkalemi/hiperfosfatemi birlikte: ürünü elektrolite göre seçin, glukozu insülinle yönetin.', 'Diabetes with hyperkalaemia/hyperphosphataemia: choose the product by electrolytes and manage glucose with insulin.'),
@@ -396,7 +399,7 @@ def page(L, icon, head, nav, footer):
         <h2 id="urunler">{L('Ürün karşılaştırma tablosu (100 mL’de)', 'Product comparison table (per 100 mL)')}</h2>
         <p>{L('Değerler üreticilerin sağlık çalışanlarına yönelik belgelerinden alındı; çoğu Avrupa, Avustralya veya Yeni Zelanda belgesidir. <b>Türkiye’deki formülasyon farklı olabilir: kullanmadan önce kutunun etiketini esas alın.</b> “—” belgede bulunamayan değerdir. mOsm/kg yazanlar ozmolalitedir ve mOsm/L ile doğrudan karşılaştırılamaz.', 'Values come from manufacturers’ documents for healthcare professionals, mostly European, Australian or New Zealand editions. <b>The formulation sold in Türkiye may differ: rely on the pack label before use.</b> “—” means the value was not found in the document. Values in mOsm/kg are osmolality and cannot be compared directly with mOsm/L.')}</p>
         {tablo}
-        <p class="muted small">{L('Pulmocare, Alitraq, Impact Glutamin, Isosource MCT ve Modulen IBD’nin güncel üretici belgesi doğrulanamadığı için değerleri yazılmadı. Yalnız ağızdan kullanılan ürünler ve kıvam artırıcılar bu sayfanın kapsamı dışındadır.', 'Values for Pulmocare, Alitraq, Impact Glutamine, Isosource MCT and Modulen IBD are not given because a current manufacturer document could not be verified. Oral-only products and thickeners are outside the scope of this page.')}</p>
+        <p class="muted small">{L('Pulmocare, Alitraq, Isosource MCT ve Modulen IBD’nin güncel üretici belgesi doğrulanamadığı için değerleri yazılmadı. Yalnız ağızdan kullanılan ürünler ve kıvam artırıcılar bu sayfanın kapsamı dışındadır.', 'Values for Pulmocare, Alitraq, Isosource MCT and Modulen IBD are not given because a current manufacturer document could not be verified. Oral-only products and thickeners are outside the scope of this page.')}</p>
       </section>
 
       <aside class="callout"><strong>{L('Klinik kararın yerine geçmez.', 'Does not replace clinical judgement.')}</strong> {L('Bu sayfa sağlık çalışanları içindir. Ürünü ve dozu hastayı izleyen hekim ve beslenme ekibi belirler. Sayfa hiçbir üretici tarafından desteklenmemiştir; ürün adları yalnızca karşılaştırma içindir.', 'This page is for healthcare professionals. The treating physician and nutrition team decide on product and dose. It is not sponsored by any manufacturer; product names are for comparison only.')}</aside>

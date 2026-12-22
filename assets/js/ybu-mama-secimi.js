@@ -29,6 +29,7 @@
     if(!one.length)ekle(['standart','lifli'],null);
     /* özel ürün gerektirmeyen seçimler tek başına sıra oluşturmaz; özetin altında kartları görünür */
     if(s.sepsis&&(s.cerrahi||s.travma||s.tbh))uy.push('immun_sepsis');
+    if((s.cerrahi||s.tbh)&&!s.travma&&!s.yanik&&!s.sepsis&&!s.iskemi)uy.push('immun_gln');
     if(s.iskemi)uy.push('iskemi');
     if(s.iskemi&&s.elektrolit)uy.push('elektrolit_lif');
     if(s.diyabet&&s.elektrolit)uy.push('elektrolit_dm');

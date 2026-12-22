@@ -2258,7 +2258,7 @@ BESLENME_URUNLERI = [
     ('Nutrivigor', 1.5, 0.09, 'cc', 'oral', 'Yüksek proteinli'),
     ('Ensure Plus', 1.5, 0.0625, 'cc', 'oral', 'Yüksek kalorili'),
     ('Fresubin Hepa', 1.3, 0.04, 'cc', 'enteral', 'Hepatik'),
-    ('Impact Glutamin', 1.013, 0.06, 'cc', 'enteral', 'İmmünonütrisyon'),
+    ('Impact Glutamin', 1.13, 0.063, 'cc', 'enteral', 'İmmünonütrisyon'),
     ('Resource Diyabet', 1, 0.07, 'cc', 'oral', 'Diyabetik'),
     ('Vital', 1.5, 0.067, 'cc', 'enteral', 'Peptid bazlı'),
     ('Resource Energy', 1.5, 0.056, 'cc', 'oral', 'Yüksek kalorili'),
@@ -2280,6 +2280,7 @@ for _ad, _not in [('Nutrison Protein Plus', 'Yüksek proteinli'), ('Nutrison Pro
 BESLENME_URUNLERI += [
     ('Pulmocare', 1.51, 0.0625, 'cc', 'enteral', 'Pulmoner'),
     ('Fortimel Compact Protein', 2.4, 0.144, 'cc', 'oral', 'Yüksek proteinli'),
+    ('Fortimel Energy Multi Fibre', 1.54, 0.06, 'cc', 'oral', 'Yüksek kalorili, lifli'),
     ('Cubitan', 1.24, 0.088, 'cc', 'oral', 'Yara iyileşmesi'),
     ('Diasip', 1.04, 0.049, 'cc', 'oral', 'Diyabetik'),
     ('Fresubin Energy Drink / Energy Fibre', 1.5, 0.056, 'cc', 'oral', 'Yüksek kalorili'),
@@ -2303,6 +2304,7 @@ BESLENME_BELGE = [(ad, url) for ad, url in mama_secimi.URUN_KAYNAK.values()] + [
     ('Fresenius Kabi 2025 (Fresubin, Diben Drink)', 'https://www.fresenius-kabi.com/content/dam/fresenius-kabi/at-homecare/documents/enterale-folder/OE-300445-Trink-Sonden-Pulverprodukte-RZ_250305_web.pdf.coredownload.pdf'),
     ('Nestlé SG, Resource Protein', 'https://www.nestlehealthscience.sg/brands/resource/resource-protein-200ml'),
     ('Nestlé UK 2023, Resource 2.0 Fibre', 'https://www.nestlehealthscience.co.uk/sites/default/files/2023-10/FS_NESTLE_RESOURCE_2.0_FIBRE.pdf'),
+    ('Nutricia TR, Fortimel Energy Multi Fibre', 'https://www.nutricia.com.tr/urun/detay/fortimel-energy-multi-fibre'),
     ('Nestlé CH 2025, Oral Impact', 'https://www.nestlehealthscience.ch/sites/default/files/2025-07/Oral_Impact_DE.pdf'),
 ]
 BESLENME_KAT = [('enteral', 'Enteral', 'Tüple verilen ürünler', 'droplet'), ('oral', 'Oral', 'Ağızdan destek ürünleri', 'milk'),
