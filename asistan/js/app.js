@@ -210,7 +210,7 @@
     switch (act) {
       case 'back': App.back(); return;
       case 'nav': App.go(el.getAttribute('data-to')); return;
-      case 'toggle-warn': el.classList.toggle('open'); return;
+      case 'toggle-warn': el.setAttribute('aria-expanded', String(el.classList.toggle('open'))); return;
       case 'step': {
         const bind = el.getAttribute('data-bind');
         const input = view.querySelector('input[data-bind="' + bind + '"]');

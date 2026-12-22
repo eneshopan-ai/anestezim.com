@@ -9,7 +9,7 @@
   --sun:#FF8A3D; --sun-soft:#FFEBDD; --sky:#2F8CFF; --sky-soft:#E2EFFF; --rose:#F0457A; --rose-soft:#FFE3EC;
   --brand:var(--anes-ink);
   /* Uyarı */
-  --warn-ink:#9A4B00; --warn-soft:#FFF4E0; --danger:#D42A4E; --danger-soft:#FFE6EC;
+  --warn-ink:#9A4B00; --warn-soft:#FFF4E0; --danger:#D42A4E; --danger-soft:#FFE6EC; --flow-shock:#B0153D; --ok-ink:#047857; --on-ink:#FFFFFF; --callout-warn:#7A4B00; --callout-danger:#7A0F2E; --flow-nonshock:#1D4ED8;
   /* Tipografi */
   --f-display:"Plus Jakarta Sans","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --f-sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
@@ -32,7 +32,7 @@ html[data-theme="dark"]{
   --anes:#1AD1BF; --anes-ink:#2CE0CD; --anes-soft:rgba(26,209,191,.14);
   --icu:#9D7BFF; --icu-ink:#B59BFF; --icu-soft:rgba(157,123,255,.15);
   --sun:#FF9A57; --sun-soft:rgba(255,154,87,.15); --sky:#58A6FF; --sky-soft:rgba(88,166,255,.15); --rose:#FF6B98; --rose-soft:rgba(255,107,152,.15);
-  --warn-ink:#FBBF24; --warn-soft:rgba(251,191,36,.14); --danger:#FB7185; --danger-soft:rgba(251,113,133,.15);
+  --warn-ink:#FBBF24; --warn-soft:rgba(251,191,36,.14); --danger:#FB7185; --danger-soft:rgba(251,113,133,.15); --flow-shock:#FF8FA3; --ok-ink:#34D399; --on-ink:#06231F; --callout-warn:#FCD34D; --callout-danger:#FDA4AF; --flow-nonshock:#8AB4FF;
   --sh-1:0 1px 2px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.35);
   --sh-2:0 4px 12px rgba(0,0,0,.35),0 14px 32px -8px rgba(0,0,0,.5);
   --sh-3:0 8px 20px rgba(0,0,0,.45),0 30px 60px -16px rgba(0,0,0,.65);
@@ -45,7 +45,7 @@ html[data-theme="dark"]{
     --anes:#1AD1BF; --anes-ink:#2CE0CD; --anes-soft:rgba(26,209,191,.14);
     --icu:#9D7BFF; --icu-ink:#B59BFF; --icu-soft:rgba(157,123,255,.15);
     --sun:#FF9A57; --sun-soft:rgba(255,154,87,.15); --sky:#58A6FF; --sky-soft:rgba(88,166,255,.15); --rose:#FF6B98; --rose-soft:rgba(255,107,152,.15);
-    --warn-ink:#FBBF24; --warn-soft:rgba(251,191,36,.14); --danger:#FB7185; --danger-soft:rgba(251,113,133,.15);
+    --warn-ink:#FBBF24; --warn-soft:rgba(251,191,36,.14); --danger:#FB7185; --danger-soft:rgba(251,113,133,.15); --flow-shock:#FF8FA3; --ok-ink:#34D399; --on-ink:#06231F; --callout-warn:#FCD34D; --callout-danger:#FDA4AF; --flow-nonshock:#8AB4FF;
     --sh-1:0 1px 2px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.35);
     --sh-2:0 4px 12px rgba(0,0,0,.35),0 14px 32px -8px rgba(0,0,0,.5);
     --sh-3:0 8px 20px rgba(0,0,0,.45),0 30px 60px -16px rgba(0,0,0,.65);

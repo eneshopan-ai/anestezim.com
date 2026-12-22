@@ -149,14 +149,14 @@ export function App() {
 
   return (
     <div className="app">
-      <div className="credit">
+      <aside className="credit" aria-label="Site">
         <a className="site-back" href="../">
           ← Anestezim.com
         </a>
         <span>
           <strong>Enes Hopan</strong> tarafından geliştirilmiştir
         </span>
-      </div>
+      </aside>
       <header className="topbar">
         <a className="brand" href="#/">
           <Logo />
@@ -166,10 +166,10 @@ export function App() {
           </span>
         </a>
         <nav className="nav" aria-label="Bölümler">
-          <a href="#/" aria-current={page === 'check' ? 'page' : undefined}>
+          <a href="#/" aria-label="Denetle" aria-current={page === 'check' ? 'page' : undefined}>
             <Icon name="pill" /> <span>Denetle</span>
           </a>
-          <a href="#/kaynaklar" aria-current={page === 'sources' ? 'page' : undefined}>
+          <a href="#/kaynaklar" aria-label="Kaynaklar" aria-current={page === 'sources' ? 'page' : undefined}>
             <Icon name="book" /> <span>Kaynaklar</span>
           </a>
           <button className="icon-btn" onClick={toggleTheme} aria-label={dark ? 'Açık temaya geç' : 'Koyu temaya geç'}>

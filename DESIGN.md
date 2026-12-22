@@ -18,7 +18,7 @@ Tüm değerler `assets/css/tokens.css` içindedir; bileşenler yalnızca bu toke
 Kategori renkleri (`tools/build.py` → `COL`) metin/zemin çifti olarak tanımlıdır ve her çift WCAG AA (≥ 4.5:1) sağlar; axe-core ile doğrulandı.
 
 ## Tipografi
-Başlık: **Plus Jakarta Sans** 600–800; gövde: **Inter** 400–800 (Google Fonts, `display=swap`, sistem yazı tipine düşer).
+Başlık: **Plus Jakarta Sans** 600–800; gövde: **Inter** 400–800 (`assets/fonts`, `assets/css/fonts.css`, siteden sunulur; `swap`, sistem yazı tipine düşer).
 Ölçek `--t-xs` 13px → `--t-3xl` akışkan 42–76px. Büyük başlıklarda harf aralığı −0.032em.
 
 ## Boşluk, köşe, gölge, hareket
