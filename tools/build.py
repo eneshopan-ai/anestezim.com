@@ -16,6 +16,7 @@ import json, re, html, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mama_secimi  # /ybu-mama-secimi/ içeriği
+import protein_secimi  # /ybu-protein-amino-asit/ içeriği
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = (ROOT / 'asistan/js/data.js').read_text(encoding='utf-8')
@@ -494,6 +495,8 @@ SEO = {
                                       'Lokal anestezik konsantrasyon ve hacminden toplam miligram ve mg/kg hesabı; yalnızca hasta kilosu ile.'),
     'ybu-kalori-protein/': ('YBÜ Kalori-Protein Hesaplama Aracı (Enteral Beslenme) — Anestezim',
                             'Enteral, oral ve modüler beslenme ürünlerinden alınan günlük kalori ve proteini hesaplayın; mevcut, ideal (Devine) veya düzeltilmiş ağırlığa göre kg başına hedefle karşılaştırın.'),
+    'ybu-protein-amino-asit/': ('Yoğun Bakımda Protein ve Amino Asit Seçimi: Doz, Solüsyon, Ürün — Anestezim',
+                                'Yoğun bakımda böbrek ve karaciğer yetmezliği, sepsis, yanık, obezite ve diğer durumlarda protein hedefi ve amino asit solüsyonu seçimi; piyasa adlarıyla ürün tabloları, kaynaklı.'),
     'ybu-mama-secimi/': ('Yoğun Bakımda Mama Seçimi: Hastalığa Göre Enteral Ürün (ESPEN, ASPEN) — Anestezim',
                          'Yoğun bakımda diyabet, böbrek ve karaciğer yetmezliği, KOAH, ARDS, pankreatit, sepsis ve diğer durumlarda hangi enteral mama: ESPEN ve ASPEN/SCCM önerileri, 28 ürünün karşılaştırma tablosu, kaynaklı.'),
     'rejyonel/last-protokolu/': ('LAST Protokolü ve Lipid Emülsiyonu Dozu — Anestezim', None),
@@ -529,6 +532,8 @@ SEO_EN = {
                   'Block timing in patients on antithrombotic drugs, a local anaesthetic dose calculator and the LAST (local anaesthetic systemic toxicity) protocol.'),
     'rejyonel/lokal-anestezik-doz/': ('Local Anaesthetic Dose Calculator (mg and mg/kg) — Anestezim',
                                       'Total milligrams and mg/kg from local anaesthetic concentration and volume; patient weight only.'),
+    'ybu-protein-amino-asit/': ('ICU Protein and Amino Acid Selection: Dose, Solution, Product — Anestezim',
+                                'Protein targets and amino acid solution choice in the ICU by kidney and liver failure, sepsis, burns, obesity and more; product tables by brand name, with references.'),
     'ybu-mama-secimi/': ('ICU Enteral Formula Selection by Disease (ESPEN, ASPEN) — Anestezim',
                          'Which enteral formula in the ICU for diabetes, kidney or liver failure, COPD, ARDS, pancreatitis, sepsis and more: ESPEN and ASPEN/SCCM recommendations and a comparison table of 28 products, with references.'),
     'rejyonel/last-protokolu/': ('LAST Protocol and Lipid Emulsion Dose — Anestezim', None),
@@ -713,7 +718,7 @@ def footer(root):
         <p>{L("İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.", "Content is for general information only and does not replace examination, diagnosis or treatment. The calculators are decision-support tools, not an approved medical device. In an emergency, call your local emergency number (112 in Türkiye).")}</p>
       </div>
       <div><h2>{E(SECTIONS['anestezi']['title'])}</h2><ul>{col('anestezi', 'blok-zamanlama', 'rejyonel', 'etkilesim-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'anestezi-skorlari')}</ul></div>
-      <div><h2>{E(SECTIONS['yogun-bakim']['title'])}</h2><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}<li><a href="{root}ybu-mama-secimi/">{L('YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection')}</a></li></ul></div>
+      <div><h2>{E(SECTIONS['yogun-bakim']['title'])}</h2><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}<li><a href="{root}ybu-mama-secimi/">{L('YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection')}</a></li><li><a href="{root}ybu-protein-amino-asit/">{L('YBÜ’de Protein ve Amino Asit', 'ICU Protein and Amino Acids')}</a></li></ul></div>
       <div><h2>Site</h2><ul>
         <li><a href="{root}kilavuzlar/">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</a></li>
         <li><a href="{root}sss/">{L('Sık Sorulan Sorular', 'FAQ')}</a></li>
@@ -767,7 +772,8 @@ def fly_kids(sl, root, current=None):
     return out
 
 # Doğrudan sayfalı başlığın altındaki ek sayfalar (Enes, 2026-12-22): başlığın üzerine gelince/dokununca panelde listelenir.
-EK_SAYFALAR = {'ybu-kalori-protein': [('ybu-mama-secimi/', 'YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection')]}
+EK_SAYFALAR = {'ybu-kalori-protein': [('ybu-mama-secimi/', 'YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection'),
+                                  ('ybu-protein-amino-asit/', 'YBÜ’de Protein ve Amino Asit', 'ICU Protein and Amino Acids')]}
 
 def ek_fly(sl, sec, root):
     c = COL['nutrition']
@@ -2332,7 +2338,7 @@ def ybu_kalori_protein_page():
     </div>
     <div class="kp-alt-bar" id="kp-alt" role="group" aria-label="Günlük toplam" inert><span><small>Kalori</small><b id="kp-alt-kc">0 kcal</b></span><span><small>Protein</small><b id="kp-alt-pr">0 g</b></span><a href="#kp-o-h">Özet</a></div>
     <aside class="callout warn"><strong>Hasta verisi cihazınızdan çıkmaz.</strong> Hesap tamamen tarayıcınızda yapılır; girdiğiniz bilgiler sunucuya gönderilmez ve kaydedilmez.</aside>
-    <p><a class="btn btn-ghost" href="../ybu-mama-secimi/">Hangi hastaya hangi mama? YBÜ’de Mama Seçimi{icon("arrow-right")}</a></p>
+    <p><a class="btn btn-ghost" href="../ybu-mama-secimi/">Hangi hastaya hangi mama? YBÜ’de Mama Seçimi{icon("arrow-right")}</a> <a class="btn btn-ghost" href="../ybu-protein-amino-asit/">Protein ve amino asit seçimi{icon("arrow-right")}</a></p>
     <aside class="callout"><strong>Klinik kararın yerine geçmez.</strong> Bu araç tanı koymaz, tedavi ya da doz önermez; girilen miktarların besin içeriğini toplar. Kişisel kalori ve protein hedefini hastayı takip eden hekim veya diyetisyen belirler.</aside>
     <section class="card prose" aria-labelledby="kp-y-h">
       <h2 id="kp-y-h">Yöntem</h2>
@@ -2798,6 +2804,9 @@ def search_json():
     pages.append(dict(t=L('YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection'), s=L('Ek hastalığa ve duruma göre enteral ürün · ürün tablosu', 'Enteral formula by comorbidity and status · product table'),
                       k='mama secimi enteral beslenme urun formul yogun bakim ybu diyabet bobrek abh kbh diyaliz crrt karaciger siroz ensefalopati koah ards pankreatit sepsis yanik travma obezite ishal refeeding hiperkalemi immunonutrisyon espen aspen nepro glucerna diason diben nutrison peptisorb cubison jevity osmolite isosource novasource fresubin hepa reconvan impact oxepa pulmocare abound vital ensure enteral nutrition tube feed formula selection diabetes renal hepatic icu',
                       c=L('Beslenme', 'Nutrition'), sec=L('Yoğun Bakım', 'Intensive Care'), u='ybu-mama-secimi/', col='#5B2FD6', soft='#ECE6FF', ic=icon('utensils'), featured=False))
+    pages.append(dict(t=L('YBÜ’de Protein ve Amino Asit Seçimi', 'ICU Protein and Amino Acid Selection'), s=L('Protein hedefi ve amino asit solüsyonu · piyasa adlarıyla', 'Protein target and amino acid solutions · by brand name'),
+                      k='protein amino asit secimi aminoasit parenteral tpn pn solusyon glutamin arjinin dzaa bcaa hepatik renal yogun bakim ybu aminoven aminoplasmal aminosteril nephrotect nefrasin nephramine hepatamine freselamin freamine dipeptiven glutaviven olimel smofkabiven nutriflex protifar fresubin protein powder resource amino acid icu parenteral nutrition',
+                      c=L('Beslenme', 'Nutrition'), sec=L('Yoğun Bakım', 'Intensive Care'), u='ybu-protein-amino-asit/', col='#5B2FD6', soft='#ECE6FF', ic=icon('utensils'), featured=False))
     pages.append(dict(t=L('LAST Protokolü', 'LAST Protocol'), s=L('Kılavuzlar ve Algoritmalar · ASRA, ERC 2025, AHA 2025 karşılaştırmalı', 'Guidelines and Algorithms · ASRA, ERC 2025, AHA 2025 compared'),
                       k='last protokol protokolu lokal anestezik sistemik toksisite toksisitesi lipid emulsiyonu intralipid asra aagbi association of anaesthetists erc aha nobet aritmi kardiyak arrest ecmo local anaesthetic anesthetic systemic toxicity lipid emulsion seizure arrest algorithm algoritma',
                       c=L('Algoritma', 'Algorithm'), sec=L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), u='kilavuzlar/last-protokolu/', col='#D42A4E', soft='#FFE6EC', ic=icon('siren'), featured=False))
@@ -3001,6 +3010,7 @@ def build(lang):
         out['blok-zamanlama/index.html'] = blok_zamanlama_page()
         out['ybu-kalori-protein/index.html'] = ybu_kalori_protein_page()
     out['ybu-mama-secimi/index.html'] = mama_secimi.page(L, icon, head, nav, footer)
+    out['ybu-protein-amino-asit/index.html'] = protein_secimi.page(L, icon, head, nav, footer)
     out['kilavuzlar/index.html'] = kilavuz_page()
     out['iletisim/index.html'] = iletisim_page()
     out['gizlilik/index.html'] = gizlilik_page()
