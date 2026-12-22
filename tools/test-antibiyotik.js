@@ -48,4 +48,8 @@ for(const d of veri)for(const e of[0.5,1,2,3,4,6])for(const mod of['CVVH','CVVHD
 a.deepEqual(doz('amikacin',h({crcl:20}),'nmr'),['5 mg/kg q24h veya 10 mg/kg q48h; düzeye göre']);
 a(doz('vancomycin',h({crcl:10}),'nmr')[0].indexOf('q12h')<0);   // düşük CrCl'de sabit q12h gösterilmez
 a(doz('gentamicin',h({crcl:20}),'nmr')[0].indexOf('q24h')<0);
+// Türkçe sayfada q8h, ×1, → gibi kısaltma kalmamalı
+const metin=JSON.parse(cp.execFileSync('python3',['-c',"import json,sys;sys.path.insert(0,'tools');import antibiyotik as a,antibiyotik_veri as v;t=lambda x:[a.acik(x[0])] if isinstance(x,tuple) and len(x)==2 and all(isinstance(i,str) for i in x) else [a.acik(x)] if isinstance(x,str) else sum((t(i) for k,i in x.items() if k in ('rows','hd','yuk','not_','crcl','crrt')),[]) if isinstance(x,dict) else sum(map(t,x),[]) if isinstance(x,(list,tuple)) else [];print(json.dumps(t(v.ILAC)))"],{cwd:__dirname+'/..',maxBuffer:1e8}));
+a.deepEqual(metin.filter(s=>/q\d|×|→|\bHD\b|\(TDM\)/.test(s)),[]);
+a(metin.includes('4.5 g, 8 saatte bir'));
 console.log('antibiyotik motoru: tamam ('+veri.length+' ilaç)');

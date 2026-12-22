@@ -1,5 +1,6 @@
 """/ybu-antibiyotik/ sayfası. Veri: tools/antibiyotik_veri.py · motor: assets/js/ybu-antibiyotik.js"""
 import json
+import re
 from html import escape as E
 
 from antibiyotik_veri import REF, SINIF, ILAC
@@ -8,12 +9,57 @@ SLUG = 'ybu-antibiyotik/'
 TARIH = ('22 Aralık 2026', '22 December 2026')
 
 
+SIKLIK = r'q(\d+(?:–\d+)?)h'
+ACIK = [  # sırayla uygulanır: (desen, karşılık)
+    ('idame günlük doz q12h’ye bölünür', 'günlük idame dozu ikiye bölünüp 12 saatte bir verilir'),
+    (r'\(1–8\. gün → 9\. günden sonra\)', '(1–8. gün; 9. günden itibaren daha seyrek)'),
+    (rf'{SIKLIK} → {SIKLIK}', r'q\1h; 9. günden itibaren q\2h'),
+    (r'^([\d.]+ m?g) ×1 → ', r'Önce \1 tek doz, sonra '),
+    ('Yükleme → idame', 'Yükleme, ardından idame'),
+    (rf'{SIKLIK} ×(\d+(?:–\d+)?)', r'q\1h, toplam \2 doz'),
+    (r'\(veya 100 mg ×2\)', '(veya 2 kez 100 mg)'),
+    (r' ×1\b', ' tek doz'),
+    (r'\b1 DS\b', '1 çift kuvvetli (DS, 160/800 mg) tablet'),
+    (r'\b1 SS\b', '1 tek kuvvetli (SS, 80/400 mg) tablet'),
+    (r'\bMÜ\b', 'milyon Ü'),
+    (rf'/gün, {SIKLIK}(?:–{SIKLIK})?', r'/gün; q\1h bölünerek'),
+    (r'12 g/24 sa sürekli', '24 saatte 12 g sürekli infüzyon'),
+    (rf'(?<=[gÜ\)t]) {SIKLIK}', r', \1 saatte bir'),
+    (rf'(?<=mg/kg) {SIKLIK}', r', \1 saatte bir'),
+    (SIKLIK, r'\1 saatte bir'),
+    (r'\((\d) saatte\)', r'(\1 saatlik infüzyon)'),
+    (r'L/sa’te', 'L/saat akımda'),
+    (r'L/sa\b', 'L/saat'),
+    (r'mg·sa/L', 'mg·saat/L'),
+    (r'Düzeye göre \(TDM\) doz', 'İlaç düzeyine göre doz'),
+    (r'\(TDM\)', '(ilaç düzeyini izleyin)'),
+    (r'sonrası TDM', 'sonrası ilaç düzeyine göre'),
+    (r'haftada 3(?! kez)\b', 'haftada 3 kez'),
+    (r'\bHD’den', 'hemodiyalizden'),
+    (r'\bHD’de', 'hemodiyalizde'),
+    (r'\bHD ile', 'hemodiyalizle'),
+    (r'\bHD\b', 'hemodiyaliz'),
+    (r'\bSSS\b', 'santral sinir sistemi'),
+    (r'\bİYE’de', 'idrar yolu enfeksiyonunda'),
+    (r'\bİYE\b', 'idrar yolu enfeksiyonu'),
+]
+
+
+def acik(s):
+    """Türkçe doz metnindeki kısaltmaları açık yazar: '4.5 g q8h' -> '4.5 g, 8 saatte bir'."""
+    for a, b in ACIK:
+        s = re.sub(a, b, s)
+    return {'h': 'H', 's': 'S', 'i': 'İ'}.get(s[:1], s[:1]) + s[1:] if s.startswith(('hemodiyaliz', 'santral', 'idrar')) else s
+
+
 def page(L, icon, head, nav, footer):
     en = L('', 'x') == 'x'
     used = []
     # veri metinleri: str ya da (tr, en) demeti
-    pick = lambda p: (p[1 if en else 0] if isinstance(p, tuple) else p)
-    onda = lambda s: s if en else __import__('re').sub(r'(\d)\.(\d{1,2})(?!\d)', r'\1,\2', s)
+    def pick(p):
+        v = p[1 if en else 0] if isinstance(p, tuple) else p
+        return v if en else acik(v)
+    onda = lambda s: s if en else re.sub(r'(\d)\.(\d{1,2})(?!\d)', r'\1,\2', s)
 
     def sup(*keys):
         out = []
@@ -57,7 +103,7 @@ def page(L, icon, head, nav, footer):
     def tablo_crcl(k):
         ic = ''.join(endik(i) + dl((bant_ad(lo, hi, k['basis']), pick(t)) for lo, hi, t in b) for i, b in k['rows'])
         if k['hd']:
-            ic += f'<p class="ab-end ab-hd">{L("Aralıklı hemodiyaliz", "Intermittent haemodialysis")}</p>' + ''.join(endik(i) + dl([('HD', pick(t))]) for i, t in k['hd'])
+            ic += f'<p class="ab-end ab-hd">{L("Aralıklı hemodiyaliz", "Intermittent haemodialysis")}</p>' + ''.join(endik(i) + dl([(L('Hemodiyaliz', 'HD'), pick(t))]) for i, t in k['hd'])
         return f'<div class="ab-src"><p class="ab-src-b">{E(kaynak_adi(k["src"]))} · {L("böbrek işlevine göre", "by renal function")}{sup(k["src"])}</p>{ic}</div>'
 
     def tablo_crrt(k):
@@ -122,7 +168,7 @@ def page(L, icon, head, nav, footer):
           {alan('scr', L('Serum kreatinin', 'Serum creatinine'), '', L('1,0', '1.0'))}
           {sec('birim', L('Kreatinin birimi', 'Creatinine unit'), [('mgdl', 'mg/dL'), ('umol', 'µmol/L')])}
         </div>
-        {radyo('rrt', L('Renal replasman tedavisi', 'Renal replacement therapy'), [('yok', L('Yok', 'None')), ('hd', L('Aralıklı HD', 'Intermittent HD')), ('crrt', 'CRRT')], 'yok')}
+        {radyo('rrt', L('Renal replasman tedavisi', 'Renal replacement therapy'), [('yok', L('Yok', 'None')), ('hd', L('Hemodiyaliz', 'Intermittent HD')), ('crrt', 'CRRT')], 'yok')}
         <fieldset class="ab-crrt" id="ab-crrt" hidden><legend>{L('CRRT ayarları', 'CRRT settings')}</legend>
           <div class="ab-alan">
             {sec('mod', L('Mod', 'Mode'), [('CVVHDF', 'CVVHDF'), ('CVVHD', 'CVVHD'), ('CVVH', 'CVVH')])}
@@ -160,10 +206,10 @@ def page(L, icon, head, nav, footer):
             aki=L('Akut böbrek hasarında kreatinin kararlı değilse Cockcroft-Gault ve eGFR güvenilir değildir.', 'In acute kidney injury with unstable creatinine, Cockcroft-Gault and eGFR are unreliable.'),
             arc=L('CrCl ≥130: artmış renal klirens olasıdır; beta-laktam ve vankomisinde düzey izlemi ve uzun infüzyon düşünün.', 'CrCl ≥130: augmented renal clearance is likely; consider level monitoring and prolonged infusion for beta-lactams and vancomycin.'),
             tbw=L('Karşılaştırma: gerçek ağırlıkla CrCl %1 mL/dk.', 'For comparison: CrCl with actual weight is %1 mL/min.')),
-        bagimsiz=L('böbrek işlevinden bağımsız', 'any renal function'), sutunEfl=L('toplam akım sütunu', 'total flow column'), sutunQd=L('diyalizat sütunu', 'dialysate column'), hd=L('aralıklı HD', 'intermittent HD'),
+        bagimsiz=L('böbrek işlevinden bağımsız', 'any renal function'), sutunEfl=L('toplam akım sütunu', 'total flow column'), sutunQd=L('diyalizat sütunu', 'dialysate column'), hd=L('aralıklı hemodiyaliz', 'intermittent HD'),
         buHasta=L('Bu hasta için', 'For this patient'), crrtYok=L('Bu ilaç için seçilen modda CRRT dozu bulunamadı. Aşağıdaki tam tabloya bakın; enfeksiyon hastalıkları veya klinik eczacıya danışın.', 'No CRRT dose was found for this drug in the selected mode. See the full table; consult infectious diseases or a clinical pharmacist.'),
         bantYok=L('Bu ilaç için böbrek işlevine göre satır yok; tam tabloya bakın.', 'No renal-function row for this drug; see the full table.'), gun=L('gün', 'day'), yukleme=L('Yükleme', 'Loading'),
-        b=dict(eflGir=L('CRRT akımlarını girin.', 'Enter the CRRT flows.'), qdGir=L('Diyalizat akımını girin.', 'Enter the dialysate flow.'), hdAyarsiz=L('Kaynakta böbrek işlevine göre ayar yok; diyaliz için ayrı doz belirtilmemiş.', 'The source gives no renal adjustment and no separate dialysis dose.'), hdYok=L('Bu kaynakta aralıklı HD dozu yok.', 'This source gives no intermittent HD dose.'),
+        b=dict(eflGir=L('CRRT akımlarını girin.', 'Enter the CRRT flows.'), qdGir=L('Diyalizat akımını girin.', 'Enter the dialysate flow.'), hdAyarsiz=L('Kaynakta böbrek işlevine göre ayar yok; diyaliz için ayrı doz belirtilmemiş.', 'The source gives no renal adjustment and no separate dialysis dose.'), hdYok=L('Bu kaynakta hemodiyaliz dozu yok.', 'This source gives no intermittent HD dose.'),
                egfrGir=L('eGFR için yaş, cinsiyet ve kreatinin girin.', 'Enter age, sex and creatinine for eGFR.'), crclGir=L('CrCl için yaş, cinsiyet, kilo ve kreatinin girin.', 'Enter age, sex, weight and creatinine for CrCl.'),
                eflDis=L('Akımınız tablonun aralığı dışında; en yakın sütun gösteriliyor.', 'Your flow is outside the table range; the nearest column is shown.')))
 
