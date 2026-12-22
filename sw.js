@@ -1,5 +1,5 @@
 /* anestezim.com — çevrimdışı (offline) klinik erişim için hafif Service Worker */
-const CACHE = 'anestezim-v10';
+const CACHE = 'anestezim-v11';
 const CORE = [
   '/',
   '/kilavuzlar/',
@@ -7,7 +7,7 @@ const CORE = [
   '/yogun-bakim/',
   '/blok-zamanlama/',
   '/rejyonel/',
-  '/kan-gazi/',
+  '/hesaplayici/kan-gazi-analizi/',
   '/anestezi-skorlari/',
   '/yogun-bakim-skorlari/',
   '/assets/css/fonts.css',

@@ -1,0 +1,7 @@
+# tools/build.py ile üretilir. Yalnızca Cloudflare Pages okur; GitHub Pages'te yönlendirmeyi sayfaların kendisi yapar.
+/kan-gazi/ /hesaplayici/kan-gazi-analizi/ 301
+/en/kan-gazi/ /en/hesaplayici/kan-gazi-analizi/ 301
+/intraoperatif-sivi/ /hesaplayici/intraoperatif-sivi/ 301
+/en/intraoperatif-sivi/ /en/hesaplayici/intraoperatif-sivi/ 301
+/kanama-tolerans/ /hesaplayici/kanama-tolerans/ 301
+/en/kanama-tolerans/ /en/hesaplayici/kanama-tolerans/ 301

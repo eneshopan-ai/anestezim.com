@@ -849,7 +849,7 @@ def fly(sl, sec, root):
     return (f'<div class="fly" role="group" aria-label="{E(sec["title"])} {L("araçları", "tools")}"><a class="fly-all" href="{root}{sl}/">{L(E(sec["title"]) + " sayfasına git", "Go to " + E(sec["title"]))}{icon("arrow-right")}</a>{fly_ek(sl, root)}{det}</div>')
 
 # Kaldırılan kategori anchor'ları: eski bağlantılar yeni ana başlığa yönlenir (ör. /anestezi/#sivi-kan).
-LEGACY_HASH = {'anestezi': '<script>if(location.hash===\'#sivi-kan\')location.replace(\'../intraoperatif-sivi/\');</script>\n'}
+LEGACY_HASH = {'anestezi': '<script>if(location.hash===\'#sivi-kan\')location.replace(\'../hesaplayici/intraoperatif-sivi/\');</script>\n'}
 
 def section_page(slug, s):
     root = '../'
@@ -2963,8 +2963,22 @@ def alt_tags(canon, lang):
     return (f'<link rel="alternate" hreflang="tr" href="{tr}"><link rel="alternate" hreflang="en" href="{en}"><link rel="alternate" hreflang="x-default" href="{tr}">\n'
             f"<script>try{{if(localStorage.getItem('lang')==='{pref}')location.replace('{other}'+location.hash)}}catch(e){{}}</script>")
 
+# Klinik içerikli sayfalar (hesaplayıcılar ve kılavuzlar) MedicalWebPage olarak işaretlenir; liste, iletişim, gizlilik ve SSS sayfaları WebPage kalır.
+TIBBI = ('hesaplayici/', 'kilavuzlar/', 'rejyonel/lokal-anestezik-doz/', 'rejyonel/last-protokolu/', 'blok-zamanlama/', 'sinir-blogu-ilac-hazirlama/',
+         'pediatrik-ilac-dozlari/', 'picco-parametreleri/', 'beyin-olumu/', 'ybu-')
+# schema.org'da "MedicalScore" türü yoktur. Risk/prognoz öngören skorlar MedicalRiskScore, diğer skor ve ölçekler MedicalEntity olur.
+RISK_SKORU = {'wilsonScore', 'elGanzouriScore', 'lemonScore', 'macochaScore', 'sofaScore', 'sofa2Score', 'qsofaScore', 'news2Score', 'mewsScore', 'apacheIIScore',
+              'saps2Score', 'modsScore', 'preDelericScore', 'mNutricScore', 'charlsonIndex', 'mehranScore', 'apfelScore'}
+
+def score_about(canon, name):
+    calc = next((c for c in CALC_SLUG if calc_path(c) == canon), '')
+    if not re.search(r'(Score|Index|Scale|Class|Criteria|Staging)$', calc):
+        return {}
+    return {'about': {'@type': 'MedicalRiskScore' if calc in RISK_SKORU else 'MedicalEntity', 'name': name}}
+
 def page_ld(txt, canon, lang):
-    """Konum satırı (crumbs) olan sayfalara WebPage + BreadcrumbList ekler; tüm değerler sayfada görünen bilgilerden okunur."""
+    """Konum satırı (crumbs) olan sayfalara WebPage + BreadcrumbList ekler; tüm değerler sayfada görünen bilgilerden okunur.
+    lastReviewed yazılmaz: sayfalardaki "Son güncelleme" tarihi tıbbi gözden geçirme tarihi değildir."""
     m = re.search(r'<nav class="(?:sx-)?crumbs"[^>]*>(.*?)</nav>', txt, re.S)
     if not m:
         return txt
@@ -2972,11 +2986,13 @@ def page_ld(txt, canon, lang):
     items = [(html.unescape(n), urljoin(url, h)) for h, n in re.findall(r'<a href="([^"]+)">([^<]+)</a>', m.group(1))]
     items.append((html.unescape(re.search(r'<span aria-current="page">([^<]+)</span>', m.group(1)).group(1)), url))
     grab = lambda r: html.unescape(re.search(r, txt).group(1))
+    yazar = {'@id': SITE + '#yazar', '@type': 'Person', 'name': 'Dr. Enes Hopan'}
+    tibbi = {'audience': {'@type': 'MedicalAudience', 'audienceType': 'Clinician'}, 'author': yazar, **score_about(canon, items[-1][0])} if canon.startswith(TIBBI) else {}
     ld = {'@context': 'https://schema.org', '@graph': [
-        {'@type': 'WebPage', '@id': url + '#sayfa', 'url': url, 'name': grab(r'<title>(.*?)</title>'),
+        {'@type': 'MedicalWebPage' if tibbi else 'WebPage', '@id': url + '#sayfa', 'url': url, 'name': grab(r'<title>(.*?)</title>'),
          'description': grab(r'<meta name="description" content="(.*?)">'), 'inLanguage': 'en' if lang == 'en' else 'tr-TR',
-         'isPartOf': {'@id': SITE + ('en/' if lang == 'en' else '') + '#site'}, 'publisher': {'@id': SITE + '#yazar', '@type': 'Person', 'name': 'Dr. Enes Hopan'},
-         'breadcrumb': {'@id': url + '#konum'}},
+         'isPartOf': {'@id': SITE + ('en/' if lang == 'en' else '') + '#site'}, 'publisher': yazar,
+         'breadcrumb': {'@id': url + '#konum'}, **tibbi},
         {'@type': 'BreadcrumbList', '@id': url + '#konum', 'itemListElement': [
             {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': h} for i, (n, h) in enumerate(items)]}]}
     tag = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>\n'
@@ -3108,6 +3124,25 @@ def calc_info(calc, x, pr):
     return f'''<section class="calc-info" id="calc-info"><div class="page">{pr['info'] if pr else ''}<nav class="card calc-rel" aria-labelledby="calc-rel-h"><h2 class="sec-title" id="calc-rel-h">{L('İlgili araçlar ve sayfalar', 'Related tools and pages')}</h2><ul>{rel}</ul></nav></div></section>'''
 
 TEK_ARAC = {'kan-gazi/': calc_path('bloodGasAnalysis'), 'intraoperatif-sivi/': calc_path('maintenanceFluid'), 'kanama-tolerans/': calc_path('allowableBloodLoss')}
+
+def redirect_page(lang, target):
+    """Taşınan adres. GitHub Pages 301 veremez; 0 saniyelik meta yenilemeyi Google kalıcı yönlendirme sayar
+    (developers.google.com/search/docs/crawling-indexing/301-redirects). Betik, adresteki # ve ? kısmını korur."""
+    msg = 'This page has moved:' if lang == 'en' else 'Bu sayfa taşındı:'
+    return f'''<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<title>Anestezim</title>
+<link rel="canonical" href="{SITE.rstrip('/') + target}">
+<script>location.replace('{target}'+location.search+location.hash)</script>
+<meta http-equiv="refresh" content="0; url={target}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body><p>{msg} <a href="{target}">{SITE.rstrip('/') + target}</a></p></body>
+</html>
+'''
+
 PAGE_TITLES = {'tr': {}, 'en': {}}  # canonical yol -> görünür başlık (h1); ana akışta doldurulur
 
 def calc_page(at, x, sec):
@@ -3227,13 +3262,18 @@ if __name__ == '__main__':
         canon = '' if p == 'index.html' else p[:-10]
         txt = txt.replace('<!--LANGBTN-->', lang_btn('tr', '/' + canon)).replace('<!--ALT-->', alt_tags(canon, 'en'))
         out['en/' + p] = page_ld(fix_urls(txt, '/en/' + canon), canon, 'en')
-    # Tek araçlık bölüm sayfaları arama motorlarına aracın kendi sayfasını asıl adres olarak gösterir (aynı konuda iki sayfa yarışmasın)
+    # Tek araçlık eski bölüm adresleri aracın kendi sayfasına yönlenir; site içi bağlantılar doğrudan yeni adrese gider
     for sl, target in TEK_ARAC.items():
-        for pre in ('', 'en/'):
-            p, a, b = f'{pre}{sl}index.html', SITE + pre + sl, SITE + pre + target
-            out[p] = re.sub(r'<link rel="alternate" hreflang="[^"]*" href="[^"]*">', '', out[p]).replace(f'<link rel="canonical" href="{a}">', f'<link rel="canonical" href="{b}">')
-            if f'<link rel="canonical" href="{b}">' not in out[p]:
-                raise SystemExit('canonical yazılamadı: ' + p)
+        for p in out:
+            out[p] = re.sub(rf'href="((?:\.\./)*|/|/en/){sl}"', rf'href="\g<1>{target}"', out[p])
+    rules = []
+    for sl, target in TEK_ARAC.items():
+        for l, pre in (('tr', ''), ('en', 'en/')):
+            out[f'{pre}{sl}index.html'] = redirect_page(l, '/' + pre + target)
+            rules.append(f'/{pre}{sl} /{pre}{target} 301')
+    # GitHub Pages bu dosyayı okumaz; site Cloudflare Pages'e taşınırsa gerçek 301 olarak devreye girer (_headers gibi)
+    (ROOT / '_redirects').write_text('# tools/build.py ile üretilir. Yalnızca Cloudflare Pages okur; GitHub Pages\'te yönlendirmeyi sayfaların kendisi yapar.\n'
+                                     + '\n'.join(rules) + '\n', encoding='utf-8')
     for p, txt in out.items():
         f = ROOT / p
         f.parent.mkdir(parents=True, exist_ok=True)
