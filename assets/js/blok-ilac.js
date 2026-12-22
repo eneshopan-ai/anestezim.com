@@ -117,6 +117,9 @@
   /* Doz, enjektör tarifi, adjuvan listesi. surgu=true: hacim sürgüsü çekilirken ayar kutusu yeniden kurulmaz */
   function sonuc(d,surgu){
     var id=d.dataset.b,b=V.b[id],s=durum[id],kutu=d.querySelector('.bi-cevap');
+    /* blok bilgisindeki derişim de seçimi göstersin */
+    var sz=d.querySelector('.bi-sizin');sz.hidden=!s.la;
+    if(s.la)sz.lastElementChild.textContent=V.la[s.la].ad+' '+yuzde(secim(id).c);
     if(!s.la){kutu.innerHTML='<p class="bi-bekle">'+T('Lokal anesteziği seçin; doz ve adjuvanlar burada çıkacak.','Choose the local anaesthetic to see the dose and adjuvants.')+'</p>';return}
     if(!kutu.querySelector('.bi-doz'))kutu.innerHTML='<div class="bi-doz"><div class="bi-son2" aria-live="polite"></div><div class="bi-ekle"></div></div><details class="bi-ayar"><summary>'+T('Derişim, hacim ve ampulü değiştir','Change concentration, volume and ampoule')+'</summary><div></div></details>';
     var x=secim(id),la=x.la,aj=s.adj?V.adj[s.adj]:null;
