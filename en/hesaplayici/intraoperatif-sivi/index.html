@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d041540af71491589e5d1371675e405"}'></script><!-- End Cloudflare Web Analytics -->
-<script>window.AA_BUILD = "c7806ebfb6";</script>
+<script>window.AA_BUILD = "e2731f16e2";</script>
 <script>
 /* Sürüm denetimi: ana ekrana eklenen uygulama eski dosyaları önbellekten gösterebilir.
    version.json ile yüklü sürüm farklıysa sayfa bir kez yeni adresle yenilenir. */
@@ -177,6 +177,8 @@ button, [role="button"] { -webkit-tap-highlight-color: transparent; }
   background: color-mix(in srgb, var(--t) 16%, transparent); color: var(--t); font-size: 15px; }
 .sec-text { flex: 1; min-width: 0; }
 .sec-title { font-family: var(--font); font-weight: 700; font-size: 15px; color: var(--text); line-height: 1.25; }
+/* Araç kartının başlığı (sayfanın tek h1'i #sx-title'dır); boşluklar h1 ile aynı */
+h2.sec-title { margin: .67em 0; }
 .sec-sub { font-size: 11.5px; color: var(--textTertiary); line-height: 1.3; }
 
 .badge { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font); font-size: 10px; font-weight: 800;
@@ -494,7 +496,7 @@ body.has-sticky #app { padding-bottom: 110px; }
 .drug-head { display: flex; gap: 12px; align-items: flex-start; }
 .drug-head .d-ico { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; color: #fff; font-size: 22px; flex: 0 0 auto;
   background: linear-gradient(135deg, var(--t), color-mix(in srgb, var(--t) 55%, transparent)); box-shadow: 0 5px 16px color-mix(in srgb, var(--t) 40%, transparent); }
-.drug-head h1 { margin: 0; font-family: var(--font); font-size: 22px; font-weight: 900; line-height: 1.15; }
+.drug-head h2 { margin: 0; font-family: var(--font); font-size: 22px; font-weight: 900; line-height: 1.15; }
 .drug-head p { margin: 3px 0 0; font-size: 12px; color: var(--textSecondary); }
 
 /* Kan gazı adımları */
@@ -642,19 +644,19 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
   </div>
 </footer>
 
-<script src="/asistan/js/icons.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/core.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/data.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/engines.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/ui.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/firebase-config.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/account.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/screens-calc.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/screens-emergency.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/screens-neuromuscular.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/refs.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/airway-figures.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/app.js?v=c7806ebfb6" defer></script>
+<script src="/asistan/js/icons.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/core.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/data.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/engines.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/ui.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/firebase-config.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/account.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/screens-calc.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/screens-emergency.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/screens-neuromuscular.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/refs.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/airway-figures.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/app.js?v=e2731f16e2" defer></script>
 <!-- defer: yazılış sırası çalışma sırasıdır; site betikleri uygulamadan sonra gelmelidir -->
 <script src="/assets/js/asistan-site.js" defer></script>
 <script src="/assets/js/nav-dd.js" defer></script>
