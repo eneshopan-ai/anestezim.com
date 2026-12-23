@@ -1,5 +1,5 @@
 /* anestezim.com — çevrimdışı (offline) klinik erişim için hafif Service Worker */
-const CACHE = 'anestezim-v11';
+const CACHE = 'anestezim-v12';
 const CORE = [
   '/',
   '/kilavuzlar/',

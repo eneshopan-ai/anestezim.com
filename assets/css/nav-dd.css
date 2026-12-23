@@ -45,3 +45,18 @@
 
 /* Mobil menüde ek ana başlıklar (tools/build.py → nav_dd): masaüstü üst menüde görünmez */
 @media (min-width:1081px){.ndd-m{display:none !important}}
+
+/* Panel içi klasörler (açılır kategoriler, Enes 2026-12-23): sayfa bağlantılarıyla aynı kutu biçimi, farklı renk.
+   Bölüm rengi (yeşil/mor) = sayfaya gider, kehribar = yerinde açılan klasör. Hem üst menüde hem başlık bandında geçerlidir. */
+:root{--kl-ink:#9A4B00;--kl-soft:#FEF0D7;--kl-soft2:#FCE3B6;--kl-tile:#fff}
+html[data-theme="dark"]{--kl-ink:#FBBF24;--kl-soft:rgba(251,191,36,.14);--kl-soft2:rgba(251,191,36,.22);--kl-tile:rgba(251,191,36,.14)}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]){--kl-ink:#FBBF24;--kl-soft:rgba(251,191,36,.14);--kl-soft2:rgba(251,191,36,.22);--kl-tile:rgba(251,191,36,.14)}}
+.fly details,.ndd .fly details{margin:0 0 8px}
+.fly details:last-child,.ndd .fly details:last-child{margin-bottom:0}
+.fly details > summary,.ndd .fly details > summary{padding:7px 12px;background:var(--kl-soft);color:var(--kl-ink);font-size:.9rem}
+.fly details > summary:hover,.fly details[open] > summary,.ndd .fly details > summary:hover,.ndd .fly details[open] > summary{background:var(--kl-soft2)}
+.fly details > summary:focus-visible,.ndd .fly details > summary:focus-visible{outline-color:var(--kl-ink)}
+.fly details > summary .gi,.ndd .fly details > summary .gi{width:26px;height:26px;background:var(--kl-tile);color:var(--kl-ink)}
+.fly details > summary em,.fly details > summary .chev,.ndd .fly details > summary em,.ndd .fly details > summary .chev{color:var(--kl-ink)}
+/* Ek sayfa bağlantılarında ikon ile yazı arası (hesaplayıcı sayfalarında site.css yüklenmez) */
+.ndd .fly-ek .fk-t{display:flex;align-items:center;gap:8px}
