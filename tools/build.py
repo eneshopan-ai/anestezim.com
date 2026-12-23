@@ -19,6 +19,7 @@ import mama_secimi  # /ybu-mama-secimi/ içeriği
 import protein_secimi  # /ybu-protein-amino-asit/ içeriği
 import blok_ilac  # /sinir-blogu-ilac-hazirlama/ içeriği
 import picco  # /picco-parametreleri/ içeriği
+import preop_ilac  # /preoperatif-ilac-kesme/ içeriği
 import pediatrik_doz  # /pediatrik-ilac-dozlari/ içeriği
 import crrt  # /ybu-crrt/ içeriği
 import antibiyotik  # /ybu-antibiyotik/ içeriği
@@ -502,6 +503,8 @@ SEO = {
                                       'Lokal anestezik konsantrasyon ve hacminden toplam miligram ve mg/kg hesabı; yalnızca hasta kilosu ile.'),
     'ybu-kalori-protein/': ('YBÜ Kalori-Protein Hesaplama Aracı (Enteral Beslenme) — Anestezim',
                             'Enteral, oral ve modüler beslenme ürünlerinden alınan günlük kalori ve proteini hesaplayın; mevcut, ideal (Devine) veya düzeltilmiş ağırlığa göre kg başına hedefle karşılaştırın.'),
+    'preoperatif-ilac-kesme/': ('Ameliyattan Önce Kesilecek İlaçlar: Kaç Gün Önce Kesilir?',
+                               'Ameliyattan önce hangi ilaç kesilir, hangisine devam edilir? Kan sulandırıcı, diyabet, tansiyon, psikiyatri ve bitkisel ürünler dahil 1.400’den fazla ilaç, kesme süreleri, kaynaklı.'),
     'sinir-blogu-ilac-hazirlama/': ('Sinir Bloğu Dozları: Hacim, Derişim ve Adjuvan Hazırlama',
                                'Periferik sinir ve fasya planı bloklarında enjektör hazırlama: kaç mL lokal anestezik, hangi derişim, deksametazon, deksmedetomidin ve adrenalin dozu; kaynaklı hesaplama.'),
     'ybu-antibiyotik/': ('Antibiyotik Renal Doz Ayarı: GFR, Kreatinin Klerensi ve CRRT — Anestezim',
@@ -551,6 +554,8 @@ SEO_EN = {
                   'Block timing in patients on antithrombotic drugs, a local anaesthetic dose calculator and the LAST (local anaesthetic systemic toxicity) protocol.'),
     'rejyonel/lokal-anestezik-doz/': ('Local Anaesthetic Dose Calculator (mg and mg/kg) — Anestezim',
                                       'Total milligrams and mg/kg from local anaesthetic concentration and volume; patient weight only.'),
+    'preoperatif-ilac-kesme/': ('Stopping Medicines Before Surgery: How Many Days? — Anestezim',
+                               'Which medicines to stop before surgery and which to continue: over 1,400 drugs including anticoagulants, diabetes, blood pressure, psychiatric and herbal products, with intervals and references.'),
     'sinir-blogu-ilac-hazirlama/': ('Nerve Block Drug Preparation: Volume, Concentration, Adjuvants — Anestezim',
                                'Prepare the syringe for peripheral nerve and fascial plane blocks: local anaesthetic volume and concentration, dexamethasone, dexmedetomidine and epinephrine doses, with references.'),
     'ybu-antibiyotik/': ('Antibiotic Renal Dosing: GFR, Creatinine Clearance and CRRT — Anestezim',
@@ -748,7 +753,7 @@ def footer(root):
         <a class="brand" href="{home}"><img src="{root}assets/img/logo.svg" alt="" width="44" height="44"><span class="bt"><span>Anestezim<b>.com</b></span><small>Dr. Enes Hopan</small></span></a>
         <p>{L("İçerikler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerini tutmaz. Hesaplayıcılar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Acil durumlarda 112'yi arayın.", "Content is for general information only and does not replace examination, diagnosis or treatment. The calculators are decision-support tools, not an approved medical device. In an emergency, call your local emergency number (112 in Türkiye).")}</p>
       </div>
-      <div><h2>{E(SECTIONS['anestezi']['title'])}</h2><ul>{col('anestezi')}<li><a href="{root}sinir-blogu-ilac-hazirlama/">{L('Sinir Bloğu İlaç Hazırlama', 'Nerve Block Drug Preparation')}</a></li><li><a href="{root}pediatrik-ilac-dozlari/">{L('Pediatrik İlaç Dozları', 'Paediatric Drug Doses')}</a></li>{col('blok-zamanlama', 'rejyonel', 'etkilesim-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'anestezi-skorlari')}</ul></div>
+      <div><h2>{E(SECTIONS['anestezi']['title'])}</h2><ul>{col('anestezi')}<li><a href="{root}preoperatif-ilac-kesme/">{L('Preoperatif İlaç Kesme', 'Stopping Medicines Before Surgery')}</a></li><li><a href="{root}sinir-blogu-ilac-hazirlama/">{L('Sinir Bloğu İlaç Hazırlama', 'Nerve Block Drug Preparation')}</a></li><li><a href="{root}pediatrik-ilac-dozlari/">{L('Pediatrik İlaç Dozları', 'Paediatric Drug Doses')}</a></li>{col('blok-zamanlama', 'rejyonel', 'etkilesim-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'anestezi-skorlari')}</ul></div>
       <div><h2>{E(SECTIONS['yogun-bakim']['title'])}</h2><ul>{col('yogun-bakim', 'yogun-bakim-skorlari', 'kan-gazi', 'ybu-kalori-protein')}<li><a href="{root}ybu-antibiyotik/">{L('Antibiyotik Renal ve CRRT Dozu', 'Antibiotic Renal and CRRT Dosing')}</a></li><li><a href="{root}ybu-crrt/">{L('CRRT: Filtre, Mod ve Reçete', 'CRRT: Filter, Mode, Prescription')}</a></li><li><a href="{root}beyin-olumu/">{L('Beyin Ölümü ve Donör Bakımı', 'Brain Death and Donor Care')}</a></li><li><a href="{root}ybu-mama-secimi/">{L('YBÜ’de Mama Seçimi', 'ICU Enteral Formula Selection')}</a></li><li><a href="{root}ybu-protein-amino-asit/">{L('YBÜ’de Protein ve Amino Asit', 'ICU Protein and Amino Acids')}</a></li><li><a href="{root}picco-parametreleri/">{L('PiCCO Parametreleri', 'PiCCO Parameters')}</a></li></ul></div>
       <div><h2>Site</h2><ul>
         <li><a href="{root}kilavuzlar/">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</a></li>
@@ -807,7 +812,8 @@ EK_SAYFALAR = {'ybu-kalori-protein': [('ybu-mama-secimi/', 'YBÜ’de Mama Seçi
                                   ('ybu-protein-amino-asit/', 'YBÜ’de Protein ve Amino Asit', 'ICU Protein and Amino Acids')]}
 
 # Kategorili başlığın panelinde en üstte duran ek sayfa bağlantıları (Enes, 2026-12-22): Anesteziyoloji → Pediatrik İlaç Dozları
-FLY_EK = {'anestezi': [('sinir-blogu-ilac-hazirlama/', 'Sinir Bloğu İlaç Hazırlama', 'Nerve Block Drug Preparation', 'syringe'),
+FLY_EK = {'anestezi': [('preoperatif-ilac-kesme/', 'Preoperatif İlaç Kesme', 'Stopping Medicines Before Surgery', 'pill'),
+                       ('sinir-blogu-ilac-hazirlama/', 'Sinir Bloğu İlaç Hazırlama', 'Nerve Block Drug Preparation', 'syringe'),
                        ('pediatrik-ilac-dozlari/', 'Pediatrik İlaç Dozları', 'Paediatric Drug Doses', 'baby')],
           'yogun-bakim': [('ybu-antibiyotik/', 'Antibiyotik Renal / CRRT Dozu', 'Antibiotic Renal / CRRT Dosing', 'pill'),
                           ('ybu-crrt/', 'CRRT: Filtre, Mod ve Reçete', 'CRRT: Filter, Mode, Prescription', 'droplets'),
@@ -898,7 +904,7 @@ def section_page(slug, s):
   <div class="container">
     <div>
       {sec_nav}
-      {''.join(f'<p><a class="btn btn-ghost" href="../{u}">{icon(ic)}{L(tr, en)}{icon("arrow-right")}</a></p>' for u, tr, en, ic in (FLY_EK['anestezi'][:1] if slug == 'rejyonel' else FLY_EK.get(slug, ())))}
+      {''.join(f'<p><a class="btn btn-ghost" href="../{u}">{icon(ic)}{L(tr, en)}{icon("arrow-right")}</a></p>' for u, tr, en, ic in (FLY_EK['anestezi'][1:2] if slug == 'rejyonel' else FLY_EK.get(slug, ())))}
       <div class="filter">
         {icon("search")}
         <label class="sr-only" for="q">{L(E(s["title"]) + ' araçlarında ara', 'Search ' + E(s["title"]) + ' tools')}</label>
@@ -2886,6 +2892,9 @@ def search_json():
              for sl, sec in SECTIONS.items() if not sec.get('direct')]
     pages.append(dict(t=L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), s=L(f"PDF kılavuzlar · {len(KILAVUZLAR)} belge", f"PDF guidelines (Turkish) · {len(KILAVUZLAR)} documents") if KILAVUZLAR else L('PDF kılavuzlar', 'PDF guidelines'), k='kilavuz kilavuzlar algoritma algoritmalar guideline guidelines algorithm algorithms pdf rehber protokol protocol',
                       c=SAYFA, sec=SAYFA, u='kilavuzlar/', col='#0B7268', soft='#DDF7F2', ic=icon('book-open'), featured=False))
+    pages.append(dict(t=L('Preoperatif İlaç Kesme', 'Stopping Medicines Before Surgery'), s=L('İlacı seç: kesilecek mi, kaç gün önce, yoksa devam mı', 'Pick a drug: stop or continue, and how long before'),
+                      k='preoperatif preop ameliyat oncesi öncesi ilac kesme kesilir ne zaman kac gun kan sulandirici aspirin varfarin coumadin klopidogrel metformin ozempic perioperative medication stop hold before surgery anticoagulant',
+                      c=L('Preoperatif', 'Preoperative'), sec=L('Anesteziyoloji', 'Anaesthesiology'), u='preoperatif-ilac-kesme/', col='#0B7268', soft='#DDF7F2', ic=icon('pill'), featured=False))
     pages.append(dict(t=L('Sinir Bloğu İlaç Hazırlama', 'Nerve Block Drug Preparation'), s=L('Blok seç: hacim, derişim, enjektör karışımı ve adjuvan dozu', 'Pick a block: volume, concentration, syringe mix and adjuvant dose'),
                       k='sinir blogu blok ilac hazirlama enjektor hacim adjuvan deksametazon deksmedetomidin adrenalin magnezyum bupivakain ropivakain nerve block syringe volume adjuvant dexamethasone dexmedetomidine epinephrine ' + ' '.join(f"{b['ad'][0]} {b['ad'][1]}" for b in blok_ilac.BLOKLAR).lower(),
                       c=L('Rejyonel', 'Regional'), sec=L('Anesteziyoloji', 'Anaesthesiology'), u='sinir-blogu-ilac-hazirlama/', col='#0B7268', soft='#DDF7F2', ic=icon('syringe'), featured=False))
@@ -2965,7 +2974,7 @@ def alt_tags(canon, lang):
 
 # Klinik içerikli sayfalar (hesaplayıcılar ve kılavuzlar) MedicalWebPage olarak işaretlenir; liste, iletişim, gizlilik ve SSS sayfaları WebPage kalır.
 TIBBI = ('hesaplayici/', 'kilavuzlar/', 'rejyonel/lokal-anestezik-doz/', 'rejyonel/last-protokolu/', 'blok-zamanlama/', 'sinir-blogu-ilac-hazirlama/',
-         'pediatrik-ilac-dozlari/', 'picco-parametreleri/', 'beyin-olumu/', 'ybu-')
+         'preoperatif-ilac-kesme/', 'pediatrik-ilac-dozlari/', 'picco-parametreleri/', 'beyin-olumu/', 'ybu-')
 # schema.org'da "MedicalScore" türü yoktur. Risk/prognoz öngören skorlar MedicalRiskScore, diğer skor ve ölçekler MedicalEntity olur.
 RISK_SKORU = {'wilsonScore', 'elGanzouriScore', 'lemonScore', 'macochaScore', 'sofaScore', 'sofa2Score', 'qsofaScore', 'news2Score', 'mewsScore', 'apacheIIScore',
               'saps2Score', 'modsScore', 'preDelericScore', 'mNutricScore', 'charlsonIndex', 'mehranScore', 'apfelScore'}
@@ -3207,6 +3216,7 @@ def build(lang):
     if lang == 'tr':  # bu iki aracın arayüz metinleri JS içinde; İngilizceleri sonraki aşamada
         out['blok-zamanlama/index.html'] = blok_zamanlama_page()
         out['ybu-kalori-protein/index.html'] = ybu_kalori_protein_page()
+    out['preoperatif-ilac-kesme/index.html'] = preop_ilac.page(L, icon, head, nav, footer)
     out['sinir-blogu-ilac-hazirlama/index.html'] = blok_ilac.page(L, icon, head, nav, footer)
     out['ybu-antibiyotik/index.html'] = antibiyotik.page(L, icon, head, nav, footer)
     out['ybu-crrt/index.html'] = crrt.page(L, icon, head, nav, footer)
@@ -3332,6 +3342,7 @@ if __name__ == '__main__':
     d = ROOT / 'assets/data'
     d.mkdir(parents=True, exist_ok=True)
     (d / 'araclar.json').write_text(json.dumps(search_json(), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    (d / 'preop-marka.json').write_text(preop_ilac.marka_json(), encoding='utf-8')
     (d / 'araclar-en.json').write_text(json.dumps(en_search, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     for slug, s in SECTIONS.items():
         print(f"{slug}: {len(s['ready'])} hazır, {len(s['items']) - len(s['ready'])} yakında")
