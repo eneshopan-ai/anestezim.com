@@ -1296,3 +1296,36 @@ html[data-theme="dark"] .bi{--bi-sf:#4C7EA8}
   .pi-l,.pi-rl{grid-template-columns:minmax(0,1fr)}
   .pi-g h2{scroll-margin-top:calc(var(--nav-h) + 70px)}
 }
+
+/* Tüp, LMA ve bleyd boyutu (/tup-lma-bleyd-boyutu/) */
+.tb-bar{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}
+.tb-kl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.tb .tb-k{min-width:0;padding:18px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-md)}
+.tb .tb-k h2{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:1.05rem}
+.tb-k h2 svg{flex:none;width:34px;height:34px;color:var(--anes-ink)}
+.tb-n{display:flex;flex-wrap:wrap;gap:8px 26px}
+.tb-n p{margin:0;display:grid;gap:2px}
+.tb-n b{font:800 2.2rem/1.1 var(--f-display);letter-spacing:-.02em;color:var(--anes-ink);font-variant-numeric:tabular-nums}
+.tb-n span{font-size:13px;font-weight:600;color:var(--ink-2)}
+.tb-s dl{margin:14px 0 0}
+.tb-s dl > div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line);font-size:.93rem}
+.tb-s dt{color:var(--ink-2)}.tb-s dd{margin:0;font-weight:700}.tb-s dd .cite{font-weight:500;margin-left:2px}
+.tb-s .tb-not{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.tb-s .tb-bos{margin:0;padding:16px;border-radius:var(--r-sm);background:var(--bg-tint);color:var(--ink-2);text-align:center;font-weight:600}
+.tb-bl{display:grid;gap:8px}
+.tb-b > summary{min-height:54px;gap:12px}.tb-b > summary > .ic:first-child{width:20px;height:20px;margin:0;color:var(--anes-ink);transform:none}
+.tb .tb-b > summary h2{flex:1;margin:0;font-size:1.05rem}
+.tb .tb-b .pd-ic{padding:0 18px 16px}.tb-b .pd-ic > p{margin:4px 0 0}.tb .tb-b h3{margin:16px 0 0;font-size:1rem}
+.tb .tb-b .pd-ic ul{margin:12px 0 0;padding-left:1.2em;list-style:disc;font-size:.95rem;line-height:1.55}.tb-b li{margin:7px 0}
+.tb-b,.tb .ref-list li{scroll-margin-top:190px}
+.tb-tk{overflow-x:auto;margin-top:10px}
+.tb-t{width:100%;border-collapse:collapse;font-size:.93rem;font-variant-numeric:tabular-nums}
+.tb-t th,.tb-t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tb-t thead th{font-size:12.5px;font-weight:700;color:var(--ink-2);background:var(--bg-tint)}
+.tb-t tbody th{font-weight:600;min-width:4.6em}.tb-t b{font-weight:800;color:var(--anes-ink)}
+@media (max-width:900px){.tb-kl{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .tb-bar{grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr)}
+  .tb .tb-k{padding:14px}.tb .tb-b .pd-ic{padding:0 12px 14px}
+  .tb-t th,.tb-t td{padding:8px 6px}.tb-t{font-size:.88rem}
+}
