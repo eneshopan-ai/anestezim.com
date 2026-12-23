@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d041540af71491589e5d1371675e405"}'></script><!-- End Cloudflare Web Analytics -->
-<script>window.AA_BUILD = "3e737431ed";</script>
+<script>window.AA_BUILD = "c98c3d0ef6";</script>
 <script>
 /* Sürüm denetimi: ana ekrana eklenen uygulama eski dosyaları önbellekten gösterebilir.
    version.json ile yüklü sürüm farklıysa sayfa bir kez yeni adresle yenilenir. */
@@ -436,6 +436,14 @@ h2.sec-title { margin: .67em 0; }
 .tbl.chart tr.load td:first-child { color: var(--tertiary); font-size: 12.5px; white-space: normal; min-width: 84px; max-width: 96px; line-height: 1.25; }
 .tbl.chart td small { display: block; margin-top: 2px; font-size: 9.5px; font-weight: 700; color: var(--textTertiary); }
 .tbl.chart tr.sub td { position: static; padding: 10px 7px 4px; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--textTertiary); background: transparent; border-bottom: none; }
+.tbl.cryst td:first-child { min-width: 132px; max-width: 190px; white-space: normal; font-size: 13px; line-height: 1.3; }
+.tbl-wrap:has(> .cryst) { margin-left: 0; padding-left: 0; }
+.tbl.cryst td:first-child small { font-size: 11px; line-height: 1.35; }
+.tbl.cryst .buf { text-align: left; }
+.tbl.cryst td.buf { font-size: 12px; line-height: 1.4; }
+.tbl.cryst td.nil { color: var(--textTertiary); font-weight: 500; }
+.tbl.cryst tr.sub td { max-width: none; font-size: 11px; padding-top: 16px; }
+.tbl.cryst tr.sub span { position: sticky; left: 7px; }
 
 /* Gösterge (RateGauge) */
 .gauge { position: relative; width: 236px; height: 236px; margin: 4px auto; }
@@ -657,19 +665,19 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
   </div>
 </footer>
 
-<script src="/asistan/js/icons.js?v=3e737431ed" defer></script>
-<script src="/asistan/js/core.js?v=3e737431ed" defer></script>
-<script src="/asistan/js/data.js?v=3e737431ed" defer></script>
-<script src="/asistan/js/engines.js?v=3e737431ed" defer></script>
-<script src="/asistan/js/ui.js?v=3e737431ed" defer></script>
-<script src="/asistan/js/firebase-config.js?v=3e737431ed" defer></script>
-<script src="/asistan/js/account.js?v=3e737431ed" defer></script>
-<script src="/asistan/js/screens-calc.js?v=3e737431ed" defer></script>
-<script src="/asistan/js/screens-emergency.js?v=3e737431ed" defer></script>
-<script src="/asistan/js/screens-neuromuscular.js?v=3e737431ed" defer></script>
-<script src="/asistan/js/refs.js?v=3e737431ed" defer></script>
-<script src="/asistan/js/airway-figures.js?v=3e737431ed" defer></script>
-<script src="/asistan/js/app.js?v=3e737431ed" defer></script>
+<script src="/asistan/js/icons.js?v=c98c3d0ef6" defer></script>
+<script src="/asistan/js/core.js?v=c98c3d0ef6" defer></script>
+<script src="/asistan/js/data.js?v=c98c3d0ef6" defer></script>
+<script src="/asistan/js/engines.js?v=c98c3d0ef6" defer></script>
+<script src="/asistan/js/ui.js?v=c98c3d0ef6" defer></script>
+<script src="/asistan/js/firebase-config.js?v=c98c3d0ef6" defer></script>
+<script src="/asistan/js/account.js?v=c98c3d0ef6" defer></script>
+<script src="/asistan/js/screens-calc.js?v=c98c3d0ef6" defer></script>
+<script src="/asistan/js/screens-emergency.js?v=c98c3d0ef6" defer></script>
+<script src="/asistan/js/screens-neuromuscular.js?v=c98c3d0ef6" defer></script>
+<script src="/asistan/js/refs.js?v=c98c3d0ef6" defer></script>
+<script src="/asistan/js/airway-figures.js?v=c98c3d0ef6" defer></script>
+<script src="/asistan/js/app.js?v=c98c3d0ef6" defer></script>
 <!-- defer: yazılış sırası çalışma sırasıdır; site betikleri uygulamadan sonra gelmelidir -->
 <script src="/assets/js/asistan-site.js" defer></script>
 <script src="/assets/js/nav-dd.js" defer></script>

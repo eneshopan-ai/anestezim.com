@@ -769,13 +769,39 @@
   AA.unitOverrides = { 'mL/kg/h': () => 'mL/kg/' + AA.T('unit.hourShort') };
 
   /** Kristalloid içerik tablosu — üreticilerin ürün bilgilerindeki nominal içerikler. */
+  /* Kaynak: TİTCK onaylı KÜB'ler ve üretici ürün bilgileri (refs.js → crystalloidTable). Elektrolitler mmol/L, glukoz ve mannitol g/L.
+   * [a, b] = ürünler arası aralık. foreign: değer yurt dışı ürün bilgisinden. calc: ozmolarite KÜB'de yok, tuz miktarından hesaplandı.
+   * brand: ürün adı örnekleri (çevrilmez). */
   AA.CRYSTALLOIDS = [
-    { key: 'nacl09', sodium: 154, chloride: 154, potassium: 0, bufferKey: 'none', osmolarity: 308 },
-    { key: 'ringerLactate', sodium: 130, chloride: 109, potassium: 4, bufferKey: 'lactate28', osmolarity: 273 },
-    { key: 'plasmalyte', sodium: 140, chloride: 98, potassium: 5, bufferKey: 'acetateGluconate', osmolarity: 295 },
-    { key: 'nacl045', sodium: 77, chloride: 77, potassium: 0, bufferKey: 'none', osmolarity: 154 },
-    { key: 'nacl3', sodium: 513, chloride: 513, potassium: 0, bufferKey: 'none', osmolarity: 1027 },
-    { key: 'dextrose5', sodium: 0, chloride: 0, potassium: 0, bufferKey: 'none', osmolarity: 278 }
+    { group: 'iso', items: [
+      { key: 'nacl09', na: 154, cl: 154, osm: 308 },
+      { key: 'ringer', na: 147, cl: 155.5, k: 4, ca: 2.25, osm: 309 },
+      { key: 'ringerLactate', na: 130, cl: 109, k: 4, ca: 1.5, buffer: [['lactate', 28]], osm: [272, 278] },
+      { key: 'hartmann', foreign: true, na: 131, cl: 111, k: 5, ca: 2, buffer: [['lactate', 29]], osm: 278 },
+      { key: 'ringerAcetate', foreign: true, na: 130, cl: 110, k: 4, ca: 2, mg: 1, buffer: [['acetate', 30]], osm: 277 },
+      { key: 'acetateMalate', brand: 'Ringerfundin, Sterofundin ISO', foreign: true, na: 145, cl: 127, k: 4, ca: 2.5, mg: 1, buffer: [['acetate', 24], ['malate', 5]], osm: 309 },
+      { key: 'plasmalyte', brand: 'Plasma-Lyte 148, Normosol-R', foreign: true, na: 140, cl: 98, k: 5, mg: 1.5, buffer: [['acetate', 27], ['gluconate', 23]], osm: 295 },
+      { key: 'isolyteS', brand: 'Isolyte-S pH 7.4', na: 141, cl: 98, k: 5, mg: 1.5, buffer: [['acetate', 27], ['gluconate', 23], ['phosphate', 0.5]], osm: 295 },
+      { key: 'isolyteBalanced', brand: 'Isolyte, İzoleks, İsosol', na: 140, cl: 103, k: 10, ca: 2.5, mg: 1.5, buffer: [['acetate', 47], ['citrate', 2.6]], osm: 307, calc: true }
+    ] },
+    { group: 'dexElectrolyte', items: [
+      { key: 'd5nacl09', na: 154, cl: 154, glucose: 50, osm: 585 },
+      { key: 'd5nacl045', na: 77, cl: 77, glucose: 50, osm: [405, 432] },
+      { key: 'd5nacl02', na: 34, cl: 34, glucose: 50, osm: 320 },
+      { key: 'd5ringerLactate', na: 129, cl: 109, k: 4, ca: 1.5, buffer: [['lactate', 27]], glucose: 50, osm: [523, 550] },
+      { key: 'isolyteM', brand: 'Isolyte-M, İzolen-M, İzoleks-M, İzolife-M, İsosol-M', na: [36, 40], cl: [36, 40], k: 35, buffer: [['acetate', [20, 21]], ['phosphate', 7.5]], glucose: 50, osm: [390, 416] },
+      { key: 'isolyteP', brand: 'Isolyte-P, İzolen-P, İsosol-P', na: 25, cl: [20.5, 22], k: [20, 20.5], mg: 1.5, buffer: [['lactate', 23], ['phosphate', 1.5]], glucose: 50, osm: 372 }
+    ] },
+    { group: 'dextrose', items: [
+      { key: 'dextrose5', glucose: 50, osm: 278 },
+      { key: 'dextrose10', glucose: 100, osm: 555 }
+    ] },
+    { group: 'other', items: [
+      { key: 'nacl045', na: 77, cl: 77, osm: 154 },
+      { key: 'nacl3', na: 513, cl: 513, osm: 1026 },
+      { key: 'bicarb84', na: 1000, buffer: [['bicarbonate', 1000]], osm: 2000, calc: true },
+      { key: 'mannitol20', solute: ['mannitol', 200], osm: 1100 }
+    ] }
   ];
 
   // ================================================================ Kan gazı girdileri

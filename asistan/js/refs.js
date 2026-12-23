@@ -78,6 +78,36 @@
     merkel1997: { cite: 'Merkel SI, Voepel-Lewis T, Shayevitz JR, Malviya S. The FLACC: a behavioral scale for scoring postoperative pain in young children. Pediatr Nurs. 1997;23(3):293–297.', pmid: '9220806' },
     malviya2006: { cite: 'Malviya S, Voepel-Lewis T, Burke C, Merkel S, Tait AR. The revised FLACC observational pain tool: improved reliability and validity for pain assessment in children with cognitive impairment. Paediatr Anaesth. 2006;16(3):258–265.', pmid: '16490089' },
     voepellewis2010: { cite: 'Voepel-Lewis T, Zanotti J, Dammeyer JA, Merkel S. Reliability and validity of the face, legs, activity, cry, consolability behavioral tool in assessing acute pain in critically ill patients. Am J Crit Care. 2010;19(1):55–61.', doi: '10.4037/ajcc2010624', pmid: '20045849' },
+    kubNacl09: { cite: 'Eczacıbaşı Baxter. İzotonik Sodyum Klorür Solüsyonu %0.9: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/c370dc5b67906.pdf', urlLabel: 'KÜB' },
+    kubRinger: { cite: 'Eczacıbaşı Baxter. Ringer Solüsyonu: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/86dcfa2c39640.pdf', urlLabel: 'KÜB' },
+    kubRl: { cite: 'Eczacıbaşı Baxter. Laktatlı Ringer Solüsyonu: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/ET1U55US1Awm2.pdf', urlLabel: 'KÜB' },
+    kubRlTurk: { cite: 'Turk İlaç ve Serum. Turkfleks Laktatlı Ringer: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/IyQkFj0f6CPZG.pdf', urlLabel: 'KÜB' },
+    kubIsolyteS: { cite: 'Eczacıbaşı Baxter. Isolyte-S pH 7.4: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/5579101d56362.pdf', urlLabel: 'KÜB' },
+    kubIsolyte: { cite: 'Eczacıbaşı Baxter. Isolyte Dengeli Elektrolit Solüsyonu: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/a9992d0e50365.pdf', urlLabel: 'KÜB' },
+    kubD5Ns: { cite: 'İ.E. Ulagay. İE %5 Dekstroz İzotonik Sodyum Klorür: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/89680b9b88253.pdf', urlLabel: 'KÜB' },
+    kubD5Half: { cite: 'Polifarma. PF %5 Dekstroz %0.45 Sodyum Klorür: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/50926c6962436.pdf', urlLabel: 'KÜB' },
+    kubD5HalfTurk: { cite: 'Turk İlaç ve Serum. Turkfleks %5 Dekstroz %0,45 Sodyum Klorür: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/MZN05y6w1pYRs.pdf', urlLabel: 'KÜB' },
+    kubD502: { cite: 'İ.E. Ulagay. İE %5 Dekstroz %0.2 Sodyum Klorür: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/5f2e9a0157577.pdf', urlLabel: 'KÜB' },
+    kubD5Rl: { cite: 'Polifarma. Polifleks %5 Dekstroz Laktatlı Ringer: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/v1vzLPNxmBIp9.pdf', urlLabel: 'KÜB' },
+    kubD5RlPf: { cite: 'Polifarma. PF %5 Dekstroz Laktatlı Ringer: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/Archive/2022/kubKtAttachments/PF5DEKSTROZLAKTATLIRNGERI.V.NF.NZ.KBTEMZ_c2b63804-2e8f-46e6-9182-4aed74eb40a3.pdf', urlLabel: 'KÜB' },
+    kubIsolyteM: { cite: 'Eczacıbaşı Baxter. Isolyte-M %5 Dekstrozlu: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/be0bb20923189.pdf', urlLabel: 'KÜB' },
+    kubIzolifeM: { cite: 'MS Pharma. Lafleks İzolife-M %5 Dekstroz: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/iMzjIfHz3RDL0.pdf', urlLabel: 'KÜB' },
+    kubIzoleksM: { cite: 'Osel. İzoleks-M %5 Dekstroz Biosel: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/4d4487d741847.pdf', urlLabel: 'KÜB' },
+    kubIzolenM: { cite: 'Polifarma. Polifleks İzolen-M %5 Dekstrozlu: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/Archive/2020/kubKtAttachments/TTCKPOLFLEKSZOLENMDARUYGUNKB_2574abfe-db97-42d2-8bc9-83538f04b9f3.pdf', urlLabel: 'KÜB' },
+    kubIsolyteP: { cite: 'Eczacıbaşı Baxter. Isolyte-P %5 Dekstrozlu Pediyatrik İdame Solüsyonu: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/048664cb86870.pdf', urlLabel: 'KÜB' },
+    kubIzolenP: { cite: 'Polifarma. PF İzolen-P %5 Dekstrozlu: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/Archive/2022/kubKtAttachments/PFZOLENP5DEKSTROZLUI.V.NF.NZ.KBTEMZ_2170cfde-2cca-4c64-9a74-6d73d8aebede.pdf', urlLabel: 'KÜB' },
+    kubD5: { cite: 'Polifarma. Polifleks %5 Dekstroz: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/Archive/2020/kubKtAttachments/yaynpolifleks5kub_f9d809ca-9630-4145-b8d9-92145c24c9fb.pdf', urlLabel: 'KÜB' },
+    kubD10: { cite: 'Turktıpsan. Neofleks %10 Dekstroz: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/c8b9c9e543558.pdf', urlLabel: 'KÜB' },
+    kubNacl045: { cite: 'MS Pharma. Lafleks %0.45 Sodyum Klorür: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/l0O8E1mbk39g9.pdf', urlLabel: 'KÜB' },
+    kubNacl3: { cite: 'Turktıpsan. Neofleks Hipertonik %3 Sodyum Klorür: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/033f68eb21574.pdf', urlLabel: 'KÜB' },
+    kubBicarb: { cite: 'Drogsan. Sodyum Bikarbonat %8.4 Ampul: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/6b9e381399024.pdf', urlLabel: 'KÜB' },
+    kubMannitol: { cite: 'Eczacıbaşı Baxter. %20 Mannitol Sudaki Solüsyonu: kısa ürün bilgisi. TİTCK.', url: 'https://titck.gov.tr/storage/kubKtAttachments/60469e3995355.pdf', urlLabel: 'KÜB' },
+    smpcHartmann: { cite: 'Baxter Healthcare Ltd. Compound Sodium Lactate Solution for Infusion BP: summary of product characteristics. emc (UK).', url: 'https://www.medicines.org.uk/emc/product/1812/smpc', urlLabel: 'SmPC' },
+    smpcRingerAcetate: { cite: 'Baxter. Ringer-Acetat Baxter Viaflo solution for infusion: summary of product characteristics. Läkemedelsverket (Sweden).', url: 'https://docetp.mpa.se/LMF/Ringer-Acetat%20Baxter%20Viaflo%20solution%20for%20infusion%20ENG%20SmPC_09001bee807a77fd.pdf', urlLabel: 'SmPC' },
+    smpcRingerfundin: { cite: 'B. Braun Melsungen AG. Ringerfundin infusion solution: summary of product characteristics. Fimea (Finland).', url: 'https://spc.fimea.fi/indox/english/html/nam/humspc/6/868066.pdf', urlLabel: 'SmPC' },
+    smpcSterofundin: { cite: 'B. Braun Melsungen AG. Sterofundin ISO: summary of product characteristics. CBG-MEB (Netherlands).', url: 'https://www.geneesmiddeleninformatiebank.nl/smpc/h27041_smpc.pdf', urlLabel: 'SmPC' },
+    smpcPlasmaLyte: { cite: 'Baxter Healthcare Ltd. Plasma-Lyte 148 (pH 7.4) solution for infusion: summary of product characteristics. emc (UK).', url: 'https://www.medicines.org.uk/emc/product/1795/smpc', urlLabel: 'SmPC' },
+    labelNormosol: { cite: 'ICU Medical Inc. Normosol-R pH 7.4: prescribing information. DailyMed (USA); 2025.', url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0e089a44-0cee-4804-8f6f-8508508ddb5c', urlLabel: 'DailyMed' },
     fdaBrevibloc: { cite: 'Baxter Healthcare. BREVIBLOC (esmolol hydrochloride) injection, for intravenous use: prescribing information. U.S. Food and Drug Administration; 2023.', url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/019386s053lbl.pdf' },
     aldrete1995: { cite: 'Aldrete JA. The post-anesthesia recovery score revisited. J Clin Anesth. 1995;7(1):89–91.', doi: '10.1016/0952-8180(94)00001-K', pmid: '7772368' },
     aldrete1970: { cite: 'Aldrete JA, Kroulik D. A postanesthetic recovery score. Anesth Analg. 1970;49(6):924–934.', pmid: '5534693' },
@@ -117,7 +147,8 @@
     bloodGasAnalysis: ['albert1967', 'figge1998', 'story2004'],
     anionGapPanel: ['figge1998', 'albert1967'],
     electrolyteCorrections: ['katz1973', 'hillier1999', 'payne1973'],
-    crystalloidTable: ['semler2018', 'finfer2022'],
+    crystalloidTable: ['semler2018', 'finfer2022',
+      'kubNacl09', 'kubRinger', 'kubRl', 'kubRlTurk', 'kubIsolyteS', 'kubIsolyte', 'kubD5Ns', 'kubD5Half', 'kubD5HalfTurk', 'kubD502', 'kubD5Rl', 'kubD5RlPf', 'kubIsolyteM', 'kubIzolifeM', 'kubIzoleksM', 'kubIzolenM', 'kubIsolyteP', 'kubIzolenP', 'kubD5', 'kubD10', 'kubNacl045', 'kubNacl3', 'kubBicarb', 'kubMannitol', 'smpcHartmann', 'smpcRingerAcetate', 'smpcRingerfundin', 'smpcSterofundin', 'smpcPlasmaLyte', 'labelNormosol'],
     fractionalExcretion: ['espinel1976', 'carvounis2002'],
     cumulativeFluidBalance: ['payen2008', 'bouchard2009'],
     hypernatremiaCorrection: ['adrogue2000a', 'sterns2019'],
@@ -162,6 +193,8 @@
   const link = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;text-decoration:none;margin-right:12px">' + esc(label) + ' ↗</a>';
   const refsList = ids => '<div style="display:flex;flex-direction:column;gap:12px">' + ids.map(id => {
     const r = REFS[id];
+    // Ürün bilgisi (KÜB/SmPC) kayıtları uzun listelerde tek satır: bağlantı metnin sonunda
+    if (r.urlLabel) return '<div style="font-size:12px;color:var(--textSecondary);line-height:1.45">' + esc(r.cite) + ' ' + link(r.url, r.urlLabel) + '</div>';
     return '<div style="font-size:12px;color:var(--textSecondary);line-height:1.45">' + esc(r.cite) +
       ((r.doi || r.pmid || r.url) ? '<div style="margin-top:4px">' + (r.doi ? link('https://doi.org/' + r.doi, 'DOI: ' + r.doi) : '') +
         (r.pmid ? link('https://pubmed.ncbi.nlm.nih.gov/' + r.pmid + '/', 'PMID: ' + r.pmid) : '') + (r.url ? link(r.url, 'PDF') : '') + '</div>' : '') + '</div>';
