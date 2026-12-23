@@ -1961,3 +1961,34 @@ div.tile.sev-none {
     position: static;
   }
 }
+
+/* ------------------------------------------------- Tanıtım ve dil düğmesi */
+
+.about {
+  max-width: none;
+  margin: 20px 0 0;
+}
+.about h2:first-child {
+  margin-top: 0;
+}
+.about p {
+  max-width: 72ch;
+}
+.about .about-levels {
+  list-style: none;
+  padding: 0;
+}
+.about-levels p {
+  margin: 6px 0 0;
+}
+.about .about-levels li + li {
+  margin-top: 14px;
+}
+.lang-link {
+  min-width: 40px;
+  justify-content: center;
+  font-weight: 800;
+}
+.side > .loading {
+  padding: 72px 0;
+}

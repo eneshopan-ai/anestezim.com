@@ -8,11 +8,14 @@ import { buildIndex } from './lib/search';
 import { checkList } from './lib/check';
 import { parseHash, read, shareHash, write, type Route, type Shared } from './lib/storage';
 import { useLabels } from './lib/useLabels';
+import { EN, isoDate, L, num } from './lib/lang';
+import { About } from './components/About';
 import { DrugPicker } from './components/DrugPicker';
 import { Results } from './components/Results';
 import { DrugSheet } from './components/DrugSheet';
 import { Icon, Logo } from './components/Icon';
 import { Sources } from './pages/Sources';
+import { SourcesEn } from './pages/SourcesEn';
 
 type Theme = 'light' | 'dark' | null;
 
@@ -41,7 +44,37 @@ function useRoute(): [Route, Shared | null] {
   return [state.route, state.shared];
 }
 
-export function App() {
+/** Sayfanın diğer dildeki adresi; <link rel="alternate"> yoksa (ör. Netlify yayını) dil düğmesi gösterilmez. */
+const OTHER = EN ? 'tr' : 'en';
+const otherUrl = () => document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${OTHER}"]`)?.href;
+
+function LangLink() {
+  const url = otherUrl();
+  if (!url) return null;
+  const go = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    try {
+      localStorage.setItem('lang', OTHER); // sitenin ortak dil tercihi (assets/js/lang.js)
+    } catch {
+      /* depolama kapalı */
+    }
+    e.currentTarget.href = new URL(url).pathname + location.hash;
+  };
+  return (
+    <a
+      className="lang-link"
+      href={new URL(url).pathname}
+      hrefLang={OTHER}
+      lang={OTHER}
+      onClick={go}
+      aria-label={EN ? 'TR – Türkçe' : 'EN – English'}
+      title={EN ? 'Türkçe' : 'English'}
+    >
+      {OTHER.toUpperCase()}
+    </a>
+  );
+}
+
+export function App({ intro = '' }: { intro?: string }) {
   const [db, setDb] = useState<Db | null>(null);
   const [error, setError] = useState('');
   const [route, shared] = useRoute();
@@ -134,7 +167,7 @@ export function App() {
     const url = `${location.origin}${location.pathname}${shareHash(ids, codes)}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'İlaç etkileşim denetimi', url });
+        await navigator.share({ title: L('İlaç etkileşim denetimi', 'Drug interaction check'), url });
         return;
       } catch {
         /* kullanıcı vazgeçti; panoya kopyalanır */
@@ -154,25 +187,32 @@ export function App() {
           ← Anestezim.com
         </a>
         <span>
-          <strong>Enes Hopan</strong> tarafından geliştirilmiştir
+          {L('', 'Developed by ')}
+          <strong>Enes Hopan</strong>
+          {L(' tarafından geliştirilmiştir', '')}
         </span>
       </aside>
       <header className="topbar">
         <a className="brand" href="#/">
           <Logo />
           <span className="brand-text">
-            <strong>Etkileşim Atlası</strong>
-            <span>İlaç-ilaç etkileşim denetimi</span>
+            <strong>{L('Etkileşim Atlası', 'Interaction Atlas')}</strong>
+            <span>{L('İlaç-ilaç etkileşim denetimi', 'Drug–drug interaction checker')}</span>
           </span>
         </a>
-        <nav className="nav" aria-label="Bölümler">
-          <a href="#/" aria-label="Denetle" aria-current={page === 'check' ? 'page' : undefined}>
-            <Icon name="pill" /> <span>Denetle</span>
+        <nav className="nav" aria-label={L('Bölümler', 'Sections')}>
+          <a href="#/" aria-label={L('Denetle', 'Check')} aria-current={page === 'check' ? 'page' : undefined}>
+            <Icon name="pill" /> <span>{L('Denetle', 'Check')}</span>
           </a>
-          <a href="#/kaynaklar" aria-label="Kaynaklar" aria-current={page === 'sources' ? 'page' : undefined}>
-            <Icon name="book" /> <span>Kaynaklar</span>
+          <a href="#/kaynaklar" aria-label={L('Kaynaklar', 'Sources')} aria-current={page === 'sources' ? 'page' : undefined}>
+            <Icon name="book" /> <span>{L('Kaynaklar', 'Sources')}</span>
           </a>
-          <button className="icon-btn" onClick={toggleTheme} aria-label={dark ? 'Açık temaya geç' : 'Koyu temaya geç'}>
+          <LangLink />
+          <button
+            className="icon-btn"
+            onClick={toggleTheme}
+            aria-label={dark ? L('Açık temaya geç', 'Switch to light theme') : L('Koyu temaya geç', 'Switch to dark theme')}
+          >
             <Icon name={dark ? 'sun' : 'moon'} />
           </button>
         </nav>
@@ -181,11 +221,22 @@ export function App() {
       <main className="main">
         {error && (
           <div className="card error" role="alert">
-            <Icon name="alert" /> Veriler yüklenemedi: {error}. Sayfayı yenileyin.
+            <Icon name="alert" /> {L('Veriler yüklenemedi', 'The data could not be loaded')}: {error}. {L('Sayfayı yenileyin.', 'Please reload the page.')}
           </div>
         )}
-        {!db && !error && <Loading />}
-        {db && index && page === 'sources' && <Sources db={db} brands={brands} />}
+        {!db &&
+          !error &&
+          (intro && route.page === 'check' && !shared && items.length === 0 ? (
+            <div className="layout">
+              <aside className="side">
+                <Loading />
+              </aside>
+              <div className="content" dangerouslySetInnerHTML={{ __html: intro }} />
+            </div>
+          ) : (
+            <Loading />
+          ))}
+        {db && index && page === 'sources' && (EN ? <SourcesEn db={db} brands={brands} /> : <Sources db={db} brands={brands} />)}
         {db && index && itemView && page === 'check' && (
           <div className="layout">
             <aside className="side">
@@ -204,9 +255,12 @@ export function App() {
               <p className="side-note no-print">
                 <Icon name="info" size={16} />
                 <span>
-                  Eğitim ve bilgi amaçlıdır; klinik karar desteği yerine geçmez. Etkileşim: DDInter 2.0 (
-                  {db.meta.source.retrieved.split('-').reverse().join('.')}) · Piyasa adları: TİTCK, RxNorm ·{' '}
-                  <a href="#/kaynaklar">yöntem</a>
+                  {L(
+                    'Eğitim ve bilgi amaçlıdır; klinik karar desteği yerine geçmez. Etkileşim: DDInter 2.0',
+                    'For education and information; not a substitute for clinical decision support. Interactions: DDInter 2.0',
+                  )}{' '}
+                  ({isoDate(db.meta.source.retrieved)}) · {L('Piyasa adları: TİTCK, RxNorm', 'Brand names: TİTCK, RxNorm')} ·{' '}
+                  <a href="#/kaynaklar">{L('yöntem', 'methods')}</a>
                 </span>
               </p>
             </aside>
@@ -223,7 +277,10 @@ export function App() {
                   onShare={share}
                 />
               ) : (
-                <Welcome db={db} single={list.length === 1 ? db.drugs[list[0]] : null} onOpen={open} />
+                <>
+                  <Welcome db={db} single={list.length === 1 ? db.drugs[list[0]] : null} onOpen={open} />
+                  <About db={db} />
+                </>
               )}
             </div>
           </div>
@@ -236,17 +293,17 @@ export function App() {
 
       <footer className="footer no-print">
         <p>
-          Etkileşim verisi:{' '}
+          {L('Etkileşim verisi', 'Interaction data')}:{' '}
           <a href="https://ddinter2.scbdd.com/" target="_blank" rel="noreferrer">
             DDInter 2.0
           </a>{' '}
-          (CC BY-NC-SA 4.0) · Prospektüs metinleri:{' '}
+          (CC BY-NC-SA 4.0) · {L('Prospektüs metinleri', 'Label texts')}:{' '}
           <a href="https://open.fda.gov/" target="_blank" rel="noreferrer">
             openFDA
           </a>{' '}
-          · <a href="#/kaynaklar">Yöntem ve kaynakça</a>
+          · <a href="#/kaynaklar">{L('Yöntem ve kaynakça', 'Methods and references')}</a>
         </p>
-        <p className="muted">DDInter ve FDA ile bağlantılı değildir. Ticari olmayan kullanım içindir.</p>
+        <p className="muted">{L('DDInter ve FDA ile bağlantılı değildir. Ticari olmayan kullanım içindir.', 'Not affiliated with DDInter or the FDA. For non-commercial use.')}</p>
       </footer>
     </div>
   );
@@ -256,64 +313,73 @@ function Loading() {
   return (
     <div className="loading" role="status" aria-live="polite">
       <div className="spinner" aria-hidden="true" />
-      <p>Etkileşim veritabanı yükleniyor…</p>
+      <p>{L('Etkileşim veritabanı yükleniyor…', 'Loading the interaction database…')}</p>
     </div>
   );
 }
 
 function Welcome({ db, single, onOpen }: { db: Db; single: Drug | null; onOpen: (i: number) => void }) {
   const c = db.meta.counts;
-  const n = (x: number) => x.toLocaleString('tr-TR');
   return (
     <section className="welcome card">
-      <p className="eyebrow">Hasta güvenliği · polifarmasi</p>
+      <p className="eyebrow">{L('İlaç etkileşimleri kontrolü · hasta güvenliği', 'Drug interaction checker · patient safety')}</p>
       <h1>
-        Hastanın ilaçlarını girin,
+        {L('Hastanın ilaçlarını girin,', 'Enter the patient’s drugs,')}
         <br />
-        <span className="grad">her çifti tek bakışta görün.</span>
+        <span className="grad">{L('her çifti tek bakışta görün.', 'see every pair at a glance.')}</span>
       </h1>
       <p className="lead">
-        Listeye eklenen her ilaç diğerleriyle tek tek karşılaştırılır. Sonuçlar DDInter 2.0’ın şiddet ve mekanizma
-        sınıflandırmasıyla, FDA prospektüslerinden alıntılarla ve her kaydın kaynağına bağlantıyla gösterilir.
+        {L('Listeye eklenen her ilaç diğerleriyle tek tek karşılaştırılır. Sonuçlar DDInter 2.0’ın şiddet ve mekanizma sınıflandırmasıyla, FDA prospektüslerinden alıntılarla ve her kaydın kaynağına bağlantıyla gösterilir.', 'Every drug added to the list is compared with each of the others. Results are shown with the DDInter 2.0 severity and mechanism classification, quotations from FDA labels, and a link to the source of every record.')}
       </p>
       {single && (
         <p className="hint">
-          <strong>{single.name}</strong> eklendi. Karşılaştırma için en az bir ilaç daha ekleyin ya da{' '}
+          <strong>{single.name}</strong>{' '}
+          {L('eklendi. Karşılaştırma için en az bir ilaç daha ekleyin ya da', 'added. Add at least one more drug to compare, or view')}{' '}
           <button className="link-btn" onClick={() => onOpen(single.idx)}>
-            bu ilacın tüm etkileşimlerini
-          </button>{' '}
-          inceleyin.
+            {L('bu ilacın tüm etkileşimlerini', 'all interactions of this drug')}
+          </button>
+          {L(' inceleyin.', '.')}
         </p>
       )}
       <dl className="facts">
         <div>
-          <dt>İlaç</dt>
-          <dd>{n(c.drugs)}</dd>
+          <dt>{L('İlaç', 'Drugs')}</dt>
+          <dd>{num(c.drugs)}</dd>
         </div>
         <div>
-          <dt>Etkileşim çifti</dt>
-          <dd>{n(c.pairs)}</dd>
+          <dt>{L('Etkileşim çifti', 'Interacting pairs')}</dt>
+          <dd>{num(c.pairs)}</dd>
         </div>
         <div>
-          <dt>Majör</dt>
-          <dd>{n(c.levels.Major)}</dd>
+          <dt>{L('Majör', 'Major')}</dt>
+          <dd>{num(c.levels.Major)}</dd>
         </div>
         <div>
-          <dt>Orta</dt>
-          <dd>{n(c.levels.Moderate)}</dd>
+          <dt>{L('Orta', 'Moderate')}</dt>
+          <dd>{num(c.levels.Moderate)}</dd>
         </div>
       </dl>
       <ol className="steps">
         <li>
-          <strong>Ekleyin.</strong> Etkin madde ya da piyasa adını yazın (varfarin, Augmentin, Majezik Duo) veya reçeteyi
-          yapıştırın; kombinasyon ürünlerin tüm bileşenleri eklenir.
+          <strong>{L('Ekleyin.', 'Add.')}</strong>{' '}
+          {L(
+            'Etkin madde ya da piyasa adını yazın (varfarin, Augmentin, Majezik Duo) veya reçeteyi yapıştırın; kombinasyon ürünlerin tüm bileşenleri eklenir.',
+            'Type an active ingredient or brand name (warfarin, Augmentin) or paste the medication list; all ingredients of combination products are added.',
+          )}
         </li>
         <li>
-          <strong>Değerlendirin.</strong> Çiftler majörden minöre sıralanır; matris görünümü tüm listeyi tek ekranda gösterir.
+          <strong>{L('Değerlendirin.', 'Review.')}</strong>{' '}
+          {L(
+            'Çiftler majörden minöre sıralanır; matris görünümü tüm listeyi tek ekranda gösterir.',
+            'Pairs are sorted from major to minor; the matrix view shows the whole list on one screen.',
+          )}
         </li>
         <li>
-          <strong>Doğrulayın.</strong> Her kartta DDInter kaydı (mekanizma, yönetim, literatür) ve FDA prospektüs alıntısı
-          vardır.
+          <strong>{L('Doğrulayın.', 'Verify.')}</strong>{' '}
+          {L(
+            'Her kartta DDInter kaydı (mekanizma, yönetim, literatür) ve FDA prospektüs alıntısı vardır.',
+            'Every card has the DDInter record (mechanism, management, literature) and FDA label quotations.',
+          )}
         </li>
       </ol>
     </section>

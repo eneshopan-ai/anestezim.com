@@ -54,7 +54,7 @@ export const REFERENCES = [
 const n = (x: number) => x.toLocaleString('tr-TR');
 
 
-function Ref({ k }: { k: number }) {
+export function Ref({ k }: { k: number }) {
   return (
     <a className="cite" href={`#ref-${REFERENCES[k - 1].id}`} onClick={(e) => {
       e.preventDefault();
@@ -62,6 +62,26 @@ function Ref({ k }: { k: number }) {
     }}>
       [{k}]
     </a>
+  );
+}
+
+export function ReferenceList() {
+  return (
+    <ol className="refs">
+      {REFERENCES.map((r) => (
+        <li key={r.id} id={`ref-${r.id}`}>
+          {r.text}{' '}
+          <a href={`https://doi.org/${r.doi}`} target="_blank" rel="noreferrer">
+            doi:{r.doi}
+          </a>
+          . PMID:{' '}
+          <a href={`https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/`} target="_blank" rel="noreferrer">
+            {r.pmid}
+          </a>
+          .
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -351,21 +371,7 @@ export function Sources({ db, brands }: { db: Db; brands: BrandDb | null }) {
       </ul>
 
       <h2>Kaynakça</h2>
-      <ol className="refs">
-        {REFERENCES.map((r) => (
-          <li key={r.id} id={`ref-${r.id}`}>
-            {r.text}{' '}
-            <a href={`https://doi.org/${r.doi}`} target="_blank" rel="noreferrer">
-              doi:{r.doi}
-            </a>
-            . PMID:{' '}
-            <a href={`https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/`} target="_blank" rel="noreferrer">
-              {r.pmid}
-            </a>
-            .
-          </li>
-        ))}
-      </ol>
+      <ReferenceList />
 
       <h2>Lisans ve sorumluluk reddi</h2>
       <p>

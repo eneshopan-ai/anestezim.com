@@ -23,8 +23,8 @@
     return AA.unitText(u);
   };
   const scoreHeader = ({ name, subtitle, ic, tint, summary, extra = '' }) =>
-    card('<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="min-width:0"><h1 class="sec-title" style="font-size:22px;font-weight:900">' + esc(name) +
-      '</h1><div class="sec-sub" style="font-size:12px;color:var(--textSecondary)">' + esc(subtitle) + '</div></div><span style="font-size:26px;' + tintStyle(tint) + 'color:var(--t)">' + icon(ic) + '</span></div>' +
+    card('<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="min-width:0"><h2 class="sec-title" style="font-size:22px;font-weight:900">' + esc(name) +
+      '</h2><div class="sec-sub" style="font-size:12px;color:var(--textSecondary)">' + esc(subtitle) + '</div></div><span style="font-size:26px;' + tintStyle(tint) + 'color:var(--t)">' + icon(ic) + '</span></div>' +
       (summary ? '<p style="margin:0;font-size:12.5px;color:var(--textTertiary)">' + UI.rich(summary) + '</p>' : '') + extra);
   const rangeText = (r, max) => r.lo === r.hi ? String(r.lo) : (r.hi >= max ? '≥ ' + r.lo : r.lo + '–' + r.hi);
 
@@ -85,7 +85,7 @@
     const formattedConc = mgml => AA.Preparation.formatted(mgml, drug.concUnit);
 
     // ---- bölümler
-    const header = () => card('<div class="drug-head" style="' + tintStyle(drug.tint) + '"><div class="d-ico">' + icon(drug.icon) + '</div><div><h1>' + esc(drug.name) + '</h1><p>' +
+    const header = () => card('<div class="drug-head" style="' + tintStyle(drug.tint) + '"><div class="d-ico">' + icon(drug.icon) + '</div><div><h2>' + esc(drug.name) + '</h2><p>' +
       esc(drug.genericName + ' · ' + drug.tagline) + '</p></div></div><div class="badges">' + drug.badges.map(b => badge(b, drug.tint, { upper: false })).join('') + '</div>' +
       '<button type="button" class="link-row" style="' + tintStyle(drug.tint) + '" data-act="nav" data-to="ref-' + drugId + '">' + icon('book-text') + '<span class="grow">' + esc(T('calc.drugInfoLink')) + '</span>' + icon('chevron-right') + '</button>', { pad: 'l' });
 
@@ -335,7 +335,7 @@
     const presetIndex = () => { const p = drug.presets.find(x => x.totalAmount === s.totalAmount && x.totalVolumeMl === s.totalVolumeMl); return p ? p.index : null; };
     const amountStep = drug.amountStep || (drug.unit.amount === 'unit' ? 5 : (id === 'dopamineInfusion' || id === 'dobutamineInfusion') ? 50 : id === 'dexmedetomidineInfusion' ? 0.1 : 1);
 
-    const header = () => card('<div style="display:flex;justify-content:space-between;gap:12px"><div><h1 class="sec-title" style="font-size:22px;font-weight:900">' + esc(name) + '</h1><div class="sec-sub" style="font-size:12px;color:var(--textSecondary)">' +
+    const header = () => card('<div style="display:flex;justify-content:space-between;gap:12px"><div><h2 class="sec-title" style="font-size:22px;font-weight:900">' + esc(name) + '</h2><div class="sec-sub" style="font-size:12px;color:var(--textSecondary)">' +
       esc(T('vaso.' + drug.key + '.generic')) + '</div></div><span style="font-size:26px;' + tintStyle(drug.tint) + 'color:var(--t)">' + icon(drug.icon) + '</span></div>' +
       '<p style="margin:0;font-size:12px;color:var(--textTertiary)">' + esc(T('vaso.' + drug.key + '.tagline')) + '</p><div class="badges">' + [1, 2, 3].map(n => badge(T('vaso.' + drug.key + '.badge' + n), drug.tint)).join('') + '</div>');
 

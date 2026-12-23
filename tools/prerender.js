@@ -36,7 +36,7 @@ function collect(lang) {
   if (btn) box.innerHTML = AA.App.resolve(btn).body();
   const out = [];
   [...box.children].forEach(el => {
-    if (!el.classList.contains('card') || el.querySelector('h1')) return;
+    if (!el.classList.contains('card') || el.querySelector('h1, h2.sec-title, .drug-head')) return; // ekran başlığı kartı
     // Araç sayfasında zaten görünen kart yinelenmez
     let all = 0, dup = 0;
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);

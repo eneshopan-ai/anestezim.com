@@ -4,7 +4,7 @@
 // yeni veri ya da kod yeni dosya adıyla gelir; eski önbellekler etkinleştirmede
 // silinir. openFDA istekleri önbelleğe alınmaz.
 
-const CACHE = 'etkilesim-atlasi-v3';
+const CACHE = 'etkilesim-atlasi-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -25,6 +25,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Sitenin ortak dosyaları (/assets/…) bu önbelleğe girmez; yoksa güncellenince eski kopyaları sunulurdu.
+  if (!url.pathname.startsWith(new URL('./', self.location.href).pathname)) return;
   // Etkileşim metni işlevi (/api/…) önbelleğe alınmaz: önbellek-öncelikli sunum bayat kalır.
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
 

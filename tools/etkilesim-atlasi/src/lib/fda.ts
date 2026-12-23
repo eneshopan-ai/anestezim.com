@@ -5,6 +5,7 @@
 // aranır (ve tersi). Bu, DDInter kaydından bağımsız ikinci bir kanıt katmanıdır.
 // Kaynak: Kass-Hout TA ve ark. J Am Med Inform Assoc. 2016;23(3):596-600.
 
+import { isoDate, L } from './lang';
 import type { Drug } from './data';
 import { SYNONYMS } from './synonyms';
 
@@ -18,13 +19,13 @@ export const SECTIONS = [
 ] as const;
 export type SectionKey = (typeof SECTIONS)[number];
 
-export const SECTION_TR: Record<SectionKey, string> = {
-  boxed_warning: 'Kutulu uyarı',
-  contraindications: 'Kontrendikasyonlar',
-  warnings_and_cautions: 'Uyarılar ve önlemler',
-  warnings: 'Uyarılar',
-  precautions: 'Önlemler',
-  drug_interactions: 'İlaç etkileşimleri',
+export const SECTION_LABEL: Record<SectionKey, string> = {
+  boxed_warning: L('Kutulu uyarı', 'Boxed warning'),
+  contraindications: L('Kontrendikasyonlar', 'Contraindications'),
+  warnings_and_cautions: L('Uyarılar ve önlemler', 'Warnings and precautions'),
+  warnings: L('Uyarılar', 'Warnings'),
+  precautions: L('Önlemler', 'Precautions'),
+  drug_interactions: L('İlaç etkileşimleri', 'Drug interactions'),
 };
 
 export interface Label {
@@ -192,5 +193,5 @@ export function fetchLabel(drug: Drug): Promise<Label | null> {
 export const dailymedUrl = (l: Label) => `https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=${l.setId}`;
 
 export function formatFdaDate(s: string): string {
-  return /^\d{8}$/.test(s) ? `${s.slice(6, 8)}.${s.slice(4, 6)}.${s.slice(0, 4)}` : s;
+  return /^\d{8}$/.test(s) ? isoDate(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`) : s;
 }

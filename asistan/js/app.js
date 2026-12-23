@@ -440,7 +440,7 @@
     return {
       tint: drug.tint, title: T('ref.navTitle', { drug: drug.name }),
       body() {
-        return card('<div><h1 class="sec-title" style="font-size:22px;font-weight:900">' + esc(drug.genericName) + '</h1><p class="sec-sub" style="font-size:12px">' + esc(drug.tagline) +
+        return card('<div><h2 class="sec-title" style="font-size:22px;font-weight:900">' + esc(drug.genericName) + '</h2><p class="sec-sub" style="font-size:12px">' + esc(drug.tagline) +
           '</p></div><div class="badges">' + drug.badges.map(b => badge(b, drug.tint, { upper: false })).join('') + '</div>', { pad: 'l' }) +
           rows(T('ref.pharmacology'), 'flask-conical', ref.pharmacology, drug.tint) +
           rows(T('ref.doses'), 'chart-bar', ref.doses, 'secondary') +
@@ -468,7 +468,7 @@
     return {
       tint: info.tint, title: T('info.title'),
       body() {
-        const head = card('<div class="drug-head" style="' + tintStyle(info.tint) + '"><div class="d-ico">' + icon(info.icon) + '</div><div><h1>' + esc(info.title) + '</h1><p>' + esc(info.subtitle) + '</p></div></div>', { pad: 'l' });
+        const head = card('<div class="drug-head" style="' + tintStyle(info.tint) + '"><div class="d-ico">' + icon(info.icon) + '</div><div><h2>' + esc(info.title) + '</h2><p>' + esc(info.subtitle) + '</p></div></div>', { pad: 'l' });
         const about = card(sectionHeader({ title: T('info.what'), icon: 'book-text', tint: info.tint }) + '<p class="ref-text" style="margin:0">' + UI.rich(info.about) + '</p>');
         const bands = info.bands && info.bands.length ? card(sectionHeader({ title: T('info.interpretation'), subtitle: T('info.interpretationSubtitle'), icon: 'chart-column', tint: info.tint }) +
           info.bands.map(b => '<div class="band-row" style="' + tintStyle(b.tint) + '"><span class="rng">' + esc(b.range) + '</span><div class="bt"><b>' + esc(b.title) + '</b><span>' + UI.rich(b.detail) + '</span></div></div>').join('')) : '';

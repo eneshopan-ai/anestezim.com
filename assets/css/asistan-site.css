@@ -63,7 +63,7 @@ body[data-sx-sec="icu"] .sx-hero{--sx-sec:var(--sx-icu);--sx-sec-ink:var(--sx-ic
 .sx-crumbs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 13.5px/1.3 var(--font-body);color:var(--textSecondary);margin-bottom:16px}
 .sx-crumbs a{color:var(--text);text-decoration:none;font-weight:600}.sx-crumbs a:hover{color:var(--sx-sec-ink)}
 .sx-crumbs span[aria-hidden]{opacity:.6}
-#sx-crumb{display:inline-flex;align-items:center;gap:8px}
+#sx-crumb{display:contents} /* uzun konum satırı telefonda basamak basamak kayar */
 .sx-eyebrow{display:inline-flex;align-items:center;gap:8px;font:800 12px/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--sx-sec-ink);background:var(--sx-sec-soft);padding:7px 12px;border-radius:999px}
 .sx-eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sx-sec)}
 .sx-hero h1{font:800 clamp(2.1rem,4.6vw,3.4rem)/1.05 var(--font);letter-spacing:-.032em;margin:14px 0 12px;color:var(--text)}

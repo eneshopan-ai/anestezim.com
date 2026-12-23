@@ -3,6 +3,7 @@
 //   brands: [ad, [DDInter no…], [eşlenemeyen bileşen…], örnek ürün, ürün sayısı, bayraklar]
 //   bayraklar: 1 = Türkiye (TİTCK), 2 = ABD (RxNorm), 4 = Türkiye'de ruhsatı askıda
 
+import { L } from './lang';
 import type { Db, Drug } from './data';
 
 export const FLAG_TR = 1;
@@ -59,7 +60,7 @@ export function buildBrandDb(db: Db, meta: BrandMeta): BrandDb {
 
 export async function loadBrands(db: Db, url: string): Promise<BrandDb> {
   const res = await fetch(url);
-  if (!res.ok) throw new Error('Piyasa adları yüklenemedi');
+  if (!res.ok) throw new Error(L('Piyasa adları yüklenemedi', 'Brand names could not be loaded'));
   return buildBrandDb(db, (await res.json()) as BrandMeta);
 }
 

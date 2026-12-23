@@ -193,7 +193,10 @@ Künyeler PubMed ve Crossref kayıtlarıyla teyit edilmiştir.
 anestezim.com içinde **https://anestezim.com/etkilesim-atlasi/** adresinde yayınlanır
 (kaynak: eneshopan-ai/claude-i-in → claude/jolly-hamilton-f80drh dalı, etkilesim-atlasi/).
 Değişiklikten sonra depo kökünde `bash tools/build-etkilesim-atlasi.sh` çalıştırın: testleri
-koşar, `VITE_DETAIL_API=''` ile derler ve çıktıyı `/etkilesim-atlasi/` klasörüne yazar.
+koşar, `VITE_DETAIL_API=''` ile derler ve çıktıyı `/etkilesim-atlasi/` klasörüne yazar. Aynı derleme
+`/en/etkilesim-atlasi/` adresinde İngilizce açılır: arayüz dili `<html lang>` değerinden okunur, metinler
+`L('Türkçe', 'English')` ile yan yana yazılır (`src/lib/lang.ts`; Kaynaklar sayfası: `Sources.tsx` / `SourcesEn.tsx`).
+Giriş ekranının metni `tools/etkilesim-atlasi-prerender.js` ile HTML'ye yazılır. Ardından `python3 tools/build.py`.
 GitHub Pages sunucu işlevi çalıştırmadığından "Ne olur?" açıklaması bu yayında çekilmez;
 kart DDInter kaydına bağlantı verir. Sol listedeki başlık `tools/build.py` içindeki
 `etkilesim-atlasi` bölümündendir. Netlify yayını (`netlify.toml`, `netlify/functions/`) olduğu gibi duruyor.

@@ -1,5 +1,6 @@
 // Bir ilaç listesindeki tüm çiftlerin denetimi.
 
+import { L, shortDate } from './lang';
 import type { Db, Level, Pair } from './data';
 import { mechanismsOf } from './data';
 import { LEVELS, LEVEL_ORDER, MECH } from './severity';
@@ -74,7 +75,7 @@ export function profile(db: Db, i: number): Record<Level, number> {
 }
 
 export function formatDate(d: Date): string {
-  return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return shortDate(d);
 }
 
 /** Panoya kopyalanacak düz metin özet. */
@@ -84,18 +85,18 @@ export function summaryText(db: Db, list: number[], r: CheckResult, now = new Da
     return b?.length ? `${db.drugs[i].name} [${b.join(', ')}]` : db.drugs[i].name;
   };
   const lines = [
-    `İlaç etkileşim denetimi — ${formatDate(now)}`,
-    `İlaçlar (${list.length}): ${list.map(name).join(', ')}`,
-    `Denetlenen çift: ${r.totalPairs} · Kayıtlı etkileşim: ${r.found.length}`,
+    `${L('İlaç etkileşim denetimi', 'Drug interaction check')} — ${formatDate(now)}`,
+    `${L('İlaçlar', 'Drugs')} (${list.length}): ${list.map(name).join(', ')}`,
+    `${L('Denetlenen çift', 'Pairs checked')}: ${r.totalPairs} · ${L('Kayıtlı etkileşim', 'Recorded interactions')}: ${r.found.length}`,
     '',
   ];
   if (extras.duplicates?.length) {
-    lines.push('Aynı etkin madde birden fazla üründe:');
+    lines.push(L('Aynı etkin madde birden fazla üründe:', 'Same active ingredient in more than one product:'));
     for (const d of extras.duplicates) lines.push(`  • ${db.drugs[d.idx].name}: ${d.sources.join(', ')}`);
     lines.push('');
   }
   if (extras.unchecked?.length) {
-    lines.push('Denetlenemeyen bileşenler (DDInter 2.0’da yok):');
+    lines.push(L('Denetlenemeyen bileşenler (DDInter 2.0’da yok):', 'Ingredients that cannot be checked (not in DDInter 2.0):'));
     for (const u of extras.unchecked) lines.push(`  • ${u.ingredient} (${u.brand})`);
     lines.push('');
   }
@@ -113,11 +114,21 @@ export function summaryText(db: Db, list: number[], r: CheckResult, now = new Da
     lines.push('');
   }
   if (r.none.length) {
-    lines.push(`DDInter'de kaydı bulunmayan çiftler (${r.none.length}): ${r.none.map(([i, j]) => `${name(i)} + ${name(j)}`).join('; ')}`);
-    lines.push('Kayıt bulunmaması etkileşim olmadığı anlamına gelmez.');
+    lines.push(`${L("DDInter'de kaydı bulunmayan çiftler", 'Pairs with no DDInter record')} (${r.none.length}): ${r.none.map(([i, j]) => `${name(i)} + ${name(j)}`).join('; ')}`);
+    lines.push(L('Kayıt bulunmaması etkileşim olmadığı anlamına gelmez.', 'The absence of a record does not mean that there is no interaction.'));
     lines.push('');
   }
-  lines.push(`Kaynak: DDInter 2.0 (Tian Y ve ark. Nucleic Acids Res. 2025;53(D1):D1356-D1362), veri ${db.meta.source.retrieved} tarihinde alınmıştır. CC BY-NC-SA 4.0.`);
-  lines.push('Klinik karar desteği yerine geçmez; kararlar güncel prospektüs ve klinik değerlendirmeyle verilmelidir.');
+  lines.push(
+    L(
+      `Kaynak: DDInter 2.0 (Tian Y ve ark. Nucleic Acids Res. 2025;53(D1):D1356-D1362), veri ${db.meta.source.retrieved} tarihinde alınmıştır. CC BY-NC-SA 4.0.`,
+      `Source: DDInter 2.0 (Tian Y et al. Nucleic Acids Res. 2025;53(D1):D1356-D1362), data retrieved ${db.meta.source.retrieved}. CC BY-NC-SA 4.0.`,
+    ),
+  );
+  lines.push(
+    L(
+      'Klinik karar desteği yerine geçmez; kararlar güncel prospektüs ve klinik değerlendirmeyle verilmelidir.',
+      'Not a substitute for clinical decision support; decisions should rest on the current product label and clinical judgement.',
+    ),
+  );
   return lines.join('\n');
 }

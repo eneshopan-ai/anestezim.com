@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Hesaplayıcı sayfalarının arama sonucu başlıkları (<title>) ve ilgili sayfa bağlantıları.
+"""Hesaplayıcı sayfalarının arama sonucu başlıkları (<title>), meta açıklamaları ve ilgili sayfa bağlantıları.
 
 Görünür başlık (h1) değişmez; burada yalnızca insanların arama kutusuna yazdığı ifadeler kullanılır.
 Yeni tıbbi bilgi yazmayın: başlık yalnızca o sayfada gerçekten bulunan içeriği anlatır.
@@ -74,6 +74,41 @@ TITLES = {  # calc: (Türkçe, İngilizce)
     'kdigoStaging': ('KDIGO Akut Böbrek Hasarı Evreleme Hesaplama', 'KDIGO AKI Staging Calculator'),
     'fractionalExcretion': ('FENa Hesaplama ve FEÜre: Prerenal ABH Ayrımı', 'FENa and FEUrea Calculator'),
     'crystalloidTable': ('Kristalloid Sıvıların İçeriği: Sodyum, Klor, Ozmolarite', 'Crystalloid Composition Table: Na, Cl, Osmolarity'),
+}
+
+# Elle yazılmış meta açıklamalar (2026-12-23, SEO planı): <meta description>, og:description ve JSON-LD aynı metni alır.
+# 133–155 karakter; yalnızca sayfada gerçekten bulunan içeriği anlatır. Listede olmayan araçların açıklaması build.py'de otomatik üretilir.
+DESCRIPTIONS = {  # calc: (Türkçe, İngilizce)
+    'sofaScore': ('SOFA skoru hesaplama: altı organ sistemi, 0–24 puan. Puan aralıklarının yorumu ve Sepsis-3’teki yeri; kaynaklı, ücretsiz yoğun bakım hesaplayıcısı.',
+        'SOFA score calculator: six organ systems, 0–24 points. Interpretation of the score bands and its role in Sepsis-3; a free, referenced ICU tool.'),
+    'apacheIIScore': ('APACHE II skoru hesaplama (0–71): yoğun bakımda hastalık ağırlığını ölçün. Puan aralıklarının anlamı ve kaynakları; ücretsiz, üyeliksiz hesaplayıcı.',
+        'APACHE II score calculator (0–71): measure severity of illness in intensive care. What each score band means, with references; free, no sign-up.'),
+    'gcsScore': ('Glasgow Koma Skalası (GKS 3–15) hesaplama: göz, sözel ve motor yanıtı seçin, toplam puan ve yorumu hemen görün. Teasdale ve Jennett 1974’e dayalı.',
+        'Glasgow Coma Scale (GCS 3–15) calculator: select the eye, verbal and motor responses and see the total and its meaning. Teasdale and Jennett 1974.'),
+    'mallampatiScore': ('Mallampati sınıflaması (modifiye, sınıf I–IV) çizimlerle: her sınıfta görülen yapılar, zor havayolu öngörüsündeki yeri ve sınırlılıkları; kaynaklı.',
+        'Mallampati classification (modified, class I–IV) with drawings: structures seen in each class, its role in predicting a difficult airway and its limits.'),
+    'aldreteScore': ('Modifiye Aldrete skoru (0–10) hesaplama: aktivite, solunum, dolaşım, bilinç ve oksijenasyonla derlenme odasından çıkışı değerlendirin; kaynaklı.',
+        'Modified Aldrete score (0–10) calculator: assess recovery room discharge by activity, respiration, circulation, consciousness and oxygen saturation.'),
+    'asaClass': ('ASA fiziksel durum sınıflaması (ASA I–VI): her sınıfın tanımı ve preoperatif değerlendirmede kullanımı. Hızlı seçim, kaynaklı ve ücretsiz.',
+        'ASA physical status classification (ASA I–VI): the definition of each class and its use in preoperative assessment. Quick selection, free, referenced.'),
+    'norepinephrineInfusion': ('Noradrenalin doz hesaplama: pompa hızını (mL/saat) mcg/kg/dk dozuna, dozu mL/saate çevirin. Hazırlama, doz aralıkları ve dikkat edilecekler.',
+        'Noradrenaline (norepinephrine) calculator: convert pump rate (mL/h) to mcg/kg/min and dose to mL/h. Drug preparation, dose ranges and cautions.'),
+    'propofolInfusion': ('Propofol infüzyon dozu hesaplama (TİVA): mcg/kg/dk dozunu mL/saate çevirin. Doz referansları, propofol infüzyon sendromu (PRIS) ve izlem notları.',
+        'Propofol infusion dose calculator (TIVA): convert mcg/kg/min to mL/h. Dose references, propofol infusion syndrome (PRIS) and monitoring notes.'),
+    'bloodGasAnalysis': ('Arter kan gazı yorumlama: 6 adımlı Boston yaklaşımı, anyon açığı, Winters formülü, delta oranı ve Stewart yöntemi. Örnek vakalarla, kaynaklı.',
+        'Arterial blood gas interpretation: six-step Boston approach, anion gap, Winters’ formula, delta ratio and Stewart method. Worked cases, referenced.'),
+    'electrolyteCorrections': ('Düzeltilmiş sodyum (glukoza göre) ve düzeltilmiş kalsiyum (albümine göre) hesaplama: formüller, yorum ve yoğun bakımda sık yapılan hatalar; kaynaklı.',
+        'Corrected sodium (for glucose) and corrected calcium (for albumin) calculator: formulas, interpretation and common ICU pitfalls, with references.'),
+    'potassiumReplacement': ('Potasyum replasmanı hesaplama: hipokalemide açık, infüzyon hızı ve konsantrasyon sınırları. Yoğun bakım için kaynaklı, hızlı hesaplayıcı.',
+        'Potassium replacement calculator: deficit, infusion rate and concentration limits in hypokalaemia. A quick, referenced tool for intensive care.'),
+    'apfelScore': ('Apfel skoru (0–4) ile postoperatif bulantı-kusma (PONV) riskini hesaplayın: dört risk etkeni, puana göre beklenen risk ve kaynakları.',
+        'Apfel score (0–4) calculator for postoperative nausea and vomiting (PONV) risk: the four risk factors, expected risk for each score and references.'),
+    'bromageScore': ('Bromage skoru (0–3) ile spinal ve epidural sonrası alt ekstremite motor bloğunu saniyeler içinde değerlendirin; her puanın anlamı ve kaynakları.',
+        'Bromage score (0–3): grade lower-limb motor block after spinal or epidural anaesthesia in seconds, with the meaning of each grade and references.'),
+    'remifentanilInfusion': ('Remifentanil infüzyon dozu hesaplama: mcg/kg/dk dozunu mL/saate çevirin. Farmakoloji, doz referansları, hazırlama, yan etkiler ve izlem notları.',
+        'Remifentanil infusion dose calculator: convert mcg/kg/min to mL/h. Pharmacology, dose references, preparation, adverse effects and monitoring.'),
+    'dopamineInfusion': ('Dopamin doz hesaplama: pompa hızını (mL/saat) mcg/kg/dk dozuna, dozu mL/saate çevirin. Hazırlama, doz aralıkları ve dikkat edilmesi gerekenler.',
+        'Dopamine infusion dose calculator: convert pump rate (mL/h) to mcg/kg/min and dose to mL/h. Preparation, dose ranges and cautions, with drug notes.'),
 }
 
 # Hesaplayıcının altında önce gösterilecek ilgili sayfalar: diğer hesaplayıcının adı ya da '/yol/'. Kalan yer aynı kategoriden dolar.

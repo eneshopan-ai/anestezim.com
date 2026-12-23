@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d041540af71491589e5d1371675e405"}'></script><!-- End Cloudflare Web Analytics -->
-<script>window.AA_BUILD = "c7806ebfb6";</script>
+<script>window.AA_BUILD = "e2731f16e2";</script>
 <script>
 /* Sürüm denetimi: ana ekrana eklenen uygulama eski dosyaları önbellekten gösterebilir.
    version.json ile yüklü sürüm farklıysa sayfa bir kez yeni adresle yenilenir. */
@@ -177,6 +177,8 @@ button, [role="button"] { -webkit-tap-highlight-color: transparent; }
   background: color-mix(in srgb, var(--t) 16%, transparent); color: var(--t); font-size: 15px; }
 .sec-text { flex: 1; min-width: 0; }
 .sec-title { font-family: var(--font); font-weight: 700; font-size: 15px; color: var(--text); line-height: 1.25; }
+/* Araç kartının başlığı (sayfanın tek h1'i #sx-title'dır); boşluklar h1 ile aynı */
+h2.sec-title { margin: .67em 0; }
 .sec-sub { font-size: 11.5px; color: var(--textTertiary); line-height: 1.3; }
 
 .badge { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font); font-size: 10px; font-weight: 800;
@@ -494,7 +496,7 @@ body.has-sticky #app { padding-bottom: 110px; }
 .drug-head { display: flex; gap: 12px; align-items: flex-start; }
 .drug-head .d-ico { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; color: #fff; font-size: 22px; flex: 0 0 auto;
   background: linear-gradient(135deg, var(--t), color-mix(in srgb, var(--t) 55%, transparent)); box-shadow: 0 5px 16px color-mix(in srgb, var(--t) 40%, transparent); }
-.drug-head h1 { margin: 0; font-family: var(--font); font-size: 22px; font-weight: 900; line-height: 1.15; }
+.drug-head h2 { margin: 0; font-family: var(--font); font-size: 22px; font-weight: 900; line-height: 1.15; }
 .drug-head p { margin: 3px 0 0; font-size: 12px; color: var(--textSecondary); }
 
 /* Kan gazı adımları */
@@ -599,7 +601,7 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
       <li class="ndd icu"><a class="ndd-t" href="/en/yogun-bakim/" aria-haspopup="true" aria-expanded="false">Intensive Care<svg class="ic ndd-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></a><div class="fly ndd-p" role="group" aria-label="Intensive Care tools"><a class="fly-all" href="/en/yogun-bakim/">Go to Intensive Care<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="fly-all fly-ek" href="/en/ybu-antibiyotik/"><span class="fk-t"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" /> <path d="m8.5 8.5 7 7" /></svg>Antibiotic Renal / CRRT Dosing</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="fly-all fly-ek" href="/en/ybu-crrt/"><span class="fk-t"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /> <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></svg>CRRT: Filter, Mode, Prescription</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="fly-all fly-ek" href="/en/picco-parametreleri/"><span class="fk-t"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v4" /> <path d="M22 12.307V15a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.693" /> <path d="M8 21h8" /> <circle cx="19" cy="6" r="3" /></svg>PiCCO Parameters</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="fly-all fly-ek" href="/en/beyin-olumu/"><span class="fk-t"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V5" /> <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /> <path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5" /> <path d="M17.997 5.125a4 4 0 0 1 2.526 5.77" /> <path d="M18 18a4 4 0 0 0 2-7.464" /> <path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517" /> <path d="M6 18a4 4 0 0 1-2-7.464" /> <path d="M6.003 5.125a4 4 0 0 0-2.526 5.77" /></svg>Brain Death and Donor Care</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><details style="--c:#5B2FD6;--cs:#ECE6FF"><summary><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.479 19.374-.971.939a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5a5.2 5.2 0 0 1-.219 1.49" /> <path d="M15 15h6" /> <path d="M18 12v6" /></svg></span>Vasoactive infusions<em>9</em><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><ul><li><a href="/en/hesaplayici/noradrenalin-infuzyonu/">Noradrenaline infusion</a></li><li><a href="/en/hesaplayici/adrenalin-infuzyonu/">Adrenaline infusion</a></li><li><a href="/en/hesaplayici/dopamin-infuzyonu/">Dopamine infusion</a></li><li><a href="/en/hesaplayici/vazopressin-infuzyonu/">Vasopressin infusion</a></li><li><a href="/en/hesaplayici/izoprenalin-infuzyonu/">Isoprenaline infusion</a></li><li><a href="/en/hesaplayici/deksmedetomidin-infuzyonu/">Dexmedetomidine infusion</a></li><li><a href="/en/hesaplayici/dobutamin-infuzyonu/">Dobutamine infusion</a></li><li><a href="/en/hesaplayici/milrinon-infuzyonu/">Milrinone infusion</a></li><li><a href="/en/hesaplayici/esmolol-infuzyonu/">Esmolol infusion</a></li></ul></details><details style="--c:#0E7490;--cs:#D6F5FA"><summary><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" /></svg></span>Fluids and electrolytes<em>9</em><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary><ul><li><a href="/en/hesaplayici/hiponatremi/">Hyponatraemia correction</a></li><li><a href="/en/hesaplayici/hipernatremi/">Hypernatraemia and free water deficit</a></li><li><a href="/en/hesaplayici/potasyum-replasmani/">Potassium replacement</a></li><li><a href="/en/hesaplayici/duzeltilmis-sodyum-kalsiyum/">Corrected sodium and calcium</a></li><li><a href="/en/hesaplayici/anyon-acigi/">Anion gap panel</a></li><li><a href="/en/hesaplayici/kumulatif-sivi-dengesi/">Cumulative fluid balance</a></li><li><a href="/en/hesaplayici/kdigo/">KDIGO acute kidney injury</a></li><li><a href="/en/hesaplayici/fena-feure/">FENa and FEUrea</a></li><li><a href="/en/hesaplayici/kristalloid-tablosu/">Crystalloid composition table</a></li></ul></details></div></li>
       <li class="ndd-m anes"><a href="/blok-zamanlama/">Spinal or block on anticoagulants?</a></li>
       <li class="ndd ndd-m anes"><a class="ndd-t" href="/en/rejyonel/" aria-haspopup="true" aria-expanded="false">Regional Anaesthesia<svg class="ic ndd-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></a><div class="fly ndd-p flat" role="group" aria-label="Regional Anaesthesia tools"><a class="fly-all" href="/en/rejyonel/">Go to Regional Anaesthesia<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><ul style="--c:#0A6E8A;--cs:#DBF2F8"><li><a href="/en/rejyonel/lokal-anestezik-doz/">Local anaesthetic dose calculator</a></li><li><a href="/en/rejyonel/last-protokolu/">LAST protocol</a></li></ul></div></li>
-      <li class="ndd-m anes"><a href="/etkilesim-atlasi/">Drug Interactions</a></li>
+      <li class="ndd-m anes"><a href="/en/etkilesim-atlasi/">Drug Interactions</a></li>
       <li class="ndd-m anes"><a href="/en/hesaplayici/intraoperatif-sivi/">Intraoperative Fluid Calculator</a></li>
       <li class="ndd-m anes"><a href="/en/hesaplayici/kanama-tolerans/">Allowable Blood Loss Calculator</a></li>
       <li class="ndd-m icu"><a href="/en/hesaplayici/kan-gazi-analizi/">Blood Gas Analysis</a></li>
@@ -639,19 +641,19 @@ body.has-sticky .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
   </div>
 </footer>
 
-<script src="/asistan/js/icons.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/core.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/data.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/engines.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/ui.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/firebase-config.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/account.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/screens-calc.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/screens-emergency.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/screens-neuromuscular.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/refs.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/airway-figures.js?v=c7806ebfb6" defer></script>
-<script src="/asistan/js/app.js?v=c7806ebfb6" defer></script>
+<script src="/asistan/js/icons.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/core.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/data.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/engines.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/ui.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/firebase-config.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/account.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/screens-calc.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/screens-emergency.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/screens-neuromuscular.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/refs.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/airway-figures.js?v=e2731f16e2" defer></script>
+<script src="/asistan/js/app.js?v=e2731f16e2" defer></script>
 <!-- defer: yazılış sırası çalışma sırasıdır; site betikleri uygulamadan sonra gelmelidir -->
 <script src="/assets/js/asistan-site.js" defer></script>
 <script src="/assets/js/nav-dd.js" defer></script>

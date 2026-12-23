@@ -2,6 +2,7 @@
 // Kayıt, kart açıldığında /api/interaction/<kayıt no> işleviyle getirilir.
 
 import type { InteractionDetail } from './ddinter-parse';
+import { L } from './lang';
 import { fold } from './search';
 
 export type { InteractionDetail };
@@ -46,21 +47,21 @@ export function fetchDetail(interactionId: number, a: string, b: string): Promis
   } catch {
     /* oturum belleği kapalı olabilir */
   }
-  if (!API) return Promise.reject(new DetailError('Açıklama bu sürümde DDInter kaydında okunur', 'unavailable'));
+  if (!API) return Promise.reject(new DetailError(L('Açıklama bu sürümde DDInter kaydında okunur', 'In this version the description is read in the DDInter record'), 'unavailable'));
   const p = (async () => {
     let res: Response;
     try {
       res = await fetch(`${API}${interactionId}`);
     } catch {
-      throw new DetailError('Bağlantı kurulamadı', 'offline');
+      throw new DetailError(L('Bağlantı kurulamadı', 'No connection'), 'offline');
     }
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new DetailError(body.error ?? `Sunucu yanıtı: ${res.status}`, 'upstream');
+      throw new DetailError(body.error ?? `${L('Sunucu yanıtı', 'Server response')}: ${res.status}`, 'upstream');
     }
     const d = (await res.json()) as InteractionDetail;
     // Veri sürümleri ayrışmışsa yanlış çiftin metni gösterilmez.
-    if (!sameDrugs(d, a, b)) throw new DetailError('DDInter kaydı bu ilaç çiftiyle eşleşmiyor', 'mismatch');
+    if (!sameDrugs(d, a, b)) throw new DetailError(L('DDInter kaydı bu ilaç çiftiyle eşleşmiyor', 'The DDInter record does not match this drug pair'), 'mismatch');
     try {
       sessionStorage.setItem(key, JSON.stringify(d));
     } catch {

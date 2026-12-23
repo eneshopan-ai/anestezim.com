@@ -1,3 +1,4 @@
+import { L } from '../lib/lang';
 import { useMemo, useState } from 'react';
 import type { Db, Level } from '../lib/data';
 import type { ItemView } from '../lib/brands';
@@ -21,10 +22,10 @@ interface Props {
 }
 
 const HEADLINE: Record<Level, string> = {
-  3: 'Majör etkileşim saptandı',
-  2: 'Orta düzeyde etkileşim saptandı',
-  1: 'Yalnızca minör etkileşim saptandı',
-  0: 'Yalnızca sınıflandırılmamış kayıt var',
+  3: L('Majör etkileşim saptandı', 'Major interaction found'),
+  2: L('Orta düzeyde etkileşim saptandı', 'Moderate interaction found'),
+  1: L('Yalnızca minör etkileşim saptandı', 'Only minor interactions found'),
+  0: L('Yalnızca sınıflandırılmamış kayıt var', 'Only unclassified records found'),
 };
 
 const pid = (i: number, j: number) => `pair-${Math.min(i, j)}-${Math.max(i, j)}`;
@@ -72,9 +73,9 @@ export function Results({ db, list, itemView, labels, fdaEnabled, onToggleFda, o
       await navigator.clipboard.writeText(
         summaryText(db, list, r, new Date(), { brandsOf, duplicates: itemView.duplicates, unchecked: itemView.unchecked }),
       );
-      flash('Özet panoya kopyalandı');
+      flash(L('Özet panoya kopyalandı', 'Summary copied to the clipboard'));
     } catch {
-      flash('Pano erişimi engellendi');
+      flash(L('Pano erişimi engellendi', 'Clipboard access was blocked'));
     }
   };
 
@@ -105,45 +106,44 @@ export function Results({ db, list, itemView, labels, fdaEnabled, onToggleFda, o
         <div className="summary-head">
           <div>
             <p className="eyebrow">
-              {list.length} etkin madde · {r.totalPairs} çift denetlendi · {formatDate(new Date())}
+              {L(`${list.length} etkin madde · ${r.totalPairs} çift denetlendi`, `${list.length} active ingredients · ${r.totalPairs} pairs checked`)} · {formatDate(new Date())}
             </p>
             <h2 id="results-title">
-              {r.highest == null ? 'DDInter 2.0’da kayıtlı etkileşim bulunmadı' : HEADLINE[r.highest]}
+              {r.highest == null ? L('DDInter 2.0’da kayıtlı etkileşim bulunmadı', 'No interaction recorded in DDInter 2.0') : HEADLINE[r.highest]}
             </h2>
             {r.highest == null && (
               <p className="summary-note">
-                Kayıt bulunmaması etkileşim olmadığı anlamına gelmez. Aşağıdaki FDA prospektüs taramasını ve güncel
-                prospektüsleri kontrol edin.
+                {L('Kayıt bulunmaması etkileşim olmadığı anlamına gelmez. Aşağıdaki FDA prospektüs taramasını ve güncel prospektüsleri kontrol edin.', 'The absence of a record does not mean that there is no interaction. Check the FDA label search below and the current product labels.')}
               </p>
             )}
           </div>
           <div className="summary-tools no-print">
-            <div className="seg" role="group" aria-label="Görünüm">
+            <div className="seg" role="group" aria-label={L('Görünüm', 'View')}>
               <button aria-pressed={view === 'list'} onClick={() => setView('list')}>
-                <Icon name="list" /> Liste
+                <Icon name="list" /> {L('Liste', 'List')}
               </button>
               <button aria-pressed={view === 'matrix'} onClick={() => setView('matrix')}>
-                <Icon name="grid" /> Matris
+                <Icon name="grid" /> {L('Matris', 'Matrix')}
               </button>
             </div>
-            <button className="icon-btn" onClick={copy} title="Özeti kopyala" aria-label="Özeti kopyala">
+            <button className="icon-btn" onClick={copy} title={L('Özeti kopyala', 'Copy summary')} aria-label={L('Özeti kopyala', 'Copy summary')}>
               <Icon name="copy" />
             </button>
             <button
               className="icon-btn"
-              onClick={() => onShare().then(() => flash('Paylaşım bağlantısı kopyalandı'), () => flash('Bağlantı kopyalanamadı'))}
-              title="Bağlantıyı paylaş"
-              aria-label="Bağlantıyı paylaş"
+              onClick={() => onShare().then(() => flash(L('Paylaşım bağlantısı kopyalandı', 'Share link copied')), () => flash(L('Bağlantı kopyalanamadı', 'The link could not be copied')))}
+              title={L('Bağlantıyı paylaş', 'Share link')}
+              aria-label={L('Bağlantıyı paylaş', 'Share link')}
             >
               <Icon name="share" />
             </button>
-            <button className="icon-btn" onClick={() => window.print()} title="Yazdır / PDF" aria-label="Yazdır">
+            <button className="icon-btn" onClick={() => window.print()} title={L('Yazdır / PDF', 'Print / PDF')} aria-label={L('Yazdır', 'Print')}>
               <Icon name="print" />
             </button>
           </div>
         </div>
 
-        <div className="tiles" role="group" aria-label="Şiddet düzeyine göre süz">
+        <div className="tiles" role="group" aria-label={L('Şiddet düzeyine göre süz', 'Filter by severity')}>
           {LEVEL_ORDER.map((l) => (
             <button
               key={l}
@@ -160,9 +160,9 @@ export function Results({ db, list, itemView, labels, fdaEnabled, onToggleFda, o
                 </span>
             </button>
           ))}
-          <div className="tile sev-none" aria-label={`${r.none.length} çiftte kayıt yok`}>
+          <div className="tile sev-none" aria-label={L(`${r.none.length} çiftte kayıt yok`, `${r.none.length} pairs without a record`)}>
             <span className="tile-n">{r.none.length}</span>
-            <span className="tile-l">Kayıt yok</span>
+            <span className="tile-l">{L('Kayıt yok', 'No record')}</span>
           </div>
         </div>
 
@@ -170,7 +170,10 @@ export function Results({ db, list, itemView, labels, fdaEnabled, onToggleFda, o
           <input type="checkbox" checked={fdaEnabled} onChange={onToggleFda} />
           <span className="switch" aria-hidden="true" />
           <span>
-            FDA prospektüslerini de tara <span className="muted">(openFDA’ya yalnızca etken madde adları gönderilir)</span>
+            {L('FDA prospektüslerini de tara', 'Also search FDA labels')}{' '}
+            <span className="muted">
+              {L('(openFDA’ya yalnızca etken madde adları gönderilir)', '(only active ingredient names are sent to openFDA)')}
+            </span>
           </span>
         </label>
       </div>
@@ -185,7 +188,7 @@ export function Results({ db, list, itemView, labels, fdaEnabled, onToggleFda, o
               </li>
             ))}
             <li className="sev-none">
-              <span className="legend-sw" /> Kayıt yok
+              <span className="legend-sw" /> {L('Kayıt yok', 'No record')}
             </li>
           </ul>
         </div>
@@ -221,18 +224,18 @@ export function Results({ db, list, itemView, labels, fdaEnabled, onToggleFda, o
             <div className="group">
               <header className="group-head sev-label">
                 <h3>
-                  <span className="dot" aria-hidden="true" /> DDInter’de kayıt yok, FDA prospektüsünde geçiyor{' '}
+                  <span className="dot" aria-hidden="true" />{' '}
+                  {L('DDInter’de kayıt yok, FDA prospektüsünde geçiyor', 'No DDInter record, mentioned in an FDA label')}{' '}
                   <span className="muted">· {labelOnly.length}</span>
                 </h3>
                 <p>
-                  Bu çiftler DDInter 2.0’da yer almıyor; ancak ilaçlardan birinin FDA prospektüsünde diğerinin adı geçiyor.
-                  Alıntıyı okuyarak klinik önemini değerlendirin.
+                  {L('Bu çiftler DDInter 2.0’da yer almıyor; ancak ilaçlardan birinin FDA prospektüsünde diğerinin adı geçiyor. Alıntıyı okuyarak klinik önemini değerlendirin.', 'These pairs are not in DDInter 2.0, but the FDA label of one drug names the other. Read the quotation to judge its clinical importance.')}
                 </p>
               </header>
               {labelOnly.map(([i, j]) => (
                 <article key={pid(i, j)} id={pid(i, j)} className="pair card sev-label">
                   <div className="pair-top">
-                    <span className="badge sev-label">Prospektüs</span>
+                    <span className="badge sev-label">{L('Prospektüs', 'Label')}</span>
                   </div>
                   <h3 className="pair-names">
                     <DrugName d={db.drugs[i]} brands={brandsOf.get(i)} onOpen={onOpen} />
@@ -251,12 +254,13 @@ export function Results({ db, list, itemView, labels, fdaEnabled, onToggleFda, o
             <div className="group">
               <button className="group-head sev-none as-btn" aria-expanded={showNone} onClick={() => setShowNone((s) => !s)}>
                 <h3>
-                  <span className="dot" aria-hidden="true" /> Kayıt bulunmayan çiftler <span className="muted">· {silent.length}</span>
+                  <span className="dot" aria-hidden="true" /> {L('Kayıt bulunmayan çiftler', 'Pairs without a record')} <span className="muted">· {silent.length}</span>
                   <Icon name="down" size={16} />
                 </h3>
                 <p>
-                  DDInter 2.0’da kayıt yok{fdaEnabled ? ' ve yüklenen FDA prospektüslerinde adıyla geçmiyor' : ''}. Bu durum
-                  etkileşim olmadığını göstermez.
+                  {L('DDInter 2.0’da kayıt yok', 'No record in DDInter 2.0')}
+                  {fdaEnabled ? L(' ve yüklenen FDA prospektüslerinde adıyla geçmiyor', ' and not named in the loaded FDA labels') : ''}.{' '}
+                  {L('Bu durum etkileşim olmadığını göstermez.', 'This does not show that there is no interaction.')}
                 </p>
               </button>
               {showNone && (
@@ -277,13 +281,13 @@ export function Results({ db, list, itemView, labels, fdaEnabled, onToggleFda, o
         <div className="group">
           <button className="group-head sev-none as-btn" aria-expanded={showIntra} onClick={() => setShowIntra((x) => !x)}>
             <h3>
-              <span className="dot" aria-hidden="true" /> Aynı ürünün bileşenleri arasındaki kayıtlar{' '}
+              <span className="dot" aria-hidden="true" />{' '}
+              {L('Aynı ürünün bileşenleri arasındaki kayıtlar', 'Records between ingredients of the same product')}{' '}
               <span className="muted">· {r.intra.length}</span>
               <Icon name="down" size={16} />
             </h3>
             <p>
-              Bu etkin maddeler aynı piyasa adında bilerek birlikte formüle edilmiştir; aralarındaki DDInter kaydı yukarıdaki
-              sayılara katılmaz.
+              {L('Bu etkin maddeler aynı piyasa adında bilerek birlikte formüle edilmiştir; aralarındaki DDInter kaydı yukarıdaki sayılara katılmaz.', 'These active ingredients are deliberately formulated together in one product; the DDInter record between them is not included in the counts above.')}
             </p>
           </button>
           {showIntra && (
@@ -303,9 +307,10 @@ export function Results({ db, list, itemView, labels, fdaEnabled, onToggleFda, o
       )}
 
       <p className="print-only print-foot">
-        Kaynak: DDInter 2.0 (Tian Y ve ark. Nucleic Acids Res. 2025;53(D1):D1356–D1362; doi:10.1093/nar/gkae726), veri{' '}
-        {db.meta.source.retrieved} tarihinde alınmıştır; CC BY-NC-SA 4.0. FDA prospektüs alıntıları: openFDA. Klinik karar
-        desteği yerine geçmez.
+        {L(
+          `Kaynak: DDInter 2.0 (Tian Y ve ark. Nucleic Acids Res. 2025;53(D1):D1356–D1362; doi:10.1093/nar/gkae726), veri ${db.meta.source.retrieved} tarihinde alınmıştır; CC BY-NC-SA 4.0. FDA prospektüs alıntıları: openFDA. Klinik karar desteği yerine geçmez.`,
+          `Source: DDInter 2.0 (Tian Y et al. Nucleic Acids Res. 2025;53(D1):D1356–D1362; doi:10.1093/nar/gkae726), data retrieved ${db.meta.source.retrieved}; CC BY-NC-SA 4.0. FDA label quotations: openFDA. Not a substitute for clinical decision support.`,
+        )}
       </p>
 
       <div className={`toast ${toast ? 'show' : ''}`} role="status" aria-live="polite">

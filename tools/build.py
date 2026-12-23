@@ -9,7 +9,7 @@ burada tıbbi içerik yazılmaz. Asistan kataloğu değişince: python3 tools/bu
 İngilizce sürüm (2026-12-19): aynı sayfalar en/<slug>/ altında üretilir (L('tr', 'en') metinleri, SECTIONS_EN,
 SEO_EN, UI_EN = asistan/i18n/en-GB.json). Hesaplayıcılar en/asistan/index.html kopyasında İngilizce açılır.
 Dil düğmesi (TR/EN) tema düğmesinin solundadır; seçim localStorage 'lang' anahtarında tutulur. Türkçe adresler değişmez.
-Henüz İngilizcesi olmayan sayfalar (blok-zamanlama, ybu-kalori-protein, etkilesim-atlasi) /en/ sayfalarından Türkçe
+Henüz İngilizcesi olmayan sayfalar (blok-zamanlama, ybu-kalori-protein) /en/ sayfalarından Türkçe
 adreslerine bağlanır (fix_urls).
 """
 import datetime, hashlib, json, re, html, pathlib, sys
@@ -120,7 +120,7 @@ SECTIONS = {
     'rejyonel': dict(key='anes', hub='anesthesia', title='Rejyonel Anestezi', icon='syringe', srcs=[],
                      lead='Antitrombotik ilaç alan hastada blok zamanlaması, lokal anestezik doz hesabı ve LAST protokolü.', topics=None),
     # Etkileşim Atlası: eneshopan-ai/claude-i-in (claude/jolly-hamilton-f80drh, etkilesim-atlasi/) React PWA'sı;
-    # kaynak tools/etkilesim-atlasi/, derleme tools/build-etkilesim-atlasi.sh → /etkilesim-atlasi/.
+    # kaynak tools/etkilesim-atlasi/, derleme tools/build-etkilesim-atlasi.sh → /etkilesim-atlasi/ ve /en/etkilesim-atlasi/.
     # build.py bu sayfayı üretmez; yalnızca sol liste, arama, alt bilgi ve site haritasına ekler.
     'etkilesim-atlasi': dict(key='anes', hub='anesthesia', title='İlaç Etkileşimleri', icon='pill', srcs=[], direct=True,
                              lead='Hastanın ilaç listesindeki her ilaç çifti için etkileşim, şiddet ve mekanizma (DDInter 2.0, FDA prospektüsleri).', topics=None),
@@ -533,7 +533,7 @@ SEO = {
                          'Tahmini kan hacmi ve hedef hematokrite göre izin verilen kan kaybı ve transfüzyon eşiği hesaplayıcısı.'),
     'anestezi-skorlari/': ('Anestezi Skorları: LEMON, MACOCHA, El-Ganzouri — Anestezim',
                            'Zor havayolu öngörüsü için LEMON, MACOCHA, Wilson risk skoru ve El-Ganzouri (SARI) hesaplayıcıları.'),
-    'yogun-bakim-skorlari/': ('Yoğun Bakım Skorları: SOFA, APACHE II, GKS, Bromage — Anestezim',
+    'yogun-bakim-skorlari/': ('Yoğun Bakım Skorları: SOFA, APACHE II, GKS — Anestezim',
                               'SOFA, SOFA-2, qSOFA, APACHE II, NEWS2, CAM-ICU, CPOT, mNUTRIC ve diğer yoğun bakım skorlarının hesaplayıcıları.'),
     'kilavuzlar/': ('Anestezi ve Yoğun Bakım Kılavuzları ve Algoritmaları (PDF) — Anestezim',
                     'Morbid obezite, yaşlı hasta farmakolojisi, ARDS, PADIS, postpartum kanama ve diğer konularda anestezi ve yoğun bakım kılavuzları, PDF olarak.'),
@@ -569,11 +569,11 @@ SEO_EN = {
                          'Which enteral formula in the ICU for diabetes, kidney or liver failure, COPD, ARDS, pancreatitis, sepsis and more: ESPEN and ASPEN/SCCM recommendations and a comparison table of 28 products, with references.'),
     'rejyonel/last-protokolu/': ('LAST Checklist: Emergency Steps and Lipid Dose — Anestezim', None),
     'kilavuzlar/malign-hipertermi/': ('Malignant Hyperthermia: Crisis Algorithm and Dantrolene Dose',
-                                      'Step-by-step algorithm for a malignant hyperthermia crisis: recognition, dantrolene doses, cooling, treatment of hyperkalaemia and arrhythmias, ICU monitoring, recrudescence and referral; EMHG 2024, MHAUS and JSA 2025 compared, with references.'),
+                                      'Malignant hyperthermia crisis algorithm: recognition, dantrolene dosing, cooling, hyperkalaemia and ICU care. EMHG 2024, MHAUS and JSA 2025 compared.'),
     'kilavuzlar/last-protokolu/': ('Local Anaesthetic Systemic Toxicity (LAST): Protocol and Treatment',
-                                   'Local anaesthetic systemic toxicity (LAST) protocol: recognition, seizure and arrhythmia management, 20% lipid emulsion doses (ASRA 2020, Association of Anaesthetists 2023, ERC 2025, AHA 2025), monitoring and reporting; with references.'),
+                                   'LAST protocol: recognise local anaesthetic systemic toxicity, manage seizures and arrhythmias, dose 20% lipid emulsion. Four current guidelines compared.'),
     'kilavuzlar/erc-2025-als/': ('ERC 2025 Adult ALS Guideline: Summary and Algorithm',
-                                 'Summary of the ERC 2025 adult advanced life support guideline: ALS algorithm, adrenaline and amiodarone doses, defibrillation, airway, 4 Hs and 4 Ts, peri-arrest tachyarrhythmia and bradycardia tables; with reference.'),
+                                 'ERC 2025 adult ALS guideline in one page: algorithm, adrenaline and amiodarone doses, defibrillation, 4 Hs and 4 Ts, peri-arrest arrhythmias. Referenced.'),
     'kilavuzlar/pediatrik-intraoperatif-arrest/': ('Paediatric Intraoperative Cardiac Arrest: Algorithm and Doses',
                                                    'Paediatric intraoperative cardiac arrest management based on AHA 2025 PALS, ERC 2025 PLS and PeRLS 2025: crisis algorithm, CPR targets, adrenaline/amiodarone and defibrillation doses, operating room causes and post-ROSC care.'),
     'intraoperatif-sivi/': ('Intraoperative Fluid Calculator: Maintenance and Deficit — Anestezim',
@@ -2828,8 +2828,8 @@ SSS = [
           _p(f'Write to <a href="mailto:{ILETISIM_EPOSTA}">{ILETISIM_EPOSTA}</a>. Including the page address (URL), the values you entered, the result you expected and, if any, the source you rely on (guideline, article, DOI) helps us review it faster. Do not include information that could identify a patient.')),
          [], ('../iletisim/', 'İletişim', 'Contact')),
         (('Sitenin İngilizce sürümü var mı?', 'Is there an English version of the site?'),
-         (_p('Evet. Sağ üstteki tema düğmesinin yanındaki <strong>EN</strong> düğmesiyle İngilizce sürüme (anestezim.com/en/) geçebilirsiniz; seçiminiz hatırlanır. Blok zamanlama, YBÜ kalori-protein ve ilaç etkileşimleri araçları şimdilik yalnızca Türkçedir; PDF kılavuzlar Türkçedir.'),
-          _p('Yes, you are reading it. Use the <strong>TR</strong> button next to the theme button at the top right to switch to Turkish; your choice is remembered. The block timing, ICU calorie-protein and drug interaction tools are currently available in Turkish only, and the PDF guidelines are in Turkish.')),
+         (_p('Evet. Sağ üstteki tema düğmesinin yanındaki <strong>EN</strong> düğmesiyle İngilizce sürüme (anestezim.com/en/) geçebilirsiniz; seçiminiz hatırlanır. Blok zamanlama ve YBÜ kalori-protein araçları şimdilik yalnızca Türkçedir; PDF kılavuzlar Türkçedir.'),
+          _p('Yes, you are reading it. Use the <strong>TR</strong> button next to the theme button at the top right to switch to Turkish; your choice is remembered. The block timing and ICU calorie-protein tools are currently available in Turkish only, and the PDF guidelines are in Turkish.')),
          [], None),
     ]),
 ]
@@ -3123,6 +3123,10 @@ def calc_info(calc, x, pr):
     rel = ''.join(f'<li><a href="{u}">{E(n)}</a></li>' for u, n in links)
     return f'''<section class="calc-info" id="calc-info"><div class="page">{pr['info'] if pr else ''}<nav class="card calc-rel" aria-labelledby="calc-rel-h"><h2 class="sec-title" id="calc-rel-h">{L('İlgili araçlar ve sayfalar', 'Related tools and pages')}</h2><ul>{rel}</ul></nav></div></section>'''
 
+# Konum satırı katalogdaki bölümden farklı olan araçlar: (yol, Türkçe ad, İngilizce ad) basamakları. Bromage yoğun bakım kataloğunda
+# durur ama nöroaksiyel blok sonrası motor bloğu değerlendirir (2026-12-23). Sayfadaki basamakları asistan-site.js olduğu gibi korur.
+CALC_CRUMBS = {'bromageScore': [('anestezi/', 'Anesteziyoloji', 'Anaesthesiology'), ('rejyonel/', 'Rejyonel', 'Regional')]}
+
 TEK_ARAC = {'kan-gazi/': calc_path('bloodGasAnalysis'), 'intraoperatif-sivi/': calc_path('maintenanceFluid'), 'kanama-tolerans/': calc_path('allowableBloodLoss')}
 
 def redirect_page(lang, target):
@@ -3161,6 +3165,7 @@ def calc_page(at, x, sec):
     if inf:  # infüzyonlarda sayfanın ne yaptığı açıklamada düz cümleyle yazılır
         desc = L(f'{title}: pompa hızını (mL/saat) {inf[0]} dozuna, dozu mL/saate çevirin. Hazırlama, doz aralıkları, uyarılar ve ilaç notları.',
                  f'{title}: convert pump rate (mL/h) to {inf[1]} and dose to mL/h. Preparation, dose ranges, cautions and drug notes.')
+    desc = calc_seo.DESCRIPTIONS.get(calc, (desc, desc))[LANG == 'en']
     def rep(rx, new):
         nonlocal at
         at, n = re.subn(rx, lambda m: new, at, count=1)
@@ -3178,7 +3183,9 @@ def calc_page(at, x, sec):
     at = between(at, '<!-- alt:start (tools/build.py) -->', '<!-- alt:end -->', '\n' + alt_tags(canon, LANG) + '\n')
     at = between(at, '<!-- lang:start (tools/build.py) -->', '<!-- lang:end -->',
                  lang_btn('en', '/en/' + canon, 'sx-lang') if LANG == 'tr' else lang_btn('tr', '/' + canon, 'sx-lang'))
-    rep(r'(?s)<nav class="sx-crumbs".*?</nav>', f'''<nav class="sx-crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="{pre}">{L('Ana sayfa', 'Home')}</a><span aria-hidden="true">›</span><span id="sx-crumb"><a href="{pre}{sec}/">{E(SECTIONS[sec]['title'])}</a><span aria-hidden="true">›</span><span aria-current="page">{E(title)}</span></span></nav>''')
+    steps = [(p, L(tr, en)) for p, tr, en in CALC_CRUMBS.get(calc, ())] or [(sec + '/', SECTIONS[sec]['title'])]
+    ust = ''.join(f'<a href="{pre}{p}">{E(n)}</a><span aria-hidden="true">›</span>' for p, n in steps)
+    rep(r'(?s)<nav class="sx-crumbs".*?</nav>', f'''<nav class="sx-crumbs" aria-label="{L('Konum', 'Breadcrumb')}"><a href="{pre}">{L('Ana sayfa', 'Home')}</a><span aria-hidden="true">›</span><span id="sx-crumb">{ust}<span aria-current="page">{E(title)}</span></span></nav>''')
     rep(r'<h1 id="sx-title">.*?</h1>', f'<h1 id="sx-title">{E(title)}</h1>')
     # Aracın ilk hali ve bilgi metinleri HTML'de hazır gelir (arama motorları ve yavaş bağlantı için); uygulama açılınca ilk hali kendisi yeniden çizer.
     pr = PRERENDER[LANG].get(CALC_SLUG[calc])
@@ -3220,6 +3227,8 @@ def build(lang):
     out['kilavuzlar/pediatrik-intraoperatif-arrest/index.html'] = pediatrik_arrest_kilavuz_page()
     return out
 
+ATLAS = 'etkilesim-atlasi/'  # sayfaları tools/build-etkilesim-atlasi.sh üretir (TR + EN)
+
 class lastmod:
     """<lastmod>: sayfanın başlığı, açıklaması ya da ana metni değiştiği gün. Kayıt: tools/lastmod.json (yol -> [özet, tarih])."""
     def __init__(self):
@@ -3243,7 +3252,7 @@ if __name__ == '__main__':
     tr_out = build('tr')
     en_out = build('en')
     EN_PAGES.update('/en/' + (p[:-10] if p != 'index.html' else '') for p in en_out)
-    EN_PAGES.add('/en/asistan/')
+    EN_PAGES.update(('/en/asistan/', '/en/' + ATLAS))
     for l, pages in (('tr', tr_out), ('en', en_out)):
         PAGE_TITLES[l].update({p[:-10]: html.unescape(re.sub(r'<[^>]+>', '', m.group(1))).strip() for p, txt in pages.items() if (m := re.search(r'<h1[^>]*>(.*?)</h1>', txt, re.S))})
     if set(calc_seo.TITLES) != set(CALC_SLUG):
@@ -3308,14 +3317,14 @@ if __name__ == '__main__':
                 f.parent.mkdir(parents=True, exist_ok=True)
                 f.write_text(calc_page(src, x, sec), encoding='utf-8')
     # Site haritası: sayfalar yazıldıktan sonra, içeriği gerçekten değişen sayfanın tarihi yenilenir
-    urls = [''] + sorted([p[:-10] for p in tr_out if p not in ('index.html', '404.html') and p[:-10] not in TEK_ARAC] + ['etkilesim-atlasi/'] + calcs)
+    urls = [''] + sorted([p[:-10] for p in tr_out if p not in ('index.html', '404.html') and p[:-10] not in TEK_ARAC] + [ATLAS] + calcs)
     lm = lastmod()
     def sm_url(loc, canon):
-        if canon not in calcs and canon + 'index.html' not in en_out and not (canon == '' and 'index.html' in en_out):
+        if canon not in calcs and canon != ATLAS and canon + 'index.html' not in en_out and not (canon == '' and 'index.html' in en_out):
             return f'  <url><loc>{loc}</loc>{lm(loc)}</url>'
         alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{pre}{canon}"/>' for h, pre in (('tr', ''), ('en', 'en/'), ('x-default', '')))
         return f'  <url><loc>{loc}</loc>{lm(loc)}{alts}</url>'
-    rows = [sm_url(SITE + u, u) for u in urls] + [sm_url(SITE + 'en/' + u, u) for u in [''] + sorted([p[:-10] for p in en_out if p != 'index.html' and p[:-10] not in TEK_ARAC] + calcs)]
+    rows = [sm_url(SITE + u, u) for u in urls] + [sm_url(SITE + 'en/' + u, u) for u in [''] + sorted([p[:-10] for p in en_out if p != 'index.html' and p[:-10] not in TEK_ARAC] + [ATLAS] + calcs)]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + \
          '\n'.join(rows) + '\n</urlset>\n'
     (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
