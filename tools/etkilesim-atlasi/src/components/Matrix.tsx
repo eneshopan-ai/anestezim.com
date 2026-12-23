@@ -1,11 +1,12 @@
+import { L } from '../lib/lang';
 import type { Db } from '../lib/data';
 import { LEVELS } from '../lib/severity';
 
-const LETTER = { major: 'M', moderate: 'O', minor: 'm', unknown: '?' } as const;
+const LETTER = { major: 'M', moderate: L('O', 'Mo'), minor: 'm', unknown: '?' };
 
 export function Matrix({ db, list, onCell }: { db: Db; list: number[]; onCell: (i: number, j: number) => void }) {
   return (
-    <div className="matrix-wrap" role="region" aria-label="Etkileşim matrisi" tabIndex={0}>
+    <div className="matrix-wrap" role="region" aria-label={L('Etkileşim matrisi', 'Interaction matrix')} tabIndex={0}>
       <table className="matrix">
         <thead>
           <tr>
@@ -28,8 +29,8 @@ export function Matrix({ db, list, onCell }: { db: Db; list: number[]; onCell: (
                 const p = db.pair(i, j);
                 if (!p)
                   return (
-                    <td key={j} className="mx-none" title={`${db.drugs[i].name} × ${db.drugs[j].name}: DDInter'de kayıt yok`}>
-                      <span aria-label="kayıt yok">·</span>
+                    <td key={j} className="mx-none" title={`${db.drugs[i].name} × ${db.drugs[j].name}: ${L("DDInter'de kayıt yok", 'no DDInter record')}`}>
+                      <span aria-label={L('kayıt yok', 'no record')}>·</span>
                     </td>
                   );
                 const info = LEVELS[p.level];
@@ -38,7 +39,7 @@ export function Matrix({ db, list, onCell }: { db: Db; list: number[]; onCell: (
                     <button
                       onClick={() => onCell(i, j)}
                       title={`${db.drugs[i].name} × ${db.drugs[j].name}: ${info.label}`}
-                      aria-label={`${db.drugs[i].name} ve ${db.drugs[j].name}: ${info.label}`}
+                      aria-label={`${db.drugs[i].name} ${L('ve', 'and')} ${db.drugs[j].name}: ${info.label}`}
                     >
                       {LETTER[info.key]}
                     </button>

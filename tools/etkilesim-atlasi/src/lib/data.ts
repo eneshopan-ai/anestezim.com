@@ -9,6 +9,8 @@
 //   level[n]          u8   3 Majör · 2 Orta · 1 Minör · 0 Sınıflandırılmamış
 //   mech[n]           u8   mekanizma bitleri (bkz. MECHANISMS)
 
+import { L } from './lang';
+
 export type Level = 0 | 1 | 2 | 3;
 
 export interface Drug {
@@ -147,7 +149,7 @@ export async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
   const head = new Uint8Array(buf, 0, 2);
   if (head[0] !== 0x1f || head[1] !== 0x8b) return buf;
   if (typeof DecompressionStream === 'undefined') {
-    throw new Error('Tarayıcınız sıkıştırılmış veriyi açamıyor; lütfen tarayıcınızı güncelleyin');
+    throw new Error(L('Tarayıcınız sıkıştırılmış veriyi açamıyor; lütfen tarayıcınızı güncelleyin', 'Your browser cannot open the compressed data; please update it'));
   }
   const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(stream).arrayBuffer();
@@ -155,7 +157,7 @@ export async function gunzipIfNeeded(buf: ArrayBuffer): Promise<ArrayBuffer> {
 
 export async function loadDb(metaUrl: string, pairsUrl: string): Promise<Db> {
   const [metaRes, pairsRes] = await Promise.all([fetch(metaUrl), fetch(pairsUrl)]);
-  if (!metaRes.ok || !pairsRes.ok) throw new Error('Veri dosyaları yüklenemedi');
+  if (!metaRes.ok || !pairsRes.ok) throw new Error(L('Veri dosyaları yüklenemedi', 'The data files could not be loaded'));
   const [meta, buf] = await Promise.all([metaRes.json() as Promise<Meta>, pairsRes.arrayBuffer()]);
   return buildDb(meta, await gunzipIfNeeded(buf));
 }

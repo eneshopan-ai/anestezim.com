@@ -1,3 +1,4 @@
+import { L } from '../lib/lang';
 import { useId, useMemo, useRef, useState } from 'react';
 import { brandCountries, brandItem, FLAG_SUSPENDED, itemKey, type Item, type ItemView } from '../lib/brands';
 import type { Db, Level } from '../lib/data';
@@ -29,8 +30,8 @@ function CountryTags({ flags }: { flags: number }) {
   return (
     <>
       {brandCountries(flags).map((c) => (
-        <span key={c} className={`tag ${c === 'TR' ? 'tag-tr' : 'tag-us'}`} title={c === 'TR' ? 'TİTCK ruhsatlı ürün' : 'RxNorm (ABD)'}>
-          {c}
+        <span key={c} className={`tag ${c === 'TR' ? 'tag-tr' : 'tag-us'}`} title={c === 'TR' ? L('TİTCK ruhsatlı ürün', 'Product licensed in Türkiye (TİTCK)') : L('RxNorm (ABD)', 'RxNorm (USA)')}>
+          {c === 'TR' ? c : L('ABD', 'US')}
         </span>
       ))}
     </>
@@ -106,8 +107,8 @@ export function DrugPicker({ db, index, items, view, highest, brandsReady, onAdd
   return (
     <section className="picker card" aria-labelledby="picker-title">
       <div className="picker-head">
-        <h2 id="picker-title">Hastanın ilaçları</h2>
-        <span className="count-pill" aria-label={`${items.length} kalem, ${view.list.length} etkin madde`}>
+        <h2 id="picker-title">{L('Hastanın ilaçları', 'The patient’s medications')}</h2>
+        <span className="count-pill" aria-label={L(`${items.length} kalem, ${view.list.length} etkin madde`, `${items.length} items, ${view.list.length} active ingredients`)}>
           {items.length}
         </span>
       </div>
@@ -120,7 +121,7 @@ export function DrugPicker({ db, index, items, view, highest, brandsReady, onAdd
           inputMode="search"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Etkin madde ya da piyasa adı (ör. varfarin, Augmentin)"
+          placeholder={L('Etkin madde ya da piyasa adı (ör. varfarin, Augmentin)', 'Active ingredient or brand name (e.g. warfarin, Augmentin)')}
           role="combobox"
           aria-expanded={showList}
           aria-controls={listboxId}
@@ -140,11 +141,10 @@ export function DrugPicker({ db, index, items, view, highest, brandsReady, onAdd
           <ul className="combo-list" role="listbox" id={listboxId}>
             {hits.length === 0 && (
               <li className="combo-empty" role="presentation">
-                <strong>“{q.trim()}” bulunamadı.</strong>
+                <strong>{L(`“${q.trim()}” bulunamadı.`, `“${q.trim()}” not found.`)}</strong>
                 <span>
-                  Etkin madde DDInter 2.0’da, piyasa adı TİTCK ruhsatlı ürün listesinde ya da RxNorm’da yok. Bazı ülkelere
-                  özgü etkin maddeler (ör. metamizol, deksketoprofen) DDInter’de yer almaz.
-                  {!brandsReady && ' Piyasa adları hâlâ yükleniyor.'}
+                  {L('Etkin madde DDInter 2.0’da, piyasa adı TİTCK ruhsatlı ürün listesinde ya da RxNorm’da yok. Bazı ülkelere özgü etkin maddeler (ör. metamizol, deksketoprofen) DDInter’de yer almaz.', 'The active ingredient is not in DDInter 2.0, or the brand name is not in the TİTCK licensed product list or RxNorm. Active ingredients used only in some countries (e.g. metamizole, dexketoprofen) are not in DDInter.')}
+                  {!brandsReady && L(' Piyasa adları hâlâ yükleniyor.', ' Brand names are still loading.')}
                 </span>
               </li>
             )}
@@ -168,24 +168,24 @@ export function DrugPicker({ db, index, items, view, highest, brandsReady, onAdd
                     <span className="opt-name">
                       {b ? b.name : h.drugs.map((d) => d.name).join(' + ')}
                       {b && <CountryTags flags={b.flags} />}
-                      {b && b.flags & FLAG_SUSPENDED ? <span className="tag tag-warn">ruhsatı askıda</span> : null}
+                      {b && b.flags & FLAG_SUSPENDED ? <span className="tag tag-warn">{L('ruhsatı askıda', 'licence suspended')}</span> : null}
                     </span>
                     {b ? (
                       <span className="opt-via">
-                        {b.drugs.length ? b.drugs.map((d) => d.name).join(' + ') : 'Denetlenebilir etkin madde yok'}
-                        {b.missing.length > 0 && <span className="warn-text"> · denetlenemez: {b.missing.join(', ')}</span>}
+                        {b.drugs.length ? b.drugs.map((d) => d.name).join(' + ') : L('Denetlenebilir etkin madde yok', 'No ingredient that can be checked')}
+                        {b.missing.length > 0 && <span className="warn-text"> · {L('denetlenemez', 'cannot be checked')}: {b.missing.join(', ')}</span>}
                       </span>
                     ) : (
-                      h.via && <span className="opt-via">“{h.via}” adıyla</span>
+                      h.via && <span className="opt-via">{L(`“${h.via}” adıyla`, `as “${h.via}”`)}</span>
                     )}
                   </span>
                   <span className="opt-meta">
                     {already ? (
                       <span className="opt-in">
-                        <Icon name="check" size={14} /> listede
+                        <Icon name="check" size={14} /> {L('listede', 'in list')}
                       </span>
                     ) : b ? (
-                      b.products > 1 && <span className="opt-count">{b.products} ürün</span>
+                      b.products > 1 && <span className="opt-count">{b.products} {L('ürün', 'products')}</span>
                     ) : (
                       h.drugs[0]?.atc[0] && <code>{h.drugs[0].atc[0]}</code>
                     )}
@@ -198,7 +198,7 @@ export function DrugPicker({ db, index, items, view, highest, brandsReady, onAdd
       </div>
 
       {items.length > 0 ? (
-        <ul className="chips" aria-label="Seçili ilaçlar">
+        <ul className="chips" aria-label={L('Seçili ilaçlar', 'Selected drugs')}>
           {items.map((it) => {
             const key = itemKey(it);
             if (it.kind === 'drug') {
@@ -207,12 +207,12 @@ export function DrugPicker({ db, index, items, view, highest, brandsReady, onAdd
               const d = db.drugs[idx];
               return (
                 <li key={key} className={`chip ${sevKey(highest.get(idx))}`}>
-                  <button className="chip-main" onClick={() => onOpen(idx)} title={`${d.name} — ayrıntılar`}>
+                  <button className="chip-main" onClick={() => onOpen(idx)} title={`${d.name} — ${L('ayrıntılar', 'details')}`}>
                     <span className="chip-dot" aria-hidden="true" />
                     <span className="chip-name">{d.name}</span>
                     {d.atc[0] && <code className="chip-atc">{d.atc[0]}</code>}
                   </button>
-                  <button className="chip-x" onClick={() => onRemove(key)} aria-label={`${d.name} ilacını çıkar`}>
+                  <button className="chip-x" onClick={() => onRemove(key)} aria-label={L(`${d.name} ilacını çıkar`, `Remove ${d.name}`)}>
                     <Icon name="close" size={14} />
                   </button>
                 </li>
@@ -236,13 +236,13 @@ export function DrugPicker({ db, index, items, view, highest, brandsReady, onAdd
                       );
                     })}
                     {it.missing.map((m) => (
-                      <span key={m} className="chip-missing" title="DDInter 2.0’da yok; etkileşimleri denetlenemez">
+                      <span key={m} className="chip-missing" title={L('DDInter 2.0’da yok; etkileşimleri denetlenemez', 'Not in DDInter 2.0; its interactions cannot be checked')}>
                         <Icon name="alert" size={12} /> {m}
                       </span>
                     ))}
                   </span>
                 </div>
-                <button className="chip-x" onClick={() => onRemove(key)} aria-label={`${it.name} ürününü çıkar`}>
+                <button className="chip-x" onClick={() => onRemove(key)} aria-label={L(`${it.name} ürününü çıkar`, `Remove ${it.name}`)}>
                   <Icon name="close" size={14} />
                 </button>
               </li>
@@ -251,8 +251,7 @@ export function DrugPicker({ db, index, items, view, highest, brandsReady, onAdd
         </ul>
       ) : (
         <p className="picker-empty">
-          Etkin maddeyi Türkçe ya da İngilizce yazın (siprofloksasin → Ciprofloxacin) ya da piyasa adını girin (Augmentin →
-          Amoxicillin + Clavulanic acid).
+          {L('Etkin maddeyi Türkçe ya da İngilizce yazın (siprofloksasin → Ciprofloxacin) ya da piyasa adını girin (Augmentin → Amoxicillin + Clavulanic acid).', 'Type the active ingredient (e.g. ciprofloxacin) or a brand name (Augmentin → Amoxicillin + Clavulanic acid).')}
         </p>
       )}
 
@@ -261,7 +260,7 @@ export function DrugPicker({ db, index, items, view, highest, brandsReady, onAdd
           {view.duplicates.length > 0 && (
             <div className="alert alert-dup">
               <strong>
-                <Icon name="alert" size={15} /> Aynı etkin madde birden fazla üründe
+                <Icon name="alert" size={15} /> {L('Aynı etkin madde birden fazla üründe', 'Same active ingredient in more than one product')}
               </strong>
               <ul>
                 {view.duplicates.map((d) => (
@@ -278,9 +277,9 @@ export function DrugPicker({ db, index, items, view, highest, brandsReady, onAdd
           {view.unchecked.length > 0 && (
             <div className="alert alert-miss">
               <strong>
-                <Icon name="info" size={15} /> Denetlenemeyen bileşenler
+                <Icon name="info" size={15} /> {L('Denetlenemeyen bileşenler', 'Ingredients that cannot be checked')}
               </strong>
-              <p>DDInter 2.0’da karşılığı olmadığı için bu bileşenlerin etkileşimleri gösterilemiyor.</p>
+              <p>{L('DDInter 2.0’da karşılığı olmadığı için bu bileşenlerin etkileşimleri gösterilemiyor.', 'The interactions of these ingredients cannot be shown because they are not in DDInter 2.0.')}</p>
               <ul>
                 {view.unchecked.map((u, k) => (
                   <li key={k}>
@@ -295,15 +294,15 @@ export function DrugPicker({ db, index, items, view, highest, brandsReady, onAdd
 
       <div className="picker-actions">
         <button className="btn ghost" onClick={() => setPaste((p) => !p)} aria-expanded={paste}>
-          <Icon name="paste" /> Liste yapıştır
+          <Icon name="paste" /> {L('Liste yapıştır', 'Paste a list')}
         </button>
         {items.length === 0 ? (
           <button className="btn ghost" onClick={loadExample}>
-            <Icon name="flask" /> Örnek liste
+            <Icon name="flask" /> {L('Örnek liste', 'Example list')}
           </button>
         ) : (
           <button className="btn ghost danger" onClick={onClear}>
-            <Icon name="trash" /> Temizle
+            <Icon name="trash" /> {L('Temizle', 'Clear')}
           </button>
         )}
       </div>
@@ -311,14 +310,13 @@ export function DrugPicker({ db, index, items, view, highest, brandsReady, onAdd
       {paste && (
         <div className="paste">
           <label htmlFor="paste-area">
-            Her satıra ya da virgülle ayırarak bir ilaç yazın; etkin madde ya da piyasa adı olabilir. Doz ve form bilgisi yok
-            sayılır.
+            {L('Her satıra ya da virgülle ayırarak bir ilaç yazın; etkin madde ya da piyasa adı olabilir. Doz ve form bilgisi yok sayılır.', 'Enter one drug per line or separate them with commas; active ingredients and brand names both work. Dose and form are ignored.')}
           </label>
           <textarea
             id="paste-area"
             rows={5}
             value={pasteText}
-            placeholder={'Beloc Durules 50 mg 1x1\nCoraspin 100 mg\nAtorvastatin 40 mg'}
+            placeholder={L('Beloc Durules 50 mg 1x1\nCoraspin 100 mg\nAtorvastatin 40 mg', 'Metoprolol 50 mg\nAspirin 100 mg\nAtorvastatin 40 mg')}
             onChange={(e) => {
               setPasteText(e.target.value);
               setPasteReport(null);
@@ -326,15 +324,15 @@ export function DrugPicker({ db, index, items, view, highest, brandsReady, onAdd
           />
           <div className="paste-row">
             <button className="btn primary" onClick={submitPaste} disabled={!pasteText.trim()}>
-              <Icon name="plus" /> Listeye ekle
+              <Icon name="plus" /> {L('Listeye ekle', 'Add to list')}
             </button>
             {pasteReport && (
               <span className="paste-report" role="status">
-                {pasteReport.added} kalem eklendi
+                {pasteReport.added} {L('kalem eklendi', 'items added')}
                 {pasteReport.unmatched.length > 0 && (
                   <>
                     {' · '}
-                    <span className="warn-text">eşleşmeyen: {pasteReport.unmatched.join(', ')}</span>
+                    <span className="warn-text">{L('eşleşmeyen', 'not matched')}: {pasteReport.unmatched.join(', ')}</span>
                   </>
                 )}
               </span>

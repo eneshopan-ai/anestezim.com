@@ -9,7 +9,7 @@ burada tıbbi içerik yazılmaz. Asistan kataloğu değişince: python3 tools/bu
 İngilizce sürüm (2026-12-19): aynı sayfalar en/<slug>/ altında üretilir (L('tr', 'en') metinleri, SECTIONS_EN,
 SEO_EN, UI_EN = asistan/i18n/en-GB.json). Hesaplayıcılar en/asistan/index.html kopyasında İngilizce açılır.
 Dil düğmesi (TR/EN) tema düğmesinin solundadır; seçim localStorage 'lang' anahtarında tutulur. Türkçe adresler değişmez.
-Henüz İngilizcesi olmayan sayfalar (blok-zamanlama, ybu-kalori-protein, etkilesim-atlasi) /en/ sayfalarından Türkçe
+Henüz İngilizcesi olmayan sayfalar (blok-zamanlama, ybu-kalori-protein) /en/ sayfalarından Türkçe
 adreslerine bağlanır (fix_urls).
 """
 import datetime, hashlib, json, re, html, pathlib, sys
@@ -120,7 +120,7 @@ SECTIONS = {
     'rejyonel': dict(key='anes', hub='anesthesia', title='Rejyonel Anestezi', icon='syringe', srcs=[],
                      lead='Antitrombotik ilaç alan hastada blok zamanlaması, lokal anestezik doz hesabı ve LAST protokolü.', topics=None),
     # Etkileşim Atlası: eneshopan-ai/claude-i-in (claude/jolly-hamilton-f80drh, etkilesim-atlasi/) React PWA'sı;
-    # kaynak tools/etkilesim-atlasi/, derleme tools/build-etkilesim-atlasi.sh → /etkilesim-atlasi/.
+    # kaynak tools/etkilesim-atlasi/, derleme tools/build-etkilesim-atlasi.sh → /etkilesim-atlasi/ ve /en/etkilesim-atlasi/.
     # build.py bu sayfayı üretmez; yalnızca sol liste, arama, alt bilgi ve site haritasına ekler.
     'etkilesim-atlasi': dict(key='anes', hub='anesthesia', title='İlaç Etkileşimleri', icon='pill', srcs=[], direct=True,
                              lead='Hastanın ilaç listesindeki her ilaç çifti için etkileşim, şiddet ve mekanizma (DDInter 2.0, FDA prospektüsleri).', topics=None),
@@ -2828,8 +2828,8 @@ SSS = [
           _p(f'Write to <a href="mailto:{ILETISIM_EPOSTA}">{ILETISIM_EPOSTA}</a>. Including the page address (URL), the values you entered, the result you expected and, if any, the source you rely on (guideline, article, DOI) helps us review it faster. Do not include information that could identify a patient.')),
          [], ('../iletisim/', 'İletişim', 'Contact')),
         (('Sitenin İngilizce sürümü var mı?', 'Is there an English version of the site?'),
-         (_p('Evet. Sağ üstteki tema düğmesinin yanındaki <strong>EN</strong> düğmesiyle İngilizce sürüme (anestezim.com/en/) geçebilirsiniz; seçiminiz hatırlanır. Blok zamanlama, YBÜ kalori-protein ve ilaç etkileşimleri araçları şimdilik yalnızca Türkçedir; PDF kılavuzlar Türkçedir.'),
-          _p('Yes, you are reading it. Use the <strong>TR</strong> button next to the theme button at the top right to switch to Turkish; your choice is remembered. The block timing, ICU calorie-protein and drug interaction tools are currently available in Turkish only, and the PDF guidelines are in Turkish.')),
+         (_p('Evet. Sağ üstteki tema düğmesinin yanındaki <strong>EN</strong> düğmesiyle İngilizce sürüme (anestezim.com/en/) geçebilirsiniz; seçiminiz hatırlanır. Blok zamanlama ve YBÜ kalori-protein araçları şimdilik yalnızca Türkçedir; PDF kılavuzlar Türkçedir.'),
+          _p('Yes, you are reading it. Use the <strong>TR</strong> button next to the theme button at the top right to switch to Turkish; your choice is remembered. The block timing and ICU calorie-protein tools are currently available in Turkish only, and the PDF guidelines are in Turkish.')),
          [], None),
     ]),
 ]
@@ -3227,6 +3227,8 @@ def build(lang):
     out['kilavuzlar/pediatrik-intraoperatif-arrest/index.html'] = pediatrik_arrest_kilavuz_page()
     return out
 
+ATLAS = 'etkilesim-atlasi/'  # sayfaları tools/build-etkilesim-atlasi.sh üretir (TR + EN)
+
 class lastmod:
     """<lastmod>: sayfanın başlığı, açıklaması ya da ana metni değiştiği gün. Kayıt: tools/lastmod.json (yol -> [özet, tarih])."""
     def __init__(self):
@@ -3250,7 +3252,7 @@ if __name__ == '__main__':
     tr_out = build('tr')
     en_out = build('en')
     EN_PAGES.update('/en/' + (p[:-10] if p != 'index.html' else '') for p in en_out)
-    EN_PAGES.add('/en/asistan/')
+    EN_PAGES.update(('/en/asistan/', '/en/' + ATLAS))
     for l, pages in (('tr', tr_out), ('en', en_out)):
         PAGE_TITLES[l].update({p[:-10]: html.unescape(re.sub(r'<[^>]+>', '', m.group(1))).strip() for p, txt in pages.items() if (m := re.search(r'<h1[^>]*>(.*?)</h1>', txt, re.S))})
     if set(calc_seo.TITLES) != set(CALC_SLUG):
@@ -3315,14 +3317,14 @@ if __name__ == '__main__':
                 f.parent.mkdir(parents=True, exist_ok=True)
                 f.write_text(calc_page(src, x, sec), encoding='utf-8')
     # Site haritası: sayfalar yazıldıktan sonra, içeriği gerçekten değişen sayfanın tarihi yenilenir
-    urls = [''] + sorted([p[:-10] for p in tr_out if p not in ('index.html', '404.html') and p[:-10] not in TEK_ARAC] + ['etkilesim-atlasi/'] + calcs)
+    urls = [''] + sorted([p[:-10] for p in tr_out if p not in ('index.html', '404.html') and p[:-10] not in TEK_ARAC] + [ATLAS] + calcs)
     lm = lastmod()
     def sm_url(loc, canon):
-        if canon not in calcs and canon + 'index.html' not in en_out and not (canon == '' and 'index.html' in en_out):
+        if canon not in calcs and canon != ATLAS and canon + 'index.html' not in en_out and not (canon == '' and 'index.html' in en_out):
             return f'  <url><loc>{loc}</loc>{lm(loc)}</url>'
         alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{pre}{canon}"/>' for h, pre in (('tr', ''), ('en', 'en/'), ('x-default', '')))
         return f'  <url><loc>{loc}</loc>{lm(loc)}{alts}</url>'
-    rows = [sm_url(SITE + u, u) for u in urls] + [sm_url(SITE + 'en/' + u, u) for u in [''] + sorted([p[:-10] for p in en_out if p != 'index.html' and p[:-10] not in TEK_ARAC] + calcs)]
+    rows = [sm_url(SITE + u, u) for u in urls] + [sm_url(SITE + 'en/' + u, u) for u in [''] + sorted([p[:-10] for p in en_out if p != 'index.html' and p[:-10] not in TEK_ARAC] + [ATLAS] + calcs)]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + \
          '\n'.join(rows) + '\n</urlset>\n'
     (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')

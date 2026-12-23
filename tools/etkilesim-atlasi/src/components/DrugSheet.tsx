@@ -1,3 +1,4 @@
+import { L } from '../lib/lang';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { brandItem, FLAG_SUSPENDED, FLAG_TR, type Brand, type BrandDb, type Item } from '../lib/brands';
 import type { Db, Drug, Level } from '../lib/data';
@@ -57,13 +58,13 @@ function BrandList({ title, list, drug, onAdd }: { title: string; list: Brand[];
               <button
                 className="brand-pill"
                 onClick={() => onAdd([brandItem(b)])}
-                title={`${b.example}${b.products > 1 ? ` (+${b.products - 1} ürün)` : ''} — listeye ekle`}
+                title={`${b.example}${b.products > 1 ? ` (+${b.products - 1} ${L('ürün', 'products')})` : ''} — ${L('listeye ekle', 'add to list')}`}
               >
                 <span className="brand-pill-name">{b.name}</span>
                 {(others.length > 0 || b.missing.length > 0) && (
                   <span className="brand-pill-plus">+ {[...others, ...b.missing].join(', ')}</span>
                 )}
-                {b.flags & FLAG_SUSPENDED ? <span className="tag tag-warn">askıda</span> : null}
+                {b.flags & FLAG_SUSPENDED ? <span className="tag tag-warn">{L('askıda', 'suspended')}</span> : null}
               </button>
             </li>
           );
@@ -71,7 +72,7 @@ function BrandList({ title, list, drug, onAdd }: { title: string; list: Brand[];
       </ul>
       {list.length > shown.length && (
         <button className="btn ghost block" onClick={() => setAll(true)}>
-          Tümünü göster ({list.length})
+          {L('Tümünü göster', 'Show all')} ({list.length})
         </button>
       )}
     </div>
@@ -135,7 +136,7 @@ export function DrugSheet({ db, brands, drug, list, onAdd, onOpen, onClose }: Pr
             </p>
             <h2 id="sheet-title">{drug.name}</h2>
           </div>
-          <button className="icon-btn" onClick={onClose} aria-label="Kapat">
+          <button className="icon-btn" onClick={onClose} aria-label={L('Kapat', 'Close')}>
             <Icon name="close" />
           </button>
         </header>
@@ -143,7 +144,7 @@ export function DrugSheet({ db, brands, drug, list, onAdd, onOpen, onClose }: Pr
         <div className="sheet-links">
           {!inList.has(drug.idx) && (
             <button className="btn primary" onClick={() => onAdd([drugItem(drug)])}>
-              <Icon name="plus" /> Listeye ekle
+              <Icon name="plus" /> {L('Listeye ekle', 'Add to list')}
             </button>
           )}
           <a className="btn soft" href={ddinterDrugUrl(drug)} target="_blank" rel="noreferrer">
@@ -158,7 +159,7 @@ export function DrugSheet({ db, brands, drug, list, onAdd, onOpen, onClose }: Pr
 
         {drug.atc.length > 0 && (
           <section className="sheet-sec">
-            <h3>ATC sınıflandırması</h3>
+            <h3>{L('ATC sınıflandırması', 'ATC classification')}</h3>
             <ul className="atc-list">
               {drug.atc.map((c) => (
                 <AtcChain key={c} db={db} code={c} />
@@ -169,17 +170,17 @@ export function DrugSheet({ db, brands, drug, list, onAdd, onOpen, onClose }: Pr
 
         {brands && (
           <section className="sheet-sec">
-            <h3>Piyasa adları</h3>
+            <h3>{L('Piyasa adları', 'Brand names')}</h3>
             {(() => {
               const all = brands.byDrug.get(drug.idx) ?? [];
               const tr = all.filter((b) => b.flags & FLAG_TR).sort((a, b) => a.drugs.length - b.drugs.length || a.name.localeCompare(b.name, 'tr'));
               const us = all.filter((b) => !(b.flags & FLAG_TR)).sort((a, b) => a.drugs.length - b.drugs.length || a.name.localeCompare(b.name));
-              if (!all.length) return <p className="muted">TİTCK ruhsatlı ürün listesinde ve RxNorm’da bu etkin maddeyi içeren piyasa adı bulunamadı.</p>;
+              if (!all.length) return <p className="muted">{L('TİTCK ruhsatlı ürün listesinde ve RxNorm’da bu etkin maddeyi içeren piyasa adı bulunamadı.', 'No brand name containing this active ingredient was found in the TİTCK licensed product list or RxNorm.')}</p>;
               return (
                 <>
-                  <BrandList title="Türkiye (TİTCK)" list={tr} drug={drug} onAdd={onAdd} />
-                  <BrandList title="ABD (RxNorm)" list={us} drug={drug} onAdd={onAdd} />
-                  <p className="muted small">“+” ile gösterilenler kombinasyon ürünün diğer bileşenleridir. Bir ada dokunmak ürünü listeye ekler.</p>
+                  <BrandList title={L('Türkiye (TİTCK)', 'Türkiye (TİTCK)')} list={tr} drug={drug} onAdd={onAdd} />
+                  <BrandList title={L('ABD (RxNorm)', 'USA (RxNorm)')} list={us} drug={drug} onAdd={onAdd} />
+                  <p className="muted small">{L('“+” ile gösterilenler kombinasyon ürünün diğer bileşenleridir. Bir ada dokunmak ürünü listeye ekler.', 'Names after “+” are the other ingredients of a combination product. Tapping a name adds the product to the list.')}</p>
                 </>
               );
             })()}
@@ -188,9 +189,12 @@ export function DrugSheet({ db, brands, drug, list, onAdd, onOpen, onClose }: Pr
 
         <section className="sheet-sec">
           <h3>
-            Etkileşim profili <span className="muted">· {rows.length} kayıt</span>
+            {L('Etkileşim profili', 'Interaction profile')}{' '}
+            <span className="muted">
+              · {rows.length} {L('kayıt', 'records')}
+            </span>
           </h3>
-          <div className={`tiles small ${filter != null ? 'filtering' : ''}`} role="group" aria-label="Düzeye göre süz">
+          <div className={`tiles small ${filter != null ? 'filtering' : ''}`} role="group" aria-label={L('Düzeye göre süz', 'Filter by level')}>
             {LEVEL_ORDER.map((l) => (
               <button
                 key={l}
@@ -214,7 +218,7 @@ export function DrugSheet({ db, brands, drug, list, onAdd, onOpen, onClose }: Pr
             <Icon name="search" />
             <input
               type="search"
-              placeholder="Etkileşen ilaçlarda ara"
+              placeholder={L('Etkileşen ilaçlarda ara', 'Search interacting drugs')}
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
@@ -239,21 +243,21 @@ export function DrugSheet({ db, brands, drug, list, onAdd, onOpen, onClose }: Pr
                   href={ddinterPairUrl(pair)}
                   target="_blank"
                   rel="noreferrer"
-                  title="DDInter kaydı"
-                  aria-label={`${drug.name} ve ${other.name} DDInter kaydı`}
+                  title={L('DDInter kaydı', 'DDInter record')}
+                  aria-label={L(`${drug.name} ve ${other.name} DDInter kaydı`, `DDInter record of ${drug.name} and ${other.name}`)}
                 >
                   <Icon name="external" size={14} />
                 </a>
                 {inList.has(other.idx) ? (
-                  <span className="icon-btn sm in" title="Listede">
+                  <span className="icon-btn sm in" title={L('Listede', 'In list')}>
                     <Icon name="check" size={14} />
                   </span>
                 ) : (
                   <button
                     className="icon-btn sm"
                     onClick={() => onAdd([drugItem(other)])}
-                    title="Listeye ekle"
-                    aria-label={`${other.name} ilacını listeye ekle`}
+                    title={L('Listeye ekle', 'Add to list')}
+                    aria-label={L(`${other.name} ilacını listeye ekle`, `Add ${other.name} to the list`)}
                   >
                     <Icon name="plus" size={14} />
                   </button>
@@ -263,10 +267,10 @@ export function DrugSheet({ db, brands, drug, list, onAdd, onOpen, onClose }: Pr
           </ul>
           {shown.length > limit && (
             <button className="btn ghost block" onClick={() => setLimit((n) => n + PAGE)}>
-              {shown.length - limit} kayıt daha göster
+              {L(`${shown.length - limit} kayıt daha göster`, `Show ${shown.length - limit} more records`)}
             </button>
           )}
-          {shown.length === 0 && <p className="muted">Eşleşen kayıt yok.</p>}
+          {shown.length === 0 && <p className="muted">{L('Eşleşen kayıt yok.', 'No matching records.')}</p>}
         </section>
       </div>
     </div>

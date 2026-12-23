@@ -1,3 +1,4 @@
+import { EN, L } from '../lib/lang';
 import { useEffect, useState } from 'react';
 import type { Drug, Pair } from '../lib/data';
 import { ddinterPairUrl, mechanismsOf } from '../lib/data';
@@ -40,9 +41,9 @@ function Field({ title, text, names, memory }: { title: string; text: string; na
               </span>
             ))}
           </p>
-          {partial && <p className="ev-note">İngilizce bırakılan cümleler (eğik) henüz Türkçeleştirilmemiştir.</p>}
+          {partial && <p className="ev-note">{L('İngilizce bırakılan cümleler (eğik) henüz Türkçeleştirilmemiştir.', 'Sentences in italics have not been translated.')}</p>}
           <details className="orig">
-            <summary>Özgün İngilizce metin</summary>
+            <summary>{L('Özgün İngilizce metin', 'Original English text')}</summary>
             <p lang="en">{text}</p>
           </details>
         </>
@@ -59,6 +60,7 @@ export function Explain({ a, b, pair }: { a: Drug; b: Drug; pair: Pair }) {
 
   useEffect(() => {
     let alive = true;
+    if (EN) return; // İngilizce sürümde DDInter'in özgün metni gösterilir
     loadMemory().then((m) => alive && setMemory(m), () => undefined); // yüklenemezse metin İngilizce kalır
     return () => {
       alive = false;
@@ -74,7 +76,7 @@ export function Explain({ a, b, pair }: { a: Drug; b: Drug; pair: Pair }) {
         alive &&
         setState({
           status: 'error',
-          message: e instanceof Error ? e.message : 'Bilinmeyen hata',
+          message: e instanceof Error ? e.message : L('Bilinmeyen hata', 'Unknown error'),
           kind: e instanceof DetailError ? e.kind : 'upstream',
         }),
     );
@@ -85,14 +87,14 @@ export function Explain({ a, b, pair }: { a: Drug; b: Drug; pair: Pair }) {
 
   const link = (
     <a href={ddinterPairUrl(pair)} target="_blank" rel="noreferrer">
-      DDInter’de aç <Icon name="external" size={12} />
+      {L('DDInter’de aç', 'Open in DDInter')} <Icon name="external" size={12} />
     </a>
   );
 
   if (state.status === 'loading') {
     return (
       <div className="explain" role="status">
-        <p className="ev-line muted">DDInter kaydı getiriliyor…</p>
+        <p className="ev-line muted">{L('DDInter kaydı getiriliyor…', 'Fetching the DDInter record…')}</p>
       </div>
     );
   }
@@ -101,7 +103,8 @@ export function Explain({ a, b, pair }: { a: Drug; b: Drug; pair: Pair }) {
     return (
       <div className="explain">
         <p className="ev-line">
-          <strong>Ne olur? Açıklama ve yönetim:</strong> bu çiftin DDInter kaydında okuyun · {link}
+          <strong>{L('Ne olur? Açıklama ve yönetim:', 'What happens? Description and management:')}</strong>{' '}
+          {L('bu çiftin DDInter kaydında okuyun', 'read it in the DDInter record of this pair')} · {link}
         </p>
       </div>
     );
@@ -111,16 +114,16 @@ export function Explain({ a, b, pair }: { a: Drug; b: Drug; pair: Pair }) {
     return (
       <div className="explain">
         <p className="ev-line">
-          <strong>Açıklama getirilemedi:</strong> {state.message}.{' '}
+          <strong>{L('Açıklama getirilemedi:', 'The description could not be fetched:')}</strong> {state.message}.{' '}
           {state.kind !== 'mismatch' && (
             <button className="link-btn" onClick={() => setAttempt((n) => n + 1)}>
-              Tekrar dene
+              {L('Tekrar dene', 'Try again')}
             </button>
           )}
           {' · '}
           {link}
         </p>
-        {state.kind === 'offline' && <p className="ev-note">Açıklamalar çevrimiçi getirilir; çevrimdışı modda yalnızca düzey ve mekanizma görünür.</p>}
+        {state.kind === 'offline' && <p className="ev-note">{L('Açıklamalar çevrimiçi getirilir; çevrimdışı modda yalnızca düzey ve mekanizma görünür.', 'Descriptions are fetched online; offline, only the level and the mechanism are shown.')}</p>}
       </div>
     );
   }
@@ -132,17 +135,20 @@ export function Explain({ a, b, pair }: { a: Drug; b: Drug; pair: Pair }) {
   return (
     <div className="explain">
       {d.interaction ? (
-        <Field title="Ne olur?" text={d.interaction} names={[a.name, b.name]} memory={memory} />
+        <Field title={L('Ne olur?', 'What happens?')} text={d.interaction} names={[a.name, b.name]} memory={memory} />
       ) : (
         <p className="ev-line">
-          <strong>DDInter bu kayıt için açıklama vermiyor.</strong> “Sınıflandırılmamış” kayıtlar advers olay raporlarından veri
-          madenciliğiyle türetilmiştir; mekanizması ve klinik anlamı doğrulanmamıştır.
+          <strong>{L('DDInter bu kayıt için açıklama vermiyor.', 'DDInter gives no description for this record.')}</strong>{' '}
+          {L(
+            '“Sınıflandırılmamış” kayıtlar advers olay raporlarından veri madenciliğiyle türetilmiştir; mekanizması ve klinik anlamı doğrulanmamıştır.',
+            '“Unclassified” records were derived from adverse event reports by data mining; their mechanism and clinical meaning have not been verified.',
+          )}
         </p>
       )}
-      {d.management && <Field title="Ne yapılmalı? (yönetim)" text={d.management} names={[a.name, b.name]} memory={memory} />}
+      {d.management && <Field title={L('Ne yapılmalı? (yönetim)', 'What to do? (management)')} text={d.management} names={[a.name, b.name]} memory={memory} />}
       {mech.length > 0 && d.interaction && (
         <section>
-          <h4>Mekanizma</h4>
+          <h4>{L('Mekanizma', 'Mechanism')}</h4>
           <ul className="mech-expl">
             {mech.map((m) => (
               <li key={m}>
@@ -154,7 +160,7 @@ export function Explain({ a, b, pair }: { a: Drug; b: Drug; pair: Pair }) {
       )}
       {d.references.length > 0 && (
         <details className="refs-box">
-          <summary>Dayanak literatür ({d.references.length})</summary>
+          <summary>{L('Dayanak literatür', 'Supporting literature')} ({d.references.length})</summary>
           <ol lang="en">
             {d.references.map((r, k) => (
               <li key={k}>{r.replace(/^\[\d+\]\s*/, '')}</li>
@@ -163,9 +169,12 @@ export function Explain({ a, b, pair }: { a: Drug; b: Drug; pair: Pair }) {
         </details>
       )}
       <p className="ev-note">
-        Kaynak: DDInter 2.0 (CC BY-NC-SA 4.0). Türkçe cümleler, DDInter’in özgün metninden yapay zekâ ile hazırlanmış bir çeviri
-        belleğiyle gösterilir; uzman tarafından gözden geçirilmemiştir, resmi çeviri değildir. Özgün metin her zaman verilir. {link}
-        {google && (
+        {L(
+          'Kaynak: DDInter 2.0 (CC BY-NC-SA 4.0). Türkçe cümleler, DDInter’in özgün metninden yapay zekâ ile hazırlanmış bir çeviri belleğiyle gösterilir; uzman tarafından gözden geçirilmemiştir, resmi çeviri değildir. Özgün metin her zaman verilir.',
+          'Source: DDInter 2.0 (CC BY-NC-SA 4.0), original text.',
+        )}{' '}
+        {link}
+        {!EN && google && (
           <>
             {' · '}
             <a href={google} target="_blank" rel="noreferrer">
