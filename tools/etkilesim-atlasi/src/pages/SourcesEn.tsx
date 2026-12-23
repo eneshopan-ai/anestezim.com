@@ -78,7 +78,7 @@ export function SourcesEn({ db, brands }: { db: Db; brands: BrandDb | null }) {
       <p>
         <strong>Details.</strong> The “What happens? Description and management” button on each interaction card leads to the
         DDInter record of the pair, which describes what happens in the interaction, the clinical management advice and the
-        supporting literature. The patient’s medication list is not sent anywhere. DDInter gives no description for records
+        supporting literature. The patient’s medication list is not sent to DDInter. DDInter gives no description for records
         whose severity is “Unclassified”.
       </p>
 
