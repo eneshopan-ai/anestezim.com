@@ -858,16 +858,22 @@
 
   // ================================================================ 9) Kristalloid içerik tablosu
   function crystalloidScreen() {
-    const tint = 'info';
+    const tint = 'info', X = k => T('electro.crystalloids.' + k);
+    const num = v => v == null ? '0' : Array.isArray(v) ? v.map(x => Fmt.decimal(x, 2)).join('–') : Fmt.decimal(v, 2);
+    const row = c => '<tr><td>' + esc(X(c.key + '.name')) + (c.foreign ? ' †' : '') + (c.brand ? '<small>' + esc(c.brand) + '</small>' : '') + '</td>' +
+      [c.na, c.cl, c.k, c.ca, c.mg].map(v => '<td' + (v == null ? ' class="nil"' : '') + '>' + num(v) + '</td>').join('') +
+      '<td class="buf">' + (c.buffer ? c.buffer.map(([k, v]) => esc(X('buffer.' + k)) + ' ' + num(v)).join('<br>') : esc(X('buffer.none'))) + '</td>' +
+      '<td' + (c.glucose || c.solute ? '>' + (c.solute ? esc(X('solute.' + c.solute[0])) + ' ' + num(c.solute[1]) : num(c.glucose)) : ' class="nil">0') + '</td>' +
+      '<td class="strong">' + (c.calc ? '≈' : '') + num(c.osm) + (c.calc ? '*' : '') + '</td></tr>';
     return {
       tint, title: T('electro.crystalloids.name'),
       topRight: () => infoBtn('crystalloidTable', tint),
       body: () => scoreHeader({ name: T('electro.crystalloids.name'), subtitle: T('electro.crystalloids.subtitle'), ic: 'flask-conical', tint, summary: T('electro.crystalloids.summary') }) +
         card(sectionHeader({ title: T('electro.crystalloids.tableTitle'), subtitle: T('electro.crystalloids.tableSubtitle'), icon: 'table', tint }) +
-          '<div class="tbl-wrap"><table class="tbl" style="min-width:560px"><thead><tr><th>' + esc(T('electro.crystalloids.col.name')) + '</th><th>Na⁺</th><th>Cl⁻</th><th>K⁺</th><th style="text-align:left">' + esc(T('electro.crystalloids.col.buffer')) + '</th><th>' + esc(T('electro.crystalloids.col.osm')) + '</th></tr></thead><tbody>' +
-          AA.CRYSTALLOIDS.map(c => '<tr><td style="color:var(--text);font-weight:700">' + esc(T('electro.crystalloids.' + c.key + '.name')) + '</td><td>' + c.sodium + '</td><td>' + c.chloride + '</td><td>' + esc(Fmt.decimal(c.potassium, 0)) + '</td><td style="text-align:left;font-size:12px">' +
-            esc(T('electro.crystalloids.buffer.' + c.bufferKey)) + '</td><td class="strong">' + c.osmolarity + '</td></tr>').join('') + '</tbody></table></div><div class="sec-sub">' + esc(T('electro.crystalloids.units')) + '</div>') +
-        notesCard(T('airway.notesTitle'), [1, 2, 3, 4, 5].map(n => T('electro.crystalloids.note' + n)), tint) + UI.footnote(T('electro.crystalloids.reference'), 'book-open')
+          '<div class="tbl-wrap"><table class="tbl chart cryst"><thead><tr><th>' + esc(X('col.name')) + '</th><th>Na⁺</th><th>Cl⁻</th><th>K⁺</th><th>Ca²⁺</th><th>Mg²⁺</th><th class="buf">' + esc(X('col.buffer')) + '</th><th>' + esc(X('col.solute')) + '</th><th>' + esc(X('col.osm')) + '</th></tr></thead><tbody>' +
+          AA.CRYSTALLOIDS.map(g => '<tr class="sub"><td colspan="9"><span>' + esc(X('group.' + g.group)) + '</span></td></tr>' + g.items.map(row).join('')).join('') +
+          '</tbody></table></div><div class="sec-sub">' + esc(X('units')) + '</div><div class="sec-sub">' + esc(X('marks')) + '</div>') +
+        notesCard(T('airway.notesTitle'), [1, 2, 3, 4, 5, 6, 7, 8].map(n => T('electro.crystalloids.note' + n)), tint) + AA.refsCard('crystalloidTable', tint) + UI.footnote(T('electro.crystalloids.reference'), 'book-open')
     };
   }
 
@@ -964,7 +970,7 @@
     }
     if (calcId === 'crystalloidTable') {
       return { title: T('electro.crystalloids.name'), subtitle: T('electro.crystalloids.subtitle'), icon: 'flask-conical', tint: 'info', about: T('electro.crystalloids.about'), bands: [],
-        notes: [1, 2, 3, 4, 5].map(n => T('electro.crystalloids.note' + n)), reference: T('electro.crystalloids.reference') };
+        notes: [1, 2, 3, 4, 5, 6, 7, 8].map(n => T('electro.crystalloids.note' + n)), reference: T('electro.crystalloids.reference') };
     }
     if (calcId === 'bloodGasAnalysis') {
       return { title: T('bg.name'), subtitle: T('bg.subtitle'), icon: 'lungs', tint: 'tertiary', about: T('bg.about'), bands: [],

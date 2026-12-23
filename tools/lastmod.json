@@ -45,7 +45,7 @@
 "en/hesaplayici/kdigo/": ["e933d3730c03", "2026-12-23"],
 "en/hesaplayici/ketamin-infuzyonu/": ["f57d2e589425", "2026-12-23"],
 "en/hesaplayici/klinik-kirilganlik-olcegi/": ["36720ac762fa", "2026-12-22"],
-"en/hesaplayici/kristalloid-tablosu/": ["f7777c03eb86", "2026-12-22"],
+"en/hesaplayici/kristalloid-tablosu/": ["ad6954f1b9dd", "2026-12-23"],
 "en/hesaplayici/kumulatif-sivi-dengesi/": ["6cded5265323", "2026-12-23"],
 "en/hesaplayici/last-lipid-emulsiyonu/": ["1a0a1b4d1a76", "2026-12-23"],
 "en/hesaplayici/lemon/": ["a5e3bf12f443", "2026-12-22"],
@@ -97,7 +97,7 @@
 "en/ybu-mama-secimi/": ["342652e925e6", "2026-12-22"],
 "en/ybu-protein-amino-asit/": ["70321d3248c0", "2026-12-22"],
 "en/yogun-bakim-skorlari/": ["d481d15142cc", "2026-12-22"],
-"en/yogun-bakim/": ["fbfbb78b9be2", "2026-12-22"],
+"en/yogun-bakim/": ["3a13fa4bdb24", "2026-12-23"],
 "etkilesim-atlasi/": ["affe5757e342", "2026-12-23"],
 "gizlilik/": ["9b0159ef3361", "2026-12-22"],
 "hesaplayici/adrenalin-infuzyonu/": ["4d42a6014e29", "2026-12-23"],
@@ -135,7 +135,7 @@
 "hesaplayici/kdigo/": ["d5c89008765f", "2026-12-23"],
 "hesaplayici/ketamin-infuzyonu/": ["f62b6df67c29", "2026-12-23"],
 "hesaplayici/klinik-kirilganlik-olcegi/": ["2016aeb3dfdf", "2026-12-22"],
-"hesaplayici/kristalloid-tablosu/": ["3c43993e5426", "2026-12-22"],
+"hesaplayici/kristalloid-tablosu/": ["18a110894c3d", "2026-12-23"],
 "hesaplayici/kumulatif-sivi-dengesi/": ["b7bf65e90c2d", "2026-12-23"],
 "hesaplayici/last-lipid-emulsiyonu/": ["61f2f9713de8", "2026-12-23"],
 "hesaplayici/lemon/": ["164877b0bd19", "2026-12-22"],
@@ -188,5 +188,5 @@
 "ybu-mama-secimi/": ["d6105dd28a33", "2026-12-22"],
 "ybu-protein-amino-asit/": ["1ecbc52fd538", "2026-12-22"],
 "yogun-bakim-skorlari/": ["66e67d9e27d2", "2026-12-23"],
-"yogun-bakim/": ["ba2e5acc500e", "2026-12-22"]
+"yogun-bakim/": ["e4b586409afa", "2026-12-23"]
 }

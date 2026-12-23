@@ -73,7 +73,7 @@ TITLES = {  # calc: (Türkçe, İngilizce)
     'cumulativeFluidBalance': ('Kümülatif Sıvı Dengesi ve Sıvı Yükü Hesaplama', 'Cumulative Fluid Balance and Overload Calculator'),
     'kdigoStaging': ('KDIGO Akut Böbrek Hasarı Evreleme Hesaplama', 'KDIGO AKI Staging Calculator'),
     'fractionalExcretion': ('FENa Hesaplama ve FEÜre: Prerenal ABH Ayrımı', 'FENa and FEUrea Calculator'),
-    'crystalloidTable': ('Kristalloid Sıvıların İçeriği: Sodyum, Klor, Ozmolarite', 'Crystalloid Composition Table: Na, Cl, Osmolarity'),
+    'crystalloidTable': ('Kristalloid Sıvıların İçeriği: Ringer, Isolyte, İzotonik', 'Crystalloid Composition Table: Ringer, Isolyte, Saline'),
 }
 
 # Elle yazılmış meta açıklamalar (2026-12-23, SEO planı): <meta description>, og:description ve JSON-LD aynı metni alır.
