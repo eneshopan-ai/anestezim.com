@@ -84,17 +84,13 @@
     <section class="card calc" id="hesap">
       <h2>Local anaesthetic dose calculator</h2>
       <p class="muted">Calculates total milligrams and mg/kg from concentration and volume. Doses are added together for bilateral blocks. Only weight is needed; age and height are not required.</p>
-      <div class="form-grid">
-        <div class="field"><label for="agent">Agent</label><select id="agent"><option>Bupivacaine</option><option>Levobupivacaine</option><option selected>Ropivacaine</option><option>Lidocaine</option><option>Mepivacaine</option><option>Prilocaine</option></select></div>
-        <div class="grid-2">
-          <div class="field"><label for="pct">Concentration (%)</label><input id="pct" inputmode="decimal" value="0.375" autocomplete="off"></div>
-          <div class="field"><label for="vol">Volume per side (mL)</label><input id="vol" inputmode="decimal" value="20" autocomplete="off"></div>
-        </div>
-        <div class="grid-2">
-          <div class="field"><label for="kg">Weight (kg)</label><input id="kg" inputmode="decimal" value="70" autocomplete="off"></div>
-          <div class="field"><span class="lbl" id="sd-l">Sides</span>
-            <div class="seg" role="group" aria-labelledby="sd-l"><button type="button" data-sides="1" aria-pressed="true">Single</button><button type="button" data-sides="2" aria-pressed="false">Bilateral</button></div></div>
-        </div>
+      <div class="giris g-la">
+        <div class="pd-f"><label for="agent">Agent</label><select id="agent"><option>Bupivacaine</option><option>Levobupivacaine</option><option selected>Ropivacaine</option><option>Lidocaine</option><option>Mepivacaine</option><option>Prilocaine</option></select></div>
+        <div class="pd-f"><label for="pct">Concentration <i>%</i></label><input id="pct" inputmode="decimal" value="0.375" autocomplete="off"></div>
+        <div class="pd-f"><label for="vol">Volume per side <i>mL</i></label><input id="vol" inputmode="decimal" value="20" autocomplete="off"></div>
+        <div class="pd-f"><label for="kg">Weight <i>kg</i></label><input id="kg" inputmode="decimal" value="70" autocomplete="off"></div>
+        <div class="pd-f"><span id="sd-l">Sides</span>
+          <div class="seg" role="group" aria-labelledby="sd-l"><button type="button" data-sides="1" aria-pressed="true">Single</button><button type="button" data-sides="2" aria-pressed="false">Bilateral</button></div></div>
       </div>
       <div class="result" aria-live="polite">
         <div class="metric"><span>Total dose</span><b id="r-mg">—</b><span id="r-sub">enter values</span></div>

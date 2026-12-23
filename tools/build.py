@@ -1137,17 +1137,13 @@ def local_dose_page():
     body = f"""    <section class="card calc" id="hesap">
       <h2>{L('Lokal anestezik doz hesaplayıcı', 'Local anaesthetic dose calculator')}</h2>
       <p class="muted">{L('Konsantrasyon ve hacimden toplam miligram ve mg/kg hesaplar. Bilateral bloklarda dozlar toplanır. Yalnızca kilo gerekir; yaş ve boy istenmez.', 'Calculates total milligrams and mg/kg from concentration and volume. Doses are added together for bilateral blocks. Only weight is needed; age and height are not required.')}</p>
-      <div class="form-grid">
-        <div class="field"><label for="agent">{L('Ajan', 'Agent')}</label><select id="agent">{opts}</select></div>
-        <div class="grid-2">
-          <div class="field"><label for="pct">{L('Konsantrasyon (%)', 'Concentration (%)')}</label><input id="pct" inputmode="decimal" value="0.375" autocomplete="off"></div>
-          <div class="field"><label for="vol">{L('Hacim / taraf (mL)', 'Volume per side (mL)')}</label><input id="vol" inputmode="decimal" value="20" autocomplete="off"></div>
-        </div>
-        <div class="grid-2">
-          <div class="field"><label for="kg">{L('Ağırlık (kg)', 'Weight (kg)')}</label><input id="kg" inputmode="decimal" value="70" autocomplete="off"></div>
-          <div class="field"><span class="lbl" id="sd-l">{L('Taraf', 'Sides')}</span>
-            <div class="seg" role="group" aria-labelledby="sd-l"><button type="button" data-sides="1" aria-pressed="true">{L('Tek', 'Single')}</button><button type="button" data-sides="2" aria-pressed="false">{L('Bilateral', 'Bilateral')}</button></div></div>
-        </div>
+      <div class="giris g-la">
+        <div class="pd-f"><label for="agent">{L('Ajan', 'Agent')}</label><select id="agent">{opts}</select></div>
+        <div class="pd-f"><label for="pct">{L('Konsantrasyon', 'Concentration')} <i>%</i></label><input id="pct" inputmode="decimal" value="0.375" autocomplete="off"></div>
+        <div class="pd-f"><label for="vol">{L('Hacim / taraf', 'Volume per side')} <i>mL</i></label><input id="vol" inputmode="decimal" value="20" autocomplete="off"></div>
+        <div class="pd-f"><label for="kg">{L('Kilo', 'Weight')} <i>kg</i></label><input id="kg" inputmode="decimal" value="70" autocomplete="off"></div>
+        <div class="pd-f"><span id="sd-l">{L('Taraf', 'Sides')}</span>
+          <div class="seg" role="group" aria-labelledby="sd-l"><button type="button" data-sides="1" aria-pressed="true">{L('Tek', 'Single')}</button><button type="button" data-sides="2" aria-pressed="false">{L('Bilateral', 'Bilateral')}</button></div></div>
       </div>
       <div class="result" aria-live="polite">
         <div class="metric"><span>{L('Toplam doz', 'Total dose')}</span><b id="r-mg">—</b><span id="r-sub">{L('değerleri girin', 'enter values')}</span></div>
@@ -2249,12 +2245,12 @@ def blok_zamanlama_page():
         </section>
         <section class="card" aria-labelledby="bz-h-h">
           <h2 id="bz-h-h">Hasta</h2>
-          <div class="grid-3">
-            <div class="field"><label for="bz-yas">Yaş (yıl)</label><input id="bz-yas" inputmode="decimal" autocomplete="off" value="45" placeholder="45"></div>
-            <div class="field"><label for="bz-kilo">Kilo (kg)</label><input id="bz-kilo" inputmode="decimal" autocomplete="off" value="75" placeholder="75"></div>
-            <div class="field"><label for="bz-kre">Kreatinin (mg/dL)</label><input id="bz-kre" inputmode="decimal" autocomplete="off" placeholder="1,0"></div>
+          <div class="giris g-bz">
+            <div class="pd-f"><label for="bz-yas">Yaş <i>yıl</i></label><input id="bz-yas" inputmode="decimal" autocomplete="off" value="45" placeholder="45"></div>
+            <div class="pd-f"><label for="bz-kilo">Kilo <i>kg</i></label><input id="bz-kilo" inputmode="decimal" autocomplete="off" value="75" placeholder="75"></div>
+            <div class="pd-f"><label for="bz-kre">Kreatinin <i>mg/dL</i></label><input id="bz-kre" inputmode="decimal" autocomplete="off" placeholder="1,0"></div>
+            <div class="pd-f"><span>Cinsiyet</span><div id="bz-cins"></div></div>
           </div>
-          <div class="bz-satir"><span>Cinsiyet</span><div id="bz-cins"></div></div>
           <div id="bz-klerens" class="bz-klerens"></div>
           <div class="bz-satir"><span>INR</span><div id="bz-inr"></div></div>
           <div class="bz-satir"><span>Trombosit</span><div id="bz-trom"></div></div>
@@ -2402,12 +2398,12 @@ def ybu_kalori_protein_page():
       <div class="kp-col kp-yan">
         <section class="card" aria-labelledby="kp-h-h">
           <h2 id="kp-h-h">Hasta ve hedef</h2>
-          <div class="grid-2">
-            <div class="field"><label for="kp-kilo">Ağırlık (kg)</label><input id="kp-kilo" inputmode="decimal" autocomplete="off" value="70"></div>
-            <div class="field"><label for="kp-boy">Boy (cm)</label><input id="kp-boy" inputmode="decimal" autocomplete="off" value="170"></div>
+          <div class="giris g-kp">
+            <div class="pd-f"><label for="kp-kilo">Kilo <i>kg</i></label><input id="kp-kilo" inputmode="decimal" autocomplete="off" value="70"></div>
+            <div class="pd-f"><label for="kp-boy">Boy <i>cm</i></label><input id="kp-boy" inputmode="decimal" autocomplete="off" value="170"></div>
+            <div class="pd-f"><span id="kp-c-l">Cinsiyet</span>
+              <div class="seg" role="group" aria-labelledby="kp-c-l"><button type="button" data-cins="male" aria-pressed="true">Erkek</button><button type="button" data-cins="female" aria-pressed="false">Kadın</button></div></div>
           </div>
-          <div class="field kp-f"><span class="lbl" id="kp-c-l">Cinsiyet</span>
-            <div class="seg" role="group" aria-labelledby="kp-c-l"><button type="button" data-cins="male" aria-pressed="true">Erkek</button><button type="button" data-cins="female" aria-pressed="false">Kadın</button></div></div>
           <div class="field kp-f"><span class="lbl" id="kp-a-l">Hedef ağırlığı</span>
             <div class="seg seg-3" role="group" aria-labelledby="kp-a-l"><button type="button" data-temel="actual" aria-pressed="true">Mevcut</button><button type="button" data-temel="ideal" aria-pressed="false">İdeal</button><button type="button" data-temel="adjusted" aria-pressed="false">Düzeltilmiş</button></div>
             <span class="muted small" id="kp-temel-not"></span></div>

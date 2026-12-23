@@ -14,6 +14,7 @@
   const iconBtn = (act, ic, label, tint) => '<button type="button" class="circle-btn tinted" style="' + tintStyle(tint) + '" data-act="' + act + '" aria-label="' + esc(label) + '">' + icon(ic) + '</button>';
   const topRight = (calcId, tint) => iconBtn('reset', 'rotate-ccw', T('common.clear'), tint) +
     '<button type="button" class="circle-btn tinted" style="' + tintStyle(tint) + '" data-act="nav" data-to="info-' + calcId + '" aria-label="' + esc(T('info.title')) + '">' + icon('info') + '</button>';
+  AA.toolButtons = topRight;
   const refsCard = (calcId, tint) => card(sectionHeader({ title: T('emg.refs.title'), subtitle: T('emg.refs.subtitle'), icon: 'book-open', tint }) + AA.refsHTML(calcId));
   const weight = () => { const w = PatientStore.patient.weightKg; return w > 0 ? w : null; };
   const needWeight = tint => UI.emptyState({ icon: 'user', title: T('calc.missingPatientTitle'), message: T('emg.needWeight'), tint });
@@ -80,7 +81,7 @@
     return {
       tint, title: T('catalog.localAnestheticMax.title'),
       topRight: () => topRight('localAnestheticMax', tint),
-      body: () => AA.patientCard({ derived: false }) + region('agent', agentSection()) + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + refsCard('localAnestheticMax', tint) + UI.footnote(T('emg.la.footer')),
+      body: () => AA.patientCard({ fields: ['weight'] }) + region('agent', agentSection()) + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + refsCard('localAnestheticMax', tint) + UI.footnote(T('emg.la.footer')),
       regions: { out: results },
       get(p) { return s[p]; },
       set(p, v) { s[p] = !!v; persist(); return 'render'; },
@@ -136,8 +137,8 @@
       T('emg.last.maxTotal') + ': ' + Fmt.smart(Math.round(out.maxTotalMl)) + ' mL']);
     return {
       tint, title: T('catalog.lastLipid.title'),
-      topRight: () => '<button type="button" class="circle-btn tinted" style="' + tintStyle(tint) + '" data-act="nav" data-to="info-lastLipid" aria-label="' + esc(T('info.title')) + '">' + icon('info') + '</button>',
-      body: () => AA.patientCard({ derived: false }) + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + refsCard('lastLipid', tint) + UI.footnote(T('emg.last.footer')),
+      topRight: () => topRight('lastLipid', tint),
+      body: () => AA.patientCard({ fields: ['weight', 'height', 'sex'] }) + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + refsCard('lastLipid', tint) + UI.footnote(T('emg.last.footer')),
       regions: { out: results },
       get() { return null; }, set() {},
       act: { share() { const out = output(); if (out) UI.share(shareText(out)); } }
@@ -177,8 +178,8 @@
       T('emg.mh.cumulative') + ': ' + mg(out.cumulative10) + ' mg', T('emg.mh.postCrisis') + ': ' + mg(out.post) + ' mg / ' + T('emg.mh.every6h')]);
     return {
       tint, title: T('catalog.malignantHyperthermia.title'),
-      topRight: () => '<button type="button" class="circle-btn tinted" style="' + tintStyle(tint) + '" data-act="nav" data-to="info-malignantHyperthermia" aria-label="' + esc(T('info.title')) + '">' + icon('info') + '</button>',
-      body: () => AA.patientCard({ derived: false }) + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + refsCard('malignantHyperthermia', tint) + UI.footnote(T('emg.mh.footer')),
+      topRight: () => topRight('malignantHyperthermia', tint),
+      body: () => AA.patientCard({ fields: ['weight'] }) + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + refsCard('malignantHyperthermia', tint) + UI.footnote(T('emg.mh.footer')),
       regions: { out: results },
       get() { return null; }, set() {},
       act: { share() { const out = output(); if (out) UI.share(shareText(out)); } }
@@ -219,8 +220,8 @@
     };
     return {
       tint, title: T('catalog.pediatricEmergency.title'),
-      topRight: () => '<button type="button" class="circle-btn tinted" style="' + tintStyle(tint) + '" data-act="nav" data-to="info-pediatricEmergency" aria-label="' + esc(T('info.title')) + '">' + icon('info') + '</button>',
-      body: () => AA.patientCard({ derived: false }) + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + refsCard('pediatricEmergency', tint) + UI.footnote(T('emg.peds.footer')),
+      topRight: () => topRight('pediatricEmergency', tint),
+      body: () => AA.patientCard({ fields: ['weight'] }) + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + refsCard('pediatricEmergency', tint) + UI.footnote(T('emg.peds.footer')),
       regions: { out: results },
       get() { return null; }, set() {},
       act: { share() { if (weight()) UI.share(shareText()); } }

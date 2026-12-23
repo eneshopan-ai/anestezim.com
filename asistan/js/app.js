@@ -18,61 +18,35 @@
     else root.removeAttribute('data-theme');
   }
 
-  // ================================================================ Hasta kartı (paylaşılan bileşen)
-  const PC = { expanded: false };
-
-  function patientSubtitle() {
-    const p = PatientStore.profile;
-    if (!p) return T('patient.enterWeightHeight');
-    const parts = [Fmt.smart(p.totalBodyWeight) + ' kg', Fmt.smart(p.heightCm) + ' cm', T('sex.' + p.sex)];
-    if (p.ageYears != null) parts.push(Fmt.smart(p.ageYears) + ' ' + T('unit.yearsShort'));
-    return parts.join(' · ');
-  }
-
-  function bmiTint(v) { return v < 18.5 ? 'warning' : v < 25 ? 'success' : v < 30 ? 'warning' : 'danger'; }
-
+  // ================================================================ Hasta bilgileri çubuğu (paylaşılan bileşen)
   function patientMetrics() {
     const p = PatientStore.profile;
     if (!p) return '';
-    return '<hr class="divider"><div class="metrics">' +
-      metric({ title: T('metric.bmi'), value: Fmt.decimal(p.bmi), unit: 'kg/m²', icon: 'person-standing', tint: bmiTint(p.bmi) }) +
-      metric({ title: T('metric.bsa'), value: Fmt.decimal(p.bsaMosteller, 2), unit: 'm²', icon: 'scan', tint: 'secondary' }) +
-      metric({ title: T('metric.ibw'), value: Fmt.decimal(p.idealBodyWeight), unit: 'kg', icon: 'target', tint: 'info' }) +
-      metric({ title: T('metric.lbw'), value: Fmt.decimal(p.leanBodyWeight), unit: 'kg', icon: 'flame', tint: 'tertiary' }) +
-      '</div><div class="footnote">' + icon('info') + '<span>' + esc(T('patient.derivedSummary', {
-        category: p.bmiCategory, adjusted: Fmt.decimal(p.adjustedBodyWeight), bsa: Fmt.decimal(p.bsaDuBois, 2) })) + '</span></div>';
+    return '<p class="pbar-sum">' + [
+      T('metric.bmi') + ' <b>' + Fmt.decimal(p.bmi) + '</b> kg/m²',
+      T('metric.bsa') + ' <b>' + Fmt.decimal(p.bsaMosteller, 2) + '</b> m²',
+      T('metric.ibw') + ' <b>' + Fmt.decimal(p.idealBodyWeight) + '</b> kg',
+      T('metric.lbw') + ' <b>' + Fmt.decimal(p.leanBodyWeight) + '</b> kg'
+    ].map(x => '<span>' + x + '</span>').join('') + '</p>';
   }
 
-  function patientActions() {
-    return '<button type="button" class="text-btn" style="--t:var(--textSecondary)" data-act="pc-sample">' + icon('wand-sparkles') + esc(T('patient.sampleAdult')) + '</button>' +
-      '<span style="flex:1"></span>' +
-      (PatientStore.isComplete ? '<button type="button" class="text-btn" data-act="pc-save">' + icon('user-plus') + esc(T('patient.save')) + '</button>' : '') +
-      '<button type="button" class="text-btn" style="--t:var(--textTertiary)" data-act="pc-clear">' + icon('rotate-ccw') + esc(T('common.clear')) + '</button>';
-  }
+  const PATIENT_FIELDS = {
+    weight: pt => UI.numericField({ bind: 'patient.weightKg', title: T('patient.weight'), unit: 'kg', value: pt.weightKg, min: 0.5, max: 400, placeholder: T('patient.example', { value: 70 }) }),
+    age: pt => UI.numericField({ bind: 'patient.ageYears', title: T('patient.age'), unit: T('unit.years'), value: pt.ageYears, min: 0, max: 120, placeholder: T('patient.example', { value: 40 }) }),
+    height: pt => UI.numericField({ bind: 'patient.heightCm', title: T('patient.height'), unit: 'cm', value: pt.heightCm, min: 30, max: 250, placeholder: T('patient.example', { value: 170 }) }),
+    sex: pt => '<label class="nf"><span class="nf-label">' + esc(T('patient.sex')) + '</span><select data-patient-sex>' +
+      ['male', 'female'].map(v => '<option value="' + v + '"' + (pt.sex === v ? ' selected' : '') + '>' + esc(T('sex.' + v)) + '</option>').join('') + '</select></label>'
+  };
 
-  function patientCard({ derived = true } = {}) {
-    const pt = PatientStore.patient;
-    const open = PC.expanded || !PatientStore.isComplete;
-    const head = sectionHeader({
-      title: T('patient.title'), subtitle: patientSubtitle(), subRegion: 'pc-sub', icon: 'id-card', tint: 'accent',
-      accessory: '<button type="button" class="text-btn" data-act="pc-toggle">' + esc(open ? T('common.close') : T('common.edit')) +
-        icon('chevron-down', '') + '</button>'
-    });
-    let editor = '';
-    if (open) {
-      editor = '<div class="fields">' +
-        UI.numericField({ bind: 'patient.weightKg', title: T('patient.weight'), unit: 'kg', icon: 'weight', value: pt.weightKg, step: 1, min: 0.5, max: 400 }) +
-        UI.numericField({ bind: 'patient.heightCm', title: T('patient.height'), unit: 'cm', icon: 'ruler', value: pt.heightCm, step: 1, min: 30, max: 250, tint: 'secondary' }) +
-        UI.numericField({ bind: 'patient.ageYears', title: T('patient.age'), unit: T('unit.years'), icon: 'calendar', value: pt.ageYears, step: 1, min: 0, max: 120, tint: 'tertiary', placeholder: T('common.optional') }) +
-        '<div class="nf"><span class="nf-label">' + icon('user') + '<span>' + esc(T('patient.sex')) + '</span></span>' +
-        UI.segmented({ act: 'pc-sex', items: [{ value: 'male', label: T('sex.male') }, { value: 'female', label: T('sex.female') }], selected: pt.sex }) + '</div>' +
-        '</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap" data-region="pc-actions">' + patientActions() + '</div>';
-    }
-    return card(head + editor + (derived ? '<div data-region="pc-metrics" style="display:flex;flex-direction:column;gap:10px">' + patientMetrics() + '</div>' : ''), { cls: 'patient-card' });
+  /** Tek satırlık hasta çubuğu. `fields`: yalnızca o aracın hesabında veya uyarılarında kullanılan alanlar. */
+  function patientCard({ fields = ['weight', 'age', 'height', 'sex'], derived = false } = {}) {
+    return '<section class="pbar n' + fields.length + '" aria-label="' + esc(T('patient.title')) + '">' +
+      fields.map(f => PATIENT_FIELDS[f](PatientStore.patient)).join('') +
+      (derived ? '<div class="pbar-out" data-region="pc-metrics">' + patientMetrics() + '</div>' : '') + '</section>';
   }
   AA.patientCard = patientCard;
 
-  const GLOBAL_REGIONS = { 'pc-sub': patientSubtitle, 'pc-metrics': patientMetrics, 'pc-actions': patientActions };
+  const GLOBAL_REGIONS = { 'pc-metrics': patientMetrics };
 
   // ================================================================ Ekran altyapısı
   const App = {
@@ -212,26 +186,10 @@
       case 'back': App.back(); return;
       case 'nav': App.go(el.getAttribute('data-to')); return;
       case 'toggle-warn': el.setAttribute('aria-expanded', String(el.classList.toggle('open'))); return;
-      case 'step': {
-        const bind = el.getAttribute('data-bind');
-        const input = view.querySelector('input[data-bind="' + bind + '"]');
-        const min = Number(input && input.getAttribute('data-min'));
-        const max = Number(input && input.getAttribute('data-max'));
-        const base = Number(App.getValue(bind)) || 0;
-        const next = Math.round(AA.clamp(base + Number(el.getAttribute('data-delta')), isFinite(min) ? min : -Infinity, isFinite(max) ? max : Infinity) * 100) / 100;
-        if (input) input.value = Fmt.input(next);
-        App.setValue(bind, next, 'step');
-        return;
-      }
-      case 'pc-toggle': PC.expanded = !(PC.expanded || !PatientStore.isComplete); App.render(); return;
-      case 'pc-sex': PatientStore.update({ sex: el.getAttribute('data-value') }); App.render(); return;
-      case 'pc-sample': PatientStore.setSample(); PC.expanded = false; App.render(); return;
-      case 'pc-clear': PatientStore.reset(); App.render(); return;
-      case 'pc-save':
-        UI.ask({
-          title: T('patients.namePromptTitle'), message: T('patients.savePromptMessage'), placeholder: T('patients.namePlaceholder'),
-          onConfirm: name => { Records.save(name, PatientStore.patient); UI.toast(T('patients.added')); App.render(); }
-        });
+      case 'reset':
+        // Hasta çubuğu olan araçta tek "Temizle" düğmesi hasta bilgilerini de siler.
+        if (view.querySelector('.pbar')) PatientStore.reset();
+        if (App.screen && App.screen.act && App.screen.act.reset) App.screen.act.reset(el, e); else App.render();
         return;
       default:
         if (App.screen && App.screen.act && App.screen.act[act]) App.screen.act[act](el, e);
@@ -253,12 +211,20 @@
       App.setValue(bind, v, 'slider');
       return;
     }
-    App.setValue(bind, Fmt.parse(el.value), 'typing');
+    const v = Fmt.parse(el.value);
+    UI.markRange(el, v);
+    App.setValue(bind, v, 'typing');
   });
 
   view.addEventListener('change', e => {
     const el = e.target;
-    const bind = el.getAttribute && el.getAttribute('data-bind');
+    if (el.hasAttribute('data-patient-sex')) {
+      PatientStore.update({ sex: el.value });
+      App.render();
+      view.querySelector('[data-patient-sex]').focus();
+      return;
+    }
+    const bind = el.getAttribute('data-bind');
     if (bind && el.type === 'checkbox') App.setValue(bind, el.checked, 'toggle');
   });
 

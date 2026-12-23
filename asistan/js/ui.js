@@ -56,16 +56,29 @@
         (caption ? '<div class="cap">' + esc(caption) + '</div>' : '') + '</div>';
     },
 
-    /** Sayı girişi. `bind` ekranın durum yoludur. */
-    numericField({ bind, title, unit = '', icon: ic, value, step = 1, min = 0, max = 100000, tint = 'accent', placeholder = '—', hint = '', compact = false }) {
-      return '<label class="nf' + (compact ? ' compact' : '') + '" style="' + tintStyle(tint) + '">' +
-        '<span class="nf-label">' + (ic ? icon(ic) : '') + '<span>' + esc(title) + '</span>' + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</span>' +
-        '<span class="nf-row"><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" data-bind="' + esc(bind) + '" ' +
-        'data-min="' + min + '" data-max="' + max + '" value="' + esc(Fmt.input(value)) + '" placeholder="' + esc(placeholder) + '" aria-label="' + esc(title) + '">' +
-        (unit ? '<span class="unit">' + esc(unit) + '</span>' : '') +
-        '<span class="steps"><button type="button" class="step-btn" data-act="step" data-bind="' + esc(bind) + '" data-delta="' + (-step) + '" aria-label="−">' + icon('minus') + '</button>' +
-        '<button type="button" class="step-btn" data-act="step" data-bind="' + esc(bind) + '" data-delta="' + step + '" aria-label="+">' + icon('plus') + '</button></span>' +
-        '</span></label>';
+    /** Yalın sayı kutusu. Eksi değer alabilen alanda, ondalık tuş takımında eksi olmadığı için tam klavye açılır. */
+    numberInput({ bind, title, value, min = 0, max = 100000, placeholder = '—' }) {
+      return '<input type="text" inputmode="' + (min < 0 ? 'text' : 'decimal') + '" autocomplete="off" enterkeyhint="done" data-bind="' + esc(bind) + '" ' +
+        'data-min="' + min + '" data-max="' + max + '" value="' + esc(Fmt.input(value)) + '" placeholder="' + esc(placeholder) + '" aria-label="' + esc(title) + '">';
+    },
+
+    /** Girilebilir aralığın dışındaki değeri kırmızı kenarlıkla işaretler (hesabı değiştirmez). */
+    markRange(el, v) {
+      const out = v != null && (v < Number(el.getAttribute('data-min')) || v > Number(el.getAttribute('data-max')));
+      if (out) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+    },
+
+    /** Sayı girişi: üstte ad ve birim, altta kutu. `bind` ekranın durum yoludur. */
+    numericField({ bind, title, unit = '', value, min, max, placeholder }) {
+      return '<label class="nf"><span class="nf-label">' + esc(title) + (unit ? ' <i>' + esc(unit) + '</i>' : '') + '</span>' +
+        UI.numberInput({ bind, title: title + (unit ? ' (' + unit + ')' : ''), value, min, max, placeholder }) + '</label>';
+    },
+
+    /** Uzun listelerde sayı girişi: solda ad, birim ve ipucu; sağda kutu. */
+    numericRow({ bind, name, hint = '', unit = '', value, min, max, extra = '' }) {
+      return '<label class="nf-line"><span class="nl-t"><b>' + esc(name) + (unit && !hint.startsWith(unit) ? ' <i>' + esc(unit) + '</i>' : '') + '</b>' +
+        (hint ? '<small>' + esc(hint) + '</small>' : '') + '</span>' + extra +
+        UI.numberInput({ bind, title: name + (unit ? ' (' + unit + ')' : ''), value, min, max }) + '</label>';
     },
 
     /** Çip satırı: items = [{value, label, sub}] */

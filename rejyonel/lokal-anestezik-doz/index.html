@@ -84,17 +84,13 @@
     <section class="card calc" id="hesap">
       <h2>Lokal anestezik doz hesaplayıcı</h2>
       <p class="muted">Konsantrasyon ve hacimden toplam miligram ve mg/kg hesaplar. Bilateral bloklarda dozlar toplanır. Yalnızca kilo gerekir; yaş ve boy istenmez.</p>
-      <div class="form-grid">
-        <div class="field"><label for="agent">Ajan</label><select id="agent"><option>Bupivakain</option><option>Levobupivakain</option><option selected>Ropivakain</option><option>Lidokain</option><option>Mepivakain</option><option>Prilokain</option></select></div>
-        <div class="grid-2">
-          <div class="field"><label for="pct">Konsantrasyon (%)</label><input id="pct" inputmode="decimal" value="0.375" autocomplete="off"></div>
-          <div class="field"><label for="vol">Hacim / taraf (mL)</label><input id="vol" inputmode="decimal" value="20" autocomplete="off"></div>
-        </div>
-        <div class="grid-2">
-          <div class="field"><label for="kg">Ağırlık (kg)</label><input id="kg" inputmode="decimal" value="70" autocomplete="off"></div>
-          <div class="field"><span class="lbl" id="sd-l">Taraf</span>
-            <div class="seg" role="group" aria-labelledby="sd-l"><button type="button" data-sides="1" aria-pressed="true">Tek</button><button type="button" data-sides="2" aria-pressed="false">Bilateral</button></div></div>
-        </div>
+      <div class="giris g-la">
+        <div class="pd-f"><label for="agent">Ajan</label><select id="agent"><option>Bupivakain</option><option>Levobupivakain</option><option selected>Ropivakain</option><option>Lidokain</option><option>Mepivakain</option><option>Prilokain</option></select></div>
+        <div class="pd-f"><label for="pct">Konsantrasyon <i>%</i></label><input id="pct" inputmode="decimal" value="0.375" autocomplete="off"></div>
+        <div class="pd-f"><label for="vol">Hacim / taraf <i>mL</i></label><input id="vol" inputmode="decimal" value="20" autocomplete="off"></div>
+        <div class="pd-f"><label for="kg">Kilo <i>kg</i></label><input id="kg" inputmode="decimal" value="70" autocomplete="off"></div>
+        <div class="pd-f"><span id="sd-l">Taraf</span>
+          <div class="seg" role="group" aria-labelledby="sd-l"><button type="button" data-sides="1" aria-pressed="true">Tek</button><button type="button" data-sides="2" aria-pressed="false">Bilateral</button></div></div>
       </div>
       <div class="result" aria-live="polite">
         <div class="metric"><span>Toplam doz</span><b id="r-mg">—</b><span id="r-sub">değerleri girin</span></div>

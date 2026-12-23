@@ -138,13 +138,11 @@
       html += UI.segmented({ act: 'prep-mode', items: ['direct', 'mixture'].map(m => ({ value: m, label: T('prep.mode.' + m + '.title') })), selected: p.mode });
       html += '<div class="sec-sub">' + esc(T('prep.mode.' + p.mode + '.caption')) + '</div>';
       if (p.mode === 'direct') {
-        html += '<div class="fields one">' + UI.numericField({ bind: 'prep.directConcentration', title: T('prep.concentration'), unit: T(concUnit.title), icon: 'droplet',
-          value: p.directConcentration, step: drug.concUnit === 'mcgPerMl' ? 10 : 1, min: 0.1, max: 100000, tint: 'info' }) + '</div>';
+        html += '<div class="fields one">' + UI.numericField({ bind: 'prep.directConcentration', title: T('prep.concentration'), unit: T(concUnit.title),
+          value: p.directConcentration, min: 0.1, max: 100000 }) + '</div>';
       } else {
-        const amt = p.totalDrugMg;
-        const amtStep = amt == null ? 100 : amt <= 10 ? 1 : amt < 250 ? 50 : 100;
-        html += '<div class="fields">' + UI.numericField({ bind: 'prep.totalDrugMg', title: T('prep.totalDrug'), unit: T('unit.mg'), icon: 'pill', value: p.totalDrugMg, step: amtStep, min: 0.1, max: 5000, tint: 'info' }) +
-          UI.numericField({ bind: 'prep.totalVolumeMl', title: T('prep.totalVolume'), unit: 'mL', icon: 'droplet', value: p.totalVolumeMl, step: 10, min: 1, max: 1000, tint: 'info' }) + '</div>';
+        html += '<div class="fields">' + UI.numericField({ bind: 'prep.totalDrugMg', title: T('prep.totalDrug'), unit: T('unit.mg'), value: p.totalDrugMg, min: 0.1, max: 5000 }) +
+          UI.numericField({ bind: 'prep.totalVolumeMl', title: T('prep.totalVolume'), unit: 'mL', value: p.totalVolumeMl, min: 1, max: 1000 }) + '</div>';
         html += region('presets', presetsHTML());
       }
       html += region('conc', concSummary());
@@ -333,7 +331,6 @@
     const output = () => conc() == null ? null : AA.VasoactiveEngine.calculate({ drug, weightKg: weight(), concentration: conc(), direction: s.direction, rateMlPerHour: s.rate || 0, dose: s.dose });
     const isPinned = () => sameNumber(s.totalAmount, pinned.totalAmount) && sameNumber(s.totalVolumeMl, pinned.totalVolumeMl);
     const presetIndex = () => { const p = drug.presets.find(x => x.totalAmount === s.totalAmount && x.totalVolumeMl === s.totalVolumeMl); return p ? p.index : null; };
-    const amountStep = drug.amountStep || (drug.unit.amount === 'unit' ? 5 : (id === 'dopamineInfusion' || id === 'dobutamineInfusion') ? 50 : id === 'dexmedetomidineInfusion' ? 0.1 : 1);
 
     const header = () => card('<div style="display:flex;justify-content:space-between;gap:12px"><div><h2 class="sec-title" style="font-size:22px;font-weight:900">' + esc(name) + '</h2><div class="sec-sub" style="font-size:12px;color:var(--textSecondary)">' +
       esc(T('vaso.' + drug.key + '.generic')) + '</div></div><span style="font-size:26px;' + tintStyle(drug.tint) + 'color:var(--t)">' + icon(drug.icon) + '</span></div>' +
@@ -350,14 +347,14 @@
       UI.rich(T('vaso.concentrationLine', { concentration: concShown(conc()), unit: concTitle })) + '</div>';
     const prepSection = () => card(sectionHeader({ title: T('prep.title'), subtitle: T('vaso.prepSubtitle'), icon: 'flask-conical', tint: drug.tint, accessory: region('pin', pinButton()) }) +
       // Dört basamaklı miktarlarda (ör. esmolol 2500 mg) alanlar alt alta dizilir; yan yana dar alanda sayı kırpılır
-      '<div class="fields' + (drug.amountStep >= 100 ? ' one' : '') + '">' + UI.numericField({ bind: 'totalAmount', title: T('prep.totalDrug'), unit: T(drug.amount.entryTitle), icon: 'pill', value: s.totalAmount, step: amountStep, min: 0, max: 5000, tint: drug.tint }) +
-      UI.numericField({ bind: 'totalVolumeMl', title: T('prep.totalVolume'), unit: 'mL', icon: 'droplet', value: s.totalVolumeMl, step: 10, min: 1, max: 1000, tint: 'info' }) + '</div>' +
+      '<div class="fields' + (drug.amountStep >= 100 ? ' one' : '') + '">' + UI.numericField({ bind: 'totalAmount', title: T('prep.totalDrug'), unit: T(drug.amount.entryTitle), value: s.totalAmount, min: 0, max: 5000 }) +
+      UI.numericField({ bind: 'totalVolumeMl', title: T('prep.totalVolume'), unit: 'mL', value: s.totalVolumeMl, min: 1, max: 1000 }) + '</div>' +
       region('presets', presetsHTML()) + region('concLine', concLine()));
 
     const inputSection = () => {
       if (s.direction === 'rateToDose') {
         return card(sectionHeader({ title: T('vaso.pumpRateInput'), subtitle: T('vaso.pumpRateInputSubtitle'), icon: 'gauge', tint: drug.tint }) +
-          '<div class="fields one">' + UI.numericField({ bind: 'rate', title: T('vaso.pumpRateInput'), unit: T('unit.mlPerHour'), icon: 'gauge', value: s.rate, step: 0.5, min: 0, max: drug.rateMax || 200, tint: drug.tint }) + '</div>' +
+          '<div class="fields one">' + UI.numericField({ bind: 'rate', title: T('vaso.pumpRateInput'), unit: T('unit.mlPerHour'), value: s.rate, min: 0, max: drug.rateMax || 200 }) + '</div>' +
           region('quickRates', quickRates()));
       }
       return card(sectionHeader({ title: T('vaso.doseInput'), subtitle: T('vaso.doseInputSubtitle'), icon: 'sliders-horizontal', tint: drug.tint }) +
@@ -443,7 +440,7 @@
     return {
       tint: drug.tint, title: name,
       topRight: () => resetBtn(drug.tint),
-      body: () => header() + (drug.unit.weightBased ? AA.patientCard({ derived: false }) : '') + directionSection() + prepSection() + region('loading', loadingSection()) + inputSection() +
+      body: () => header() + (drug.unit.weightBased ? AA.patientCard({ fields: ['weight'] }) : '') + directionSection() + prepSection() + region('loading', loadingSection()) + inputSection() +
         '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + region('chart', chartSection()) + UI.footnote(T('vaso.footer')),
       regions: { pin: pinButton, presets: presetsHTML, concLine, out: results, quickRates, loading: loadingSection, chart: chartSection },
       get(path) { return { totalAmount: s.totalAmount, totalVolumeMl: s.totalVolumeMl, rate: s.rate, dose: s.dose }[path]; },
@@ -475,7 +472,7 @@
       let html = sectionHeader({ title: T('fluid.fasting'), subtitle: T('fluid.fastingSubtitle'), icon: 'clock', tint }) +
         '<div class="setting"><div><b>' + esc(T('fluid.includeDeficit')) + '</b><span>' + esc(T('fluid.includeDeficitCaption')) + '</span></div>' + UI.toggle({ bind: 'includeDeficit', checked: s.includeDeficit, tint, label: T('fluid.includeDeficit') }) + '</div>';
       if (s.includeDeficit) {
-        html += '<div class="fields one">' + UI.numericField({ bind: 'npoHours', title: T('fluid.npoHours'), unit: T('unit.hourShort'), icon: 'moon-star', value: s.npoHours, step: 1, min: 0, max: 48, tint }) + '</div>' +
+        html += '<div class="fields one">' + UI.numericField({ bind: 'npoHours', title: T('fluid.npoHours'), unit: T('unit.hourShort'), value: s.npoHours, min: 0, max: 48 }) + '</div>' +
           '<div class="chips" style="' + tintStyle(tint) + '">' + [6, 8, 10, 12].map(h => '<button type="button" class="chip' + (s.npoHours === h ? ' on' : '') + '" data-act="npo" data-value="' + h + '">' + esc(Fmt.smart(h) + ' ' + T('unit.hourShort')) + '</button>').join('') + '</div>';
       }
       return card(html);
@@ -517,7 +514,7 @@
     return {
       tint, title: T('catalog.maintenanceFluid.title'),
       topRight: () => resetBtn(tint),
-      body: () => AA.patientCard({ derived: false }) + fasting() + trauma() + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + UI.footnote(T('fluid.footer')),
+      body: () => AA.patientCard() + fasting() + trauma() + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + UI.footnote(T('fluid.footer')),
       regions: { out: results },
       get(p) { return s[p]; },
       set(p, v) { s[p] = p === 'includeDeficit' ? !!v : v; persist(); if (p === 'includeDeficit') return 'render'; },
@@ -549,8 +546,8 @@
       UI.segmented({ act: 'sex', items: [{ value: 'male', label: T('sex.male') }, { value: 'female', label: T('sex.female') }], selected: s.sex }) +
       '<div class="sec-sub">' + esc(T(s.group === 'adult' ? 'blood.sexAffects' : 'blood.sexNoEffect')) + '</div></div>');
     const hctSection = () => card(sectionHeader({ title: T('blood.hematocrit'), subtitle: T('blood.hematocritSubtitle'), icon: 'droplets', tint }) +
-      '<div class="fields">' + UI.numericField({ bind: 'initialHct', title: T('blood.initialHct'), unit: '%', icon: 'arrow-up-right', value: s.initialHct, step: 1, min: 5, max: 65, tint: 'info' }) +
-      UI.numericField({ bind: 'targetHct', title: T('blood.targetHct'), unit: '%', icon: 'target', value: s.targetHct, step: 1, min: 15, max: 45, tint }) + '</div>' +
+      '<div class="fields">' + UI.numericField({ bind: 'initialHct', title: T('blood.initialHct'), unit: '%', value: s.initialHct, min: 5, max: 65 }) +
+      UI.numericField({ bind: 'targetHct', title: T('blood.targetHct'), unit: '%', value: s.targetHct, min: 15, max: 45 }) + '</div>' +
       region('hctQuick', hctQuick()));
     const hctQuick = () => '<div class="quick" style="grid-template-columns:repeat(4,1fr)">' + [21, 24, 27, 30].map(v => '<button type="button" data-act="target" data-value="' + v + '" style="' + (s.targetHct === v ? 'border-color:color-mix(in srgb,var(--danger) 60%,transparent);background:color-mix(in srgb,var(--danger) 12%,transparent)' : '') + '"><b>' +
       esc(percentText(v, 0)) + '</b><small>Hb ' + esc(Fmt.decimal(v / 3)) + '</small></button>').join('') + '</div>';
@@ -581,7 +578,7 @@
     return {
       tint, title: T('catalog.allowableBloodLoss.title'),
       topRight: () => resetBtn(tint),
-      body: () => AA.patientCard({ derived: false }) + groupSection() + hctSection() + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + UI.footnote(T('blood.footer')),
+      body: () => AA.patientCard({ fields: ['weight'] }) + groupSection() + hctSection() + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' + UI.footnote(T('blood.footer')),
       regions: { out: results, hctQuick },
       get(p) { return s[p]; },
       set(p, v) { s[p] = v; persist(); },
@@ -697,12 +694,12 @@
     return {
       tint, title: T('catalog.airwayMeasurements.title'),
       topRight: () => resetBtn(tint),
-      body: () => AA.patientCard({ derived: false }) +
+      body: () => AA.patientCard({ fields: ['height'] }) +
         card(sectionHeader({ title: T('airwayMeasure.title'), subtitle: T('airwayMeasure.subtitle'), icon: 'ruler', tint }) +
-          '<div class="fields">' + UI.numericField({ bind: 'thyromental', title: T('airwayMeasure.thyromental'), unit: 'cm', icon: 'arrow-up-down', value: s.thyromental, step: 0.5, min: 0, max: 20, tint }) +
-          UI.numericField({ bind: 'sternomental', title: T('airwayMeasure.sternomental'), unit: 'cm', icon: 'arrow-up-down', value: s.sternomental, step: 0.5, min: 0, max: 30, tint: 'info' }) +
-          UI.numericField({ bind: 'interincisor', title: T('airwayMeasure.interincisor'), unit: 'cm', icon: 'arrow-left-right', value: s.interincisor, step: 0.5, min: 0, max: 10, tint: 'secondary' }) +
-          UI.numericField({ bind: 'neck', title: T('airwayMeasure.neck'), unit: 'cm', icon: 'circle-dot', value: s.neck, step: 1, min: 0, max: 80, tint: 'warning' }) + '</div>') +
+          '<div class="fields">' + UI.numericField({ bind: 'thyromental', title: T('airwayMeasure.thyromental'), unit: 'cm', value: s.thyromental, min: 0, max: 20 }) +
+          UI.numericField({ bind: 'sternomental', title: T('airwayMeasure.sternomental'), unit: 'cm', value: s.sternomental, min: 0, max: 30 }) +
+          UI.numericField({ bind: 'interincisor', title: T('airwayMeasure.interincisor'), unit: 'cm', value: s.interincisor, min: 0, max: 10 }) +
+          UI.numericField({ bind: 'neck', title: T('airwayMeasure.neck'), unit: 'cm', value: s.neck, min: 0, max: 80 }) + '</div>') +
         card(sectionHeader({ title: T('airwayMeasure.ulbtTitle'), subtitle: T('airwayMeasure.ulbtSubtitle'), icon: 'mouth', tint }) +
           '<div class="opt-list">' + [0, 1, 2].map(i => '<button type="button" class="opt' + (s.ulbt === i ? ' on' : '') + '" style="' + tintStyle(tint) + 'align-items:flex-start" data-act="ulbt" data-value="' + i + '"><span class="radio" style="margin-top:2px"></span><span class="ot"><b style="font-family:var(--font)">' +
             esc(T('airwayMeasure.ulbt.' + i)) + '</b><br><span style="font-size:11.5px;color:var(--textTertiary)">' + esc(T('airwayMeasure.ulbtDetail.' + i)) + '</span></span></button>').join('') + '</div>') +
@@ -741,9 +738,8 @@
       for (const it of score.items) {
         const inp = it.input;
         if (inp.type === 'numeric') {
-          html += '<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-family:var(--font);font-size:13.5px">' + esc(T('sepsis.' + k + '.item.' + it.key)) + '</b>' +
-            (score.showsPoints ? '<b class="num" style="font-size:13px;' + tintStyle(score.tint) + 'color:var(--t)" data-region="pts-' + it.key + '">' + esc(pointsText(it)) + '</b>' : '') + '</div>' +
-            UI.numericField({ bind: it.key, title: T('sepsis.' + k + '.hint.' + it.key), unit: unitLabel(inp.unit), value: val(it), step: inp.step, min: inp.range.lo, max: inp.range.hi, tint: score.tint, compact: true }) + '</div>';
+          html += UI.numericRow({ bind: it.key, name: T('sepsis.' + k + '.item.' + it.key), hint: T('sepsis.' + k + '.hint.' + it.key), unit: unitLabel(inp.unit), value: val(it), min: inp.range.lo, max: inp.range.hi,
+            extra: score.showsPoints ? '<b class="num" style="font-size:13px;' + tintStyle(score.tint) + 'color:var(--t)" data-region="pts-' + it.key + '">' + esc(pointsText(it)) + '</b>' : '' });
         } else if (inp.type === 'choice') {
           const cur = Math.trunc(val(it));
           html += '<div style="display:flex;flex-direction:column;gap:8px"><div><b style="font-family:var(--font);font-size:13.5px">' + esc(T('sepsis.' + k + '.item.' + it.key)) + '</b><div class="sec-sub">' + esc(T('sepsis.' + k + '.hint.' + it.key)) + '</div></div>' +
@@ -817,8 +813,7 @@
       for (const f of tool.fields) {
         const inp = f.input;
         if (inp.type === 'numeric') {
-          html += '<div style="display:flex;flex-direction:column;gap:6px"><b style="font-family:var(--font);font-size:13.5px">' + esc(T('electro.' + k + '.field.' + f.key)) + '</b>' +
-            UI.numericField({ bind: f.key, title: T('electro.' + k + '.hint.' + f.key), unit: unitLabel(inp.unit), value: values[f.key], step: inp.step, min: inp.range.lo, max: inp.range.hi, tint: tool.tint, compact: true }) + '</div>';
+          html += UI.numericRow({ bind: f.key, name: T('electro.' + k + '.field.' + f.key), hint: T('electro.' + k + '.hint.' + f.key), unit: unitLabel(inp.unit), value: values[f.key], min: inp.range.lo, max: inp.range.hi });
         } else if (inp.type === 'choice') {
           const cur = Math.trunc(values[f.key] || 0);
           html += '<div style="display:flex;flex-direction:column;gap:8px"><div><b style="font-family:var(--font);font-size:13.5px">' + esc(T('electro.' + k + '.field.' + f.key)) + '</b><div class="sec-sub">' + esc(T('electro.' + k + '.hint.' + f.key)) + '</div></div>' +
@@ -895,8 +890,7 @@
     const fieldRow = f => {
       const inp = f.input;
       if (inp.type === 'numeric') {
-        return '<div style="display:flex;flex-direction:column;gap:6px"><b style="font-family:var(--font);font-size:13.5px">' + esc(T('bg.field.' + f.key)) + '</b>' +
-          UI.numericField({ bind: f.key, title: T('bg.hint.' + f.key), unit: inp.unit || '', value: values[f.key], step: inp.step, min: inp.range.lo, max: inp.range.hi, tint, compact: true }) + '</div>';
+        return UI.numericRow({ bind: f.key, name: T('bg.field.' + f.key), hint: T('bg.hint.' + f.key), unit: inp.unit || '', value: values[f.key], min: inp.range.lo, max: inp.range.hi });
       }
       const cur = Math.trunc(values[f.key] || 0);
       return '<div style="display:flex;flex-direction:column;gap:8px"><div><b style="font-family:var(--font);font-size:13.5px">' + esc(T('bg.field.' + f.key)) + '</b><div class="sec-sub">' + esc(T('bg.hint.' + f.key)) + '</div></div>' +

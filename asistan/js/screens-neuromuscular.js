@@ -78,8 +78,8 @@
 
     return {
       tint, title: T('catalog.sugammadexReversal.title'),
-      topRight: () => '<button type="button" class="circle-btn tinted" style="' + tintStyle(tint) + '" data-act="nav" data-to="info-sugammadexReversal" aria-label="' + esc(T('info.title')) + '">' + icon('info') + '</button>',
-      body: () => AA.patientCard({ derived: false }) + depthSection() + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' +
+      topRight: () => AA.toolButtons('sugammadexReversal', tint),
+      body: () => AA.patientCard({ fields: ['weight', 'age'] }) + depthSection() + '<div data-region="out" style="display:flex;flex-direction:column;gap:22px">' + results() + '</div>' +
         (AA.refsCard ? AA.refsCard('sugammadexReversal', tint) : '') + UI.footnote(T('nmb.footer'), 'book-open'),
       regions: { out: results },
       get() { return null; }, set() {},

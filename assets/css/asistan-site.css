@@ -126,14 +126,6 @@ body.has-sticky .sx-footer{padding-bottom:140px}
 .sx-hero h1{font-size:clamp(1.6rem,3vw,2.1rem);margin:2px 0 14px}
 .sx-crumbs{margin-bottom:8px}
 
-/* Sayı alanları: dar ekranda "isteğe bağlı" ipucu kesilmesin */
-.nf input{text-overflow:ellipsis}
-@media (max-width:480px){
-  .nf .steps{gap:3px}
-  .step-btn{width:26px;height:26px}
-  .nf input::placeholder{font-size:11px;letter-spacing:-.01em}
-  .nf .nf-row{gap:4px}
-}
 /* Uzun araç adları kesilmesin, iki satıra insin */
 .sx-hero h1{text-wrap:balance}
 
