@@ -329,7 +329,7 @@ footer.site a:hover{color:#fff;text-decoration:underline}
 .bz-gk b{font-size:.95rem}.bz-gk span{font-size:.75rem;color:var(--ink-3)}
 .bz-gk[aria-pressed="true"]{background:var(--anes-ink);border-color:var(--anes-ink);color:var(--on-ink)}.bz-gk[aria-pressed="true"] span{color:inherit}
 .bz-satir{display:flex;align-items:center;gap:12px;margin:var(--s-3) 0}.bz-satir > span{width:84px;font-weight:700;font-size:var(--t-sm);color:var(--ink-2);flex:none}.bz-satir > div{flex:1}
-.bz-seg{height:44px}.bz-seg button{font-size:.88rem}.bz-seg{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.bz-seg{height:44px}.bz-seg button{font-size:.88rem}.bz-seg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:auto}
 .bz-klerens{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--bg-tint);margin:var(--s-3) 0}
 .bz-klerens small{font-weight:700;color:var(--ink-2)}.bz-klerens b{font:800 1.4rem var(--f-display)}.bz-klerens span{font-size:.9rem;color:var(--ink-3)}.bz-klerens .w{color:var(--warn-ink);font-weight:600}
 .bz-klerens.iyi b{color:var(--ok-ink)}.bz-klerens.orta b{color:var(--warn-ink)}.bz-klerens.kotu b{color:var(--flow-shock)}
@@ -928,6 +928,13 @@ html[data-theme="dark"] .ms-dur .ms-sec{color:#FDA4AF}
   .pd .last-toc{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--gutter,20px)*-1);padding:2px var(--gutter,20px) 6px;scrollbar-width:none}
   .pd .last-toc .sss-chip{flex:none}
 }
+/* Hasta girişleri: pediatrik doz sayfasındaki yalın kutular (.pd-f), diğer araçlarda kart içinde tek ızgara */
+.giris{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin:var(--s-4) 0}
+.giris .seg{height:42px;padding:3px;border-radius:var(--r-sm)}.giris .seg button{font-size:.88rem;padding:0 4px;border-radius:9px}
+.g-la{grid-template-columns:repeat(6,minmax(0,1fr))}.g-la > *{grid-column:span 2}.g-la > :nth-child(n+4){grid-column:span 3}
+.g-kp{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr)}.kp .giris input:focus-visible{outline-color:var(--icu-ink)}
+@media (max-width:640px){.g-la > *,.g-la > :nth-child(n+4){grid-column:span 3}.g-la > :first-child{grid-column:1/-1}}
+@media (max-width:480px){.bz-satir > span{width:70px}.bz-satir .bz-seg button{font-size:.8rem;padding:0 3px}}
 /* kalori-protein: ürün arama */
 .kp-row[hidden],.kp-grup[hidden]{display:none!important}.kp-ara{margin:4px 0 8px}.kp-ara input{width:100%}
 
