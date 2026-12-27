@@ -544,7 +544,10 @@
       const combo = n(['snoring', 'tired', 'observed', 'pressure']) >= 2 && n(['male', 'bmi', 'neck']) >= 1;
       const key = total >= 5 ? 'high' : combo ? 'highCombo' : total >= 3 ? 'intermediate' : 'low';
       const p = total <= 2 ? [46, 18, 4] : { 3: [72, 36, 13], 4: [73, 42, 18], 5: [77, 50, 30], 6: [79, 57, 32] }[total] || [86, 60, 38];
-      return ParameterScoreEngine.plain(score, total, itemPoints, { bandKey: key, warnings: [],
+      const r = key === 'low' ? [] : [W(0, T('sepsis.stopbang.warn.delay.title'), T('sepsis.stopbang.warn.delay.message'))];
+      if (key === 'high' || key === 'highCombo') r.push(W(1, T('sepsis.stopbang.warn.precautions.title'), T('sepsis.stopbang.warn.precautions.message')));
+      if (key === 'low') r.push(W(0, T('sepsis.stopbang.warn.screen.title'), T('sepsis.stopbang.warn.screen.message')));
+      return ParameterScoreEngine.plain(score, total, itemPoints, { bandKey: key, warnings: bySeverity(r),
         extraKey: 'sepsis.stopbang.probability', extraParams: { any: String(p[0]), modSev: String(p[1]), severe: String(p[2]) } });
     },
 

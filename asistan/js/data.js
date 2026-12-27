@@ -523,7 +523,7 @@
       id: 'stopBangScore', key: 'stopbang', icon: 'moon-star', tint: 'info',
       items: ['snoring', 'tired', 'observed', 'pressure', 'bmi', 'age', 'neck', 'male'].map(k => item(k, toggle(1))),
       bands: [sband('low', 0, 2, 'success'), sband('intermediate', 3, 4, 'warning'), sband('high', 5, 8, 'danger'), sband('highCombo', 3, 4, 'danger')],
-      maxPoints: 8, threshold: null, noteCount: 6, logic: 'stopBang', showsSepsisWarnings: false, showsPoints: true
+      maxPoints: 8, threshold: null, noteCount: 5, logic: 'stopBang', showsSepsisWarnings: false, showsPoints: true
     },
     // ASA fiziksel durum sınıflaması (ASA House of Delegates, son değişiklik 13.12.2020)
     asaClass: {
