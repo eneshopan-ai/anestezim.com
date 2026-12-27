@@ -94,7 +94,7 @@ CALC_SLUG = {
     'dicScore': 'isth-dic', 'cpisScore': 'cpis', 'camICUScore': 'cam-icu', 'preDelericScore': 'pre-deliric', 'cpotScore': 'cpot',
     'clinicalFrailtyScale': 'klinik-kirilganlik-olcegi', 'mNutricScore': 'mnutric', 'charlsonIndex': 'charlson', 'gcsScore': 'glasgow-koma-skalasi',
     'gosScore': 'glasgow-sonuc-skalasi', 'ramsayScore': 'ramsay', 'sasScore': 'riker-sas', 'saps2Score': 'saps-ii', 'modsScore': 'mods', 'rifleScore': 'rifle',
-    'akinScore': 'akin', 'mehranScore': 'mehran', 'glimCriteria': 'glim', 'aldreteScore': 'aldrete', 'apfelScore': 'apfel', 'asaClass': 'asa-siniflamasi',
+    'akinScore': 'akin', 'mehranScore': 'mehran', 'glimCriteria': 'glim', 'aldreteScore': 'aldrete', 'apfelScore': 'apfel', 'stopBangScore': 'stop-bang', 'asaClass': 'asa-siniflamasi',
     'bromageScore': 'bromage', 'sarcFScore': 'sarc-f', 'bloodGasAnalysis': 'kan-gazi-analizi', 'hyponatremiaCorrection': 'hiponatremi',
     'hypernatremiaCorrection': 'hipernatremi', 'potassiumReplacement': 'potasyum-replasmani', 'electrolyteCorrections': 'duzeltilmis-sodyum-kalsiyum',
     'anionGapPanel': 'anyon-acigi', 'cumulativeFluidBalance': 'kumulatif-sivi-dengesi', 'kdigoStaging': 'kdigo', 'fractionalExcretion': 'fena-feure',
@@ -425,6 +425,8 @@ def cat_href(c, slug, root=''):
 # Biçim: başlık -> [(katalog, [giriş kimlikleri, sırayla], o başlıktaki kategori)]
 SHARED = {
     'anestezi-skorlari': [('ICU_CATALOG', ['bromage', 'ramsay', 'sas', 'aldrete'], 'scores')],
+    # STOP-Bang'in asıl yeri Anestezi Skorları; Anesteziyoloji > Havayolu altında da listelenir (2026-12-27, Enes)
+    'anestezi': [('ANESTHESIA_CATALOG', ['stopbang'], 'airway')],
 }
 
 for slug, s in SECTIONS.items():
@@ -2982,7 +2984,7 @@ TIBBI = ('hesaplayici/', 'kilavuzlar/', 'rejyonel/lokal-anestezik-doz/', 'rejyon
          'tup-lma-bleyd-boyutu/', 'preoperatif-ilac-kesme/', 'pediatrik-ilac-dozlari/', 'picco-parametreleri/', 'beyin-olumu/', 'ybu-')
 # schema.org'da "MedicalScore" türü yoktur. Risk/prognoz öngören skorlar MedicalRiskScore, diğer skor ve ölçekler MedicalEntity olur.
 RISK_SKORU = {'wilsonScore', 'elGanzouriScore', 'lemonScore', 'macochaScore', 'sofaScore', 'sofa2Score', 'qsofaScore', 'news2Score', 'mewsScore', 'apacheIIScore',
-              'saps2Score', 'modsScore', 'preDelericScore', 'mNutricScore', 'charlsonIndex', 'mehranScore', 'apfelScore'}
+              'saps2Score', 'modsScore', 'preDelericScore', 'mNutricScore', 'charlsonIndex', 'mehranScore', 'apfelScore', 'stopBangScore'}
 
 def score_about(canon, name):
     calc = next((c for c in CALC_SLUG if calc_path(c) == canon), '')
