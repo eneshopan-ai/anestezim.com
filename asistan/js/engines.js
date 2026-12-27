@@ -467,6 +467,7 @@
       if (score.logic === 'saps2') return ParameterScoreEngine.saps2(score, values, itemPoints, total);
       if (score.logic === 'mods') return ParameterScoreEngine.mods(score, values, itemPoints);
       if (score.logic === 'max') return ParameterScoreEngine.maxGrade(score, values, itemPoints);
+      if (score.logic === 'stopBang') return ParameterScoreEngine.stopBang(score, values, itemPoints, total);
       if (score.logic === 'glim') return ParameterScoreEngine.glim(score, values, itemPoints);
 
       const band = score.bandFor(total);
@@ -534,6 +535,20 @@
       const total = Object.values(pts).reduce((a, b) => a + b, 0);
       return ParameterScoreEngine.plain(score, total, pts, { extraKey: 'sepsis.mods.derived', extraParams: {
         cr: Fmt.decimal(cr, 0), bili: Fmt.decimal(bili, 0), par: Fmt.decimal(par, 1) } });
+    },
+
+    /** STOP-Bang: 0–2 düşük, 3–4 orta, 5–8 yüksek. STOP maddelerinden ≥ 2 + (erkek | BKİ > 35 | boyun > 40 cm) → yüksek (Chung 2014, 2016).
+     *  Olasılıklar (AHİ > 5 / > 15 / > 30): cerrahi hastalarda puana göre öngörülen değerler, Chung 2012 Tablo 4. */
+    stopBang(score, values, itemPoints, total) {
+      const n = keys => keys.reduce((a, k) => a + (itemPoints[k] || 0), 0);
+      const combo = n(['snoring', 'tired', 'observed', 'pressure']) >= 2 && n(['male', 'bmi', 'neck']) >= 1;
+      const key = total >= 5 ? 'high' : combo ? 'highCombo' : total >= 3 ? 'intermediate' : 'low';
+      const p = total <= 2 ? [46, 18, 4] : { 3: [72, 36, 13], 4: [73, 42, 18], 5: [77, 50, 30], 6: [79, 57, 32] }[total] || [86, 60, 38];
+      const r = key === 'low' ? [] : [W(0, T('sepsis.stopbang.warn.delay.title'), T('sepsis.stopbang.warn.delay.message'))];
+      if (key === 'high' || key === 'highCombo') r.push(W(1, T('sepsis.stopbang.warn.precautions.title'), T('sepsis.stopbang.warn.precautions.message')));
+      if (key === 'low') r.push(W(0, T('sepsis.stopbang.warn.screen.title'), T('sepsis.stopbang.warn.screen.message')));
+      return ParameterScoreEngine.plain(score, total, itemPoints, { bandKey: key, warnings: bySeverity(r),
+        extraKey: 'sepsis.stopbang.probability', extraParams: { any: String(p[0]), modSev: String(p[1]), severe: String(p[2]) } });
     },
 
     /** RIFLE / AKIN: kreatinin ve idrar ölçütlerinden en ağır olanı sınıfı belirler. */

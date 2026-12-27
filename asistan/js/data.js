@@ -518,6 +518,13 @@
       bands: [sband('r0', 0, 0, 'success'), sband('r1', 1, 1, 'success'), sband('r2', 2, 2, 'warning'), sband('r3', 3, 3, 'danger'), sband('r4', 4, 4, 'danger')],
       maxPoints: 4, threshold: null, noteCount: 4, showsSepsisWarnings: false
     },
+    // STOP-Bang (Chung 2008, 2012; birleşik yüksek risk ölçütü Chung 2014, 2016): sekiz evet/hayır ölçütü
+    stopBangScore: {
+      id: 'stopBangScore', key: 'stopbang', icon: 'moon-star', tint: 'info',
+      items: ['snoring', 'tired', 'observed', 'pressure', 'bmi', 'age', 'neck', 'male'].map(k => item(k, toggle(1))),
+      bands: [sband('low', 0, 2, 'success'), sband('intermediate', 3, 4, 'warning'), sband('high', 5, 8, 'danger'), sband('highCombo', 3, 4, 'danger')],
+      maxPoints: 8, threshold: null, noteCount: 5, logic: 'stopBang', showsSepsisWarnings: false, showsPoints: true
+    },
     // ASA fiziksel durum sınıflaması (ASA House of Delegates, son değişiklik 13.12.2020)
     asaClass: {
       id: 'asaClass', key: 'asa', icon: 'clipboard-check', tint: 'info',
@@ -841,6 +848,7 @@
     entry('lemon', 'list-checks', 'warning', 'scores', 'lemonScore'),
     entry('macocha', 'bed-double', 'danger', 'scores', 'macochaScore'),
     entry('flacc', 'baby', 'pink', 'scores', 'flaccScore'),
+    entry('stopbang', 'moon-star', 'info', 'scores', 'stopBangScore'),
     entry('tubeSize', 'lungs', 'success', 'airway', null),
     entry('tidalVolume', 'wind', 'accentSoft', 'airway', null)
   ];
