@@ -145,8 +145,8 @@ kbd[data-kbd][hidden]{display:none !important}
 @media (min-width:1081px) and (max-width:1200px){.sx-search kbd{display:none}.sx-menu > li > a{padding:9px 7px}}
 /* 1081–1240 px: Kılavuzlar açılır başlık olunca menü genişledi; arama düğmesi yalnız simge (tools/build.py → nav_dd) */
 @media (min-width:1081px) and (max-width:1240px){.sx-search .lbl,.sx-search kbd{display:none}.sx-search{width:44px;padding:0;justify-content:center}.sx-menu > li > a{padding-left:9px;padding-right:9px}.sx-brand{font-size:1.4rem}}
-/* İngilizce menü daha geniş: 1320 px altında kısayol ipucu gizlenir (yatay taşma olmasın) */
-@media (min-width:1081px) and (max-width:1320px){.sx-search kbd{display:none}}
+/* İngilizce menü daha geniş: 1440 px altında kısayol ipucu gizlenir (yatay taşma olmasın) */
+@media (min-width:1081px) and (max-width:1440px){.sx-search kbd{display:none}}
 /* Araç yüklenene kadar yer ayrılır: alt bilgi görünüp aşağı kaymasın */
 #app:has(> .loading){min-height:100vh}
 
@@ -156,6 +156,12 @@ kbd[data-kbd][hidden]{display:none !important}
 .calc-info h2.sec-title{margin:0}
 #app:has(.big-result) ~ .calc-info .ci-dup{display:none}
 .calc-info .ref-text{line-height:1.65}
+.ci-notes h3{margin:10px 0 -8px;font:700 .9688rem/1.35 var(--font-body);color:var(--text)}
+.ci-notes p{margin:0;max-width:75ch;line-height:1.7;color:var(--textSecondary)}
+.ci-notes ol{margin:0;padding-left:1.4em;max-width:85ch;font-size:.875rem;line-height:1.6;color:var(--textSecondary)}
+.ci-notes li{margin:6px 0;overflow-wrap:anywhere}
+.ci-notes a{color:var(--sx-accent-text);font-weight:600;text-underline-offset:3px}
+.ci-notes .ci-by{margin-top:16px;font-size:.875rem}
 .calc-rel ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .calc-rel a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid var(--sx-line);background:var(--sx-tint);color:var(--text);text-decoration:none;font:600 14px/1.3 var(--font-body)}
 .calc-rel a:hover{border-color:var(--sx-accent-text);color:var(--sx-accent-text)}

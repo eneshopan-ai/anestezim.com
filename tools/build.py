@@ -25,6 +25,7 @@ import pediatrik_doz  # /pediatrik-ilac-dozlari/ içeriği
 import crrt  # /ybu-crrt/ içeriği
 import antibiyotik  # /ybu-antibiyotik/ içeriği
 import beyin_olumu  # /beyin-olumu/ içeriği
+import calc_text  # hesaplayıcı altı açıklama metinleri
 import calc_seo  # hesaplayıcıların arama başlıkları ve ilgili sayfaları
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -603,12 +604,14 @@ SEO_EN = {
 JSONLD = json.dumps({'@context': 'https://schema.org', '@graph': [
     {'@type': 'WebSite', '@id': SITE + '#site', 'name': 'Anestezim', 'url': SITE, 'inLanguage': 'tr-TR',
      'publisher': {'@id': SITE + '#yazar'}},
-    {'@type': 'Person', '@id': SITE + '#yazar', 'name': 'Dr. Enes Hopan', 'jobTitle': 'Asistan Dr.', 'url': SITE},
+    {'@type': 'Person', '@id': SITE + '#yazar', 'name': 'Dr. Enes Hopan', 'jobTitle': 'Asistan Dr.', 'url': SITE + 'hakkinda/',
+     'affiliation': {'@type': 'CollegeOrUniversity', 'name': 'Karadeniz Teknik Üniversitesi Tıp Fakültesi'}},
 ]}, ensure_ascii=False)
 JSONLD_EN = json.dumps({'@context': 'https://schema.org', '@graph': [
     {'@type': 'WebSite', '@id': SITE + 'en/#site', 'name': 'Anestezim', 'url': SITE + 'en/', 'inLanguage': 'en',
      'publisher': {'@id': SITE + '#yazar'}},
-    {'@type': 'Person', '@id': SITE + '#yazar', 'name': 'Dr. Enes Hopan', 'jobTitle': 'Resident Physician', 'url': SITE},
+    {'@type': 'Person', '@id': SITE + '#yazar', 'name': 'Dr. Enes Hopan', 'jobTitle': 'Resident Physician', 'url': SITE + 'en/hakkinda/',
+     'affiliation': {'@type': 'CollegeOrUniversity', 'name': 'Karadeniz Technical University Faculty of Medicine'}},
 ]}, ensure_ascii=False)
 
 def head(title, desc, root, canon, noindex=False):
@@ -704,7 +707,7 @@ def hbar(root, current=None):
                    f'{icon("chevron-down", "ic hb-c") if f else ""}</a>{f}</li>')
     # SSS karosu (2026-12-20, Enes: ana sayfada SSS'ye giriş yoktu) → 15 karo: masaüstünde 5 sütun × 3 satır
     for h, l, ic, k in ((f'{root}kilavuzlar/', L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms'), 'book-open', 'kilavuzlar'),
-                        (f'{root}sss/', L('Sık Sorulan Sorular', 'FAQ'), 'circle-help', 'sss'), (f'{home}#hakkinda', L('Hakkında', 'About'), 'user', None),
+                        (f'{root}sss/', L('Sık Sorulan Sorular', 'FAQ'), 'circle-help', 'sss'), (f'{root}hakkinda/', L('Hakkında', 'About'), 'user', 'hakkinda'),
                         (f'{root}iletisim/', L('İletişim', 'Contact'), 'mail', 'iletisim')):
         kf = kil_fly(root) if k == 'kilavuzlar' else ''  # Kılavuzlar: LAST Protokolü alt sayfası açılır panelde
         lis.append(f'<li class="hb site{" kil" if kf else ""}"><a class="hb-t" href="{h}"{" aria-current=\"page\"" if k and k == current else ""}>'
@@ -730,7 +733,7 @@ def nav(root, current=None, bar=False):
     # 'Hesaplayıcılar' sekmesi Enes'in isteğiyle kaldırıldı (2026-12-18); /anestezi/ adresi ve sol liste duruyor.
     # Kılavuzlar ve Algoritmalar artık açılır başlık (nav_dd sonunda, LAST Protokolü alt sayfasıyla; 2026-12-20)
     items = [(f'{root}sss/', L('SSS', 'FAQ'), 'sss'),
-             (f'{home}#hakkinda', L('Hakkında', 'About'), None), (f'{root}iletisim/', L('İletişim', 'Contact'), 'iletisim')]
+             (f'{root}hakkinda/', L('Hakkında', 'About'), 'hakkinda'), (f'{root}iletisim/', L('İletişim', 'Contact'), 'iletisim')]
     cur = current
     lis = nav_dd(root, current) + '\n' + '\n'.join(f'      <li><a href="{h}"{" aria-current=\"page\"" if k and k == cur else ""}>{l}</a></li>' for h, l, k in items)
     moon = '<svg class="ic ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
@@ -765,9 +768,10 @@ def footer(root):
       <div><h2>Site</h2><ul>
         <li><a href="{root}kilavuzlar/">{L('Kılavuzlar ve Algoritmalar', 'Guidelines and Algorithms')}</a></li>
         <li><a href="{root}sss/">{L('Sık Sorulan Sorular', 'FAQ')}</a></li>
-        <li><a href="{home}#hakkinda">{L('Hakkında', 'About')}</a></li>
+        <li><a href="{root}hakkinda/">{L('Hakkında', 'About')}</a></li>
         <li><a href="{root}iletisim/">{L('İletişim', 'Contact')}</a></li>
         <li><a href="{root}gizlilik/">{L('Gizlilik ve Çerez Politikası', 'Privacy and Cookie Policy')}</a></li>
+        <li><a href="{root}kullanim-kosullari/">{L('Kullanım Koşulları ve Tıbbi Sorumluluk Reddi', 'Terms of Use and Medical Disclaimer')}</a></li>
         <li><button class="cc-open" type="button" data-consent-open>{L('Çerez tercihleri', 'Cookie preferences')}</button></li>
         <li><a href="/" hreflang="tr" lang="tr" data-lang-set="tr">Türkçe</a> · <a href="/en/" hreflang="en" lang="en" data-lang-set="en">English</a></li></ul></div>
     </div>
@@ -1054,6 +1058,8 @@ def home_page():
       <span class="eyebrow">{L('Hakkında', 'About')}</span>
       <h2 id="hak-h">Dr. Enes Hopan</h2>
       <p class="muted"><strong>{L('Asistan Dr.', 'Resident Physician')}</strong></p>
+      <p>{L('Karadeniz Teknik Üniversitesi (KTÜ) Tıp Fakültesi’nde asistan doktorum; asistanlığımın 5. yılını tamamlamak üzereyim. Anestezim.com’u, ameliyathanede ve yoğun bakımda sık başvurulan hesaplama ve kaynakları tek yerde toplamak için yayımlıyorum.', 'I am a resident physician at Karadeniz Technical University (KTÜ) Faculty of Medicine in Türkiye, close to completing the fifth year of my residency. I publish Anestezim.com to bring together the calculations and references often needed in the operating theatre and intensive care.')}</p>
+      <p><a class="btn btn-ghost" href="hakkinda/">{L('Site ve içerik ilkeleri', 'About the site and its content policy')}{icon("arrow-right")}</a></p>
     </div>
   </div>
   <div class="container apps-wrap reveal">
@@ -2561,6 +2567,7 @@ def kilavuz_page():
 # Hukuki metinde yalnızca bilinen gerçekler yazılır: yeni kişi, kurum, adres veya e-posta eklemeyin.
 ILETISIM_EPOSTA = 'eneshopan@outlook.com'
 POLITIKA_TARIHI = '22 Aralık 2026'
+KOSULLAR_TARIHI = ('28 Aralık 2026', '28 December 2026')
 
 def info_page(slug, title, eyebrow, lead, body):
     root = '../'
@@ -2624,6 +2631,132 @@ def iletisim_page():
     <p>You can use the same address for requests about your personal data; details are on the <a href="../gizlilik/">Privacy and Cookie Policy</a> page.</p>'''
         return info_page('iletisim', 'Contact', 'Get in touch', 'Email address for suggestions, corrections and collaboration requests.', body)
     return info_page('iletisim', 'İletişim', 'Bize ulaşın', 'Öneri, düzeltme ve iş birliği talepleri için e-posta adresi.', body)
+
+def hakkinda_page():
+    """Yazar ve içerik ilkeleri. Kişisel bilgiler Enes'in kendi verdiği bilgilerdir (28.12.2026); vermediği bilgi eklenmez."""
+    m, n = ILETISIM_EPOSTA, len(calc_entries())
+    if LANG == 'en':
+        body = f'''    <h2>Who publishes this site?</h2>
+    <p>I am Dr. Enes Hopan, a resident physician at Karadeniz Technical University (KTÜ) Faculty of Medicine in Trabzon, Türkiye. As of December 2026 I am close to completing the fifth year of my residency.</p>
+    <p>I publish Anestezim.com personally. It is not an official publication of the university, a hospital or a professional society, and it does not represent the views of any institution.</p>
+
+    <h2>What is the site for?</h2>
+    <p>In the operating theatre and intensive care, doses, infusion rates and scores have to be worked out quickly, often from sources scattered across books, articles and product information. The site brings these together in one place, free of charge and without registration: {n} calculators and scores, algorithm summaries, drug preparation and dose pages, and a list of guidelines. It is written for physicians and other healthcare professionals.</p>
+
+    <h2>How is the content prepared?</h2>
+    <ul>
+      <li><strong>Sources:</strong> peer-reviewed journal articles, guidelines of professional societies, and the official product information of drugs and devices.</li>
+      <li><strong>References are visible:</strong> clinical pages list the publications they rely on, with a DOI or PubMed link where one exists, so that you can check the original.</li>
+      <li><strong>References are checked:</strong> bibliographic details are compared with PubMed, Crossref or the publisher’s record. A figure or source that cannot be verified is left out, or the page states that it could not be verified.</li>
+      <li><strong>Limitations are stated:</strong> under each calculator there is a note on when it is used, how the result is interpreted and where it can mislead.</li>
+      <li><strong>Drawings:</strong> the anatomical and explanatory figures are drawn for this site; they are not copied from other publications.</li>
+    </ul>
+    <p>The content has not been through independent peer review. When a guideline and this site differ, the current guideline and your institution’s protocol take precedence.</p>
+
+    <h2>Corrections and updates</h2>
+    <p>If you notice an error, please write to <a href="mailto:{m}">{m}</a> with the address of the page and, if possible, the source you rely on. Confirmed errors are corrected on the page concerned.</p>
+
+    <h2>Advertising and independence</h2>
+    <p>The site may be supported by advertising delivered through Google AdSense. Advertisers have no influence on the content, and drug or device brand names are given only to identify products. Details are in the <a href="../gizlilik/">Privacy and Cookie Policy</a>.</p>
+
+    <h2>Before you use it</h2>
+    <p>The tools are for decision support; they are not an approved medical device. Please read the <a href="../kullanim-kosullari/">Terms of Use and Medical Disclaimer</a>.</p>'''
+        return info_page('hakkinda', 'About', 'Dr. Enes Hopan', 'Who publishes Anestezim.com, what it is for, and how its content is prepared.', body)
+    body = f'''    <h2>Siteyi kim yayımlıyor?</h2>
+    <p>Ben Dr. Enes Hopan. Karadeniz Teknik Üniversitesi (KTÜ) Tıp Fakültesi’nde asistan doktorum. Aralık 2026 itibarıyla asistanlığımın 5. yılını tamamlamak üzereyim.</p>
+    <p>Anestezim.com’u kişisel olarak yayımlıyorum. Site; üniversitenin, bir hastanenin ya da bir meslek derneğinin resmî yayını değildir ve hiçbir kurumun görüşünü temsil etmez.</p>
+
+    <h2>Site ne işe yarar?</h2>
+    <p>Ameliyathanede ve yoğun bakımda doz, infüzyon hızı ve skorların hızla hesaplanması gerekir; bunların dayandığı bilgiler ise çoğu zaman kitaplara, makalelere ve ürün bilgilerine dağılmış durumdadır. Site bunları ücretsiz ve üyeliksiz olarak tek yerde toplar: {n} hesaplayıcı ve skor, algoritma özetleri, ilaç hazırlama ve doz sayfaları, kılavuz listesi. İçerik hekimler ve diğer sağlık çalışanları için yazılmıştır.</p>
+
+    <h2>İçerik nasıl hazırlanıyor?</h2>
+    <ul>
+      <li><strong>Kaynaklar:</strong> hakemli dergi makaleleri, meslek derneklerinin kılavuzları, ilaç ve cihazların resmî ürün bilgileri.</li>
+      <li><strong>Kaynakça açıktır:</strong> klinik sayfalar dayandıkları yayınları listeler; varsa DOI ya da PubMed bağlantısı verilir, böylece özgün metni kendiniz kontrol edebilirsiniz.</li>
+      <li><strong>Künyeler doğrulanır:</strong> kaynak bilgileri PubMed, Crossref ya da yayıncının kaydıyla karşılaştırılır. Doğrulanamayan sayı ve kaynak yazılmaz ya da doğrulanamadığı sayfada belirtilir.</li>
+      <li><strong>Sınırlar yazılır:</strong> her hesaplayıcının altında ne zaman kullanıldığını, sonucun nasıl yorumlandığını ve nerede yanıltabileceğini anlatan bir bölüm vardır.</li>
+      <li><strong>Çizimler:</strong> anatomik ve açıklayıcı şekiller bu site için çizilmiştir; başka yayınlardan kopyalanmaz.</li>
+    </ul>
+    <p>İçerik bağımsız bir hakem değerlendirmesinden geçmemiştir. Güncel kılavuz ile site arasında fark olduğunda güncel kılavuz ve kurumunuzun protokolü esas alınmalıdır.</p>
+
+    <h2>Düzeltme ve güncelleme</h2>
+    <p>Bir hata fark ederseniz sayfanın adresini ve mümkünse dayandığınız kaynağı <a href="mailto:{m}">{m}</a> adresine yazın. Doğrulanan hatalar ilgili sayfada düzeltilir.</p>
+
+    <h2>Reklam ve bağımsızlık</h2>
+    <p>Site, Google AdSense üzerinden gösterilen reklamlarla desteklenebilir. Reklam verenlerin içerik üzerinde etkisi yoktur; ilaç ve cihaz marka adları yalnızca ürünü tanımlamak için yazılır. Ayrıntılar <a href="../gizlilik/">Gizlilik ve Çerez Politikası</a> sayfasındadır.</p>
+
+    <h2>Kullanmadan önce</h2>
+    <p>Araçlar karar destek amaçlıdır, onaylı bir tıbbi cihaz değildir. Lütfen <a href="../kullanim-kosullari/">Kullanım Koşulları ve Tıbbi Sorumluluk Reddi</a> sayfasını okuyun.</p>'''
+    return info_page('hakkinda', 'Hakkında', 'Asistan Dr. Enes Hopan', 'Anestezim.com’u kim yayımlıyor, site ne işe yarıyor ve içerik nasıl hazırlanıyor?', body)
+
+def kosullar_page():
+    m = ILETISIM_EPOSTA
+    if LANG == 'en':
+        body = f'''    <p class="muted">Last updated: {KOSULLAR_TARIHI[1]}</p>
+    <aside class="callout warn" role="note"><strong>Not for emergencies or personal medical advice.</strong> If you are a patient, consult your doctor about your own situation. In an emergency, call your local emergency number (112 in Türkiye).</aside>
+
+    <h2>1. Scope</h2>
+    <p>These terms apply to the use of anestezim.com and all its pages. The site is published by Dr. Enes Hopan. By using the site you are deemed to have accepted these terms; if you do not agree, please do not use the site.</p>
+
+    <h2>2. Who is it for?</h2>
+    <p>The content is prepared for physicians and other healthcare professionals who can assess the information within their own training and authority. It is not intended for patients to make decisions about their own treatment.</p>
+
+    <h2>3. Medical disclaimer</h2>
+    <ul>
+      <li>The content is for general information and education. It does not replace examination, diagnosis, treatment or consultation, and does not create a physician–patient relationship.</li>
+      <li>The calculators and scores are decision-support tools. They are not an approved medical device.</li>
+      <li>Every result depends on the values entered. Check the units, weight, dilution and concentration, and verify the dose with a second source before giving a drug.</li>
+      <li>Responsibility for clinical decisions lies with the healthcare professional who treats the patient. The current guideline, the product information and your institution’s protocol take precedence over the site.</li>
+    </ul>
+
+    <h2>4. Accuracy and availability</h2>
+    <p>Care is taken to base the content on verifiable sources, but medical knowledge changes and errors can occur. No guarantee is given that the content is complete, up to date or free of error, or that the site will be available without interruption. To the extent permitted by law, no liability is accepted for loss arising from use of the site.</p>
+
+    <h2>5. Patient information</h2>
+    <p>Do not enter information that identifies a patient, such as a name, national identity number or file number, into the tools or send it by email. How data are processed is explained in the <a href="../gizlilik/">Privacy and Cookie Policy</a>.</p>
+
+    <h2>6. Copyright and use of content</h2>
+    <p>The original texts, drawings and software of the site may not be republished in bulk or presented as someone else’s work without permission. Short quotations with a link to the page are welcome. Rights in guidelines, articles, product names and trademarks belong to their respective owners; if you are a rights holder and object to any content, please write to us and it will be reviewed.</p>
+
+    <h2>7. External links and advertising</h2>
+    <p>The site links to journals, professional societies and other sites whose content it does not control. Advertising may be shown through Google AdSense; an advertisement does not mean that the product or service is recommended.</p>
+
+    <h2>8. Changes and contact</h2>
+    <p>These terms may be updated; the current version is published on this page. For questions, corrections and objections: <a href="mailto:{m}">{m}</a>. The Turkish version prevails if the two differ.</p>'''
+        return info_page('kullanim-kosullari', 'Terms of Use and Medical Disclaimer', 'Legal information', 'What the site and its calculators can and cannot be used for.', body)
+    body = f'''    <p class="muted">Son güncelleme: {KOSULLAR_TARIHI[0]}</p>
+    <aside class="callout warn" role="note"><strong>Acil durumlar ve kişisel tıbbi danışmanlık için değildir.</strong> Hastaysanız kendi durumunuz için hekiminize danışın. Acil durumlarda 112’yi arayın.</aside>
+
+    <h2>1. Kapsam</h2>
+    <p>Bu koşullar anestezim.com ve tüm sayfalarının kullanımı için geçerlidir. Site Dr. Enes Hopan tarafından yayımlanır. Siteyi kullanmakla bu koşulları kabul etmiş sayılırsınız; kabul etmiyorsanız lütfen siteyi kullanmayın.</p>
+
+    <h2>2. Site kimler içindir?</h2>
+    <p>İçerik, bilgiyi kendi eğitim ve yetkisi içinde değerlendirebilecek hekimler ve diğer sağlık çalışanları için hazırlanır. Hastaların kendi tedavileri hakkında karar vermesi için tasarlanmamıştır.</p>
+
+    <h2>3. Tıbbi sorumluluk reddi</h2>
+    <ul>
+      <li>İçerik genel bilgilendirme ve eğitim amaçlıdır; muayene, tanı, tedavi ve konsültasyonun yerini tutmaz, hekim–hasta ilişkisi kurmaz.</li>
+      <li>Hesaplayıcılar ve skorlar karar destek araçlarıdır; onaylı bir tıbbi cihaz değildir.</li>
+      <li>Her sonuç girilen değerlere bağlıdır. Birimi, kiloyu, sulandırmayı ve konsantrasyonu kontrol edin; ilaç uygulamadan önce dozu ikinci bir kaynaktan doğrulayın.</li>
+      <li>Klinik kararın sorumluluğu hastayı tedavi eden sağlık çalışanındadır. Güncel kılavuz, ürün bilgisi ve kurumunuzun protokolü siteden önce gelir.</li>
+    </ul>
+
+    <h2>4. Doğruluk ve erişim</h2>
+    <p>İçeriğin doğrulanabilir kaynaklara dayanmasına özen gösterilir; ancak tıbbi bilgi değişir ve hata olabilir. İçeriğin eksiksiz, güncel ya da hatasız olduğu ve siteye kesintisiz erişileceği garanti edilmez. Yasaların izin verdiği ölçüde, sitenin kullanımından doğan zararlardan sorumluluk kabul edilmez.</p>
+
+    <h2>5. Hasta bilgileri</h2>
+    <p>Araçlara hastayı tanımlayan bilgi (ad, T.C. kimlik no, dosya no gibi) girmeyin ve bunları e-postayla göndermeyin. Verilerin nasıl işlendiği <a href="../gizlilik/">Gizlilik ve Çerez Politikası</a> sayfasında açıklanır.</p>
+
+    <h2>6. Telif hakkı ve içeriğin kullanımı</h2>
+    <p>Sitenin özgün metinleri, çizimleri ve yazılımı izinsiz olarak topluca yeniden yayımlanamaz ve başkasının eseri gibi sunulamaz. Sayfaya bağlantı vererek kısa alıntı yapabilirsiniz. Kılavuzların, makalelerin, ürün adlarının ve markaların hakları sahiplerine aittir; hak sahibiyseniz ve bir içeriğe itirazınız varsa yazın, incelenir.</p>
+
+    <h2>7. Dış bağlantılar ve reklam</h2>
+    <p>Site; dergilere, meslek derneklerine ve içeriğini denetlemediği başka sitelere bağlantı verir. Google AdSense üzerinden reklam gösterilebilir; bir reklamın görünmesi o ürün ya da hizmetin önerildiği anlamına gelmez.</p>
+
+    <h2>8. Değişiklikler ve iletişim</h2>
+    <p>Bu koşullar güncellenebilir; geçerli sürüm bu sayfada yayımlanır. Soru, düzeltme ve itirazlar için: <a href="mailto:{m}">{m}</a>.</p>'''
+    return info_page('kullanim-kosullari', 'Kullanım Koşulları ve Tıbbi Sorumluluk Reddi', 'Yasal bilgilendirme', 'Siteyi ve hesaplayıcıları hangi amaçla kullanabilirsiniz, sınırları nelerdir?', body)
+
 
 def gizlilik_page():
     m = ILETISIM_EPOSTA
@@ -2954,6 +3087,8 @@ def search_json():
     pages.append(dict(t=L('Sık Sorulan Sorular', 'Frequently Asked Questions'), s=L('Havayolu, rejyonel anestezi, YBÜ beslenmesi ve site kullanımı', 'Airway, regional anaesthesia, ICU nutrition and using the site'),
                       k='sss sik sorulan sorular soru cevap yardim faq frequently asked questions help mallampati last antikoagulan blok kalori protein ' + ' '.join(q[0][0] + ' ' + q[0][1] for _, _, _, its in SSS for q in its).lower(),
                       c=SAYFA, sec=SAYFA, u='sss/', col='#0B7268', soft='#DDF7F2', ic=icon('circle-help'), featured=False))
+    pages.append(dict(t=L('Hakkında', 'About'), s=L('Dr. Enes Hopan · içerik nasıl hazırlanıyor', 'Dr. Enes Hopan · how the content is prepared'), k='hakkinda hakkımızda yazar enes hopan ktu ktü kaynak ilkesi editoryal about author editorial policy sources', c=SAYFA, sec=SAYFA, u='hakkinda/', col='#0B7268', soft='#DDF7F2', ic=icon('user'), featured=False))
+    pages.append(dict(t=L('Kullanım Koşulları ve Tıbbi Sorumluluk Reddi', 'Terms of Use and Medical Disclaimer'), s=L('Sitenin kapsamı, sınırları ve kullanım koşulları', 'Scope, limits and conditions of use'), k='kullanim kosullari sartlari sorumluluk reddi tibbi uyari yasal terms conditions disclaimer legal', c=SAYFA, sec=SAYFA, u='kullanim-kosullari/', col='#0B7268', soft='#DDF7F2', ic=icon('shield-check'), featured=False))
     pages.append(dict(t=L('İletişim', 'Contact'), s=L('Öneri, düzeltme ve iş birliği', 'Suggestions, corrections and collaboration'), k='iletisim e-posta mail ulasin contact email', c=SAYFA, sec=SAYFA, u='iletisim/', col='#0B7268', soft='#DDF7F2', ic=icon('info'), featured=False))
     pages.append(dict(t=L('Gizlilik ve Çerez Politikası', 'Privacy and Cookie Policy'), s=L('KVKK / GDPR aydınlatma metni ve çerez tercihleri', 'KVKK / GDPR privacy notice and cookie preferences'), k='gizlilik cerez kvkk gdpr aydinlatma kisisel veri privacy cookie personal data', c=SAYFA, sec=SAYFA, u='gizlilik/', col='#0B7268', soft='#DDF7F2', ic=icon('shield-check'), featured=False))
     items = list(seen.values()) + pages
@@ -3051,7 +3186,7 @@ ASISTAN_EN = [  # /asistan/index.html site çerçevesi metinleri → İngilizce 
     ('<p>Eğitim ve araştırma amacıyla hazırlanmıştır; onaylı bir tıbbi cihaz değildir ve klinik değerlendirmenin yerini almaz.</p>',
      '<p>Prepared for education and research; it is not an approved medical device and does not replace clinical judgement.</p>'),
     ('<h2>Bölümler</h2>', '<h2>Sections</h2>'), ('>Anesteziyoloji</a></li><li>', '>Anaesthesiology</a></li><li>'), ('>Yoğun Bakım</a></li></ul>', '>Intensive Care</a></li></ul>'),
-    ('>Gizlilik ve Çerez Politikası</a>', '>Privacy and Cookie Policy</a>'), ('>Çerez tercihleri</button>', '>Cookie preferences</button>'),
+    ('>Gizlilik ve Çerez Politikası</a>', '>Privacy and Cookie Policy</a>'), ('>Kullanım Koşulları ve Tıbbi Sorumluluk Reddi</a>', '>Terms of Use and Medical Disclaimer</a>'), ('>Çerez tercihleri</button>', '>Cookie preferences</button>'),
     ('<span>İkonlar: Lucide (ISC lisansı)</span>', '<span>Icons: Lucide (ISC licence)</span>'),
 ]
 
@@ -3116,6 +3251,23 @@ def _prerender():
     return out
 PRERENDER = _prerender()
 
+CALC_REFS = json.loads((ROOT / 'tools/calc_refs.json').read_text(encoding='utf-8'))
+def calc_notes(calc):
+    """Araca özgü açıklama kartı: ne zaman kullanılır, sonuç nasıl yorumlanır, sınırlılıkları, kaynaklar (tools/calc_text.py)."""
+    refs, tr, en = calc_text.TEXT[calc]
+    txt = en if LANG == 'en' else tr
+    heads = L(('Ne zaman kullanılır?', 'Sonuç nasıl yorumlanır?', 'Sınırlılıkları nelerdir?'),
+              ('When is it used?', 'How is the result interpreted?', 'What are its limitations?'))
+    def ref(k):
+        r = CALC_REFS[k]
+        a = lambda u, n: f'<a href="{u}" target="_blank" rel="noopener noreferrer">{E(n)}</a>'
+        ls = ([a('https://doi.org/' + r['doi'], 'DOI')] if r.get('doi') else []) + ([a(f'https://pubmed.ncbi.nlm.nih.gov/{k}/', 'PubMed')] if k.isdigit() else [a(r['url'], L('Etiket', 'Label'))])
+        return f'<li lang="en">{E(r["cite"])} {" · ".join(ls)}</li>'
+    return (f'<article class="card ci-notes" aria-labelledby="ci-notes-h"><h2 class="sec-title" id="ci-notes-h">{L("Klinik kullanım ve sınırlılıklar", "Clinical use and limitations")}</h2>'
+            + ''.join(f'<h3>{h}</h3><p>{E(p)}</p>' for h, p in zip(heads, txt))
+            + f'<h3>{L("Kaynaklar", "References")}</h3><ol>{"".join(map(ref, refs))}</ol>'
+            + f'<p class="ci-by"><a href="{L("/", "/en/")}hakkinda/">{L("İçerik nasıl hazırlanıyor?", "How is the content prepared?")}</a> · <a href="{L("/", "/en/")}iletisim/">{L("Hata bildirin", "Report an error")}</a></p></article>')
+
 def calc_info(calc, x, pr):
     """Aracın altındaki bölüm: uygulamanın kendi bilgi kartları ve ilgili sayfalara bağlantılar."""
     entries = {e['calc']: e for e, _ in calc_entries()}
@@ -3137,7 +3289,7 @@ def calc_info(calc, x, pr):
             if e['cat'] == x['cat']:
                 add(k)
     rel = ''.join(f'<li><a href="{u}">{E(n)}</a></li>' for u, n in links)
-    return f'''<section class="calc-info" id="calc-info"><div class="page">{pr['info'] if pr else ''}<nav class="card calc-rel" aria-labelledby="calc-rel-h"><h2 class="sec-title" id="calc-rel-h">{L('İlgili araçlar ve sayfalar', 'Related tools and pages')}</h2><ul>{rel}</ul></nav></div></section>'''
+    return f'''<section class="calc-info" id="calc-info"><div class="page">{pr['info'] if pr else ''}{calc_notes(calc)}<nav class="card calc-rel" aria-labelledby="calc-rel-h"><h2 class="sec-title" id="calc-rel-h">{L('İlgili araçlar ve sayfalar', 'Related tools and pages')}</h2><ul>{rel}</ul></nav></div></section>'''
 
 # Konum satırı katalogdaki bölümden farklı olan araçlar: (yol, Türkçe ad, İngilizce ad) basamakları. Bromage yoğun bakım kataloğunda
 # durur ama nöroaksiyel blok sonrası motor bloğu değerlendirir (2026-12-23). Sayfadaki basamakları asistan-site.js olduğu gibi korur.
@@ -3190,6 +3342,7 @@ def calc_page(at, x, sec):
     if LANG == 'tr':
         rep(r'<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/asistan/">')
     rep(r'<!-- calc:start \(tools/build\.py\) -->.*?<!-- calc:end -->', f'<!-- tools/build.py ile üretilir; elle düzenlemeyin. --><script>window.AA_ROUTE = "c-{calc}";</script>')
+    rep(r'<meta name="robots" content="noindex">\n', '')  # yalnızca /asistan/ kabuğu dizine kapalıdır
     rep(r'<title>.*?</title>', f'<title>{E(full)}</title>')
     rep(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{E(desc)}">')
     rep(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{url}">')
@@ -3236,6 +3389,8 @@ def build(lang):
     out['kilavuzlar/index.html'] = kilavuz_page()
     out['iletisim/index.html'] = iletisim_page()
     out['gizlilik/index.html'] = gizlilik_page()
+    out['hakkinda/index.html'] = hakkinda_page()
+    out['kullanim-kosullari/index.html'] = kosullar_page()
     out['sss/index.html'] = sss_page()
     out['rejyonel/lokal-anestezik-doz/index.html'] = local_dose_page()
     out['rejyonel/last-protokolu/index.html'] = last_page()
@@ -3275,6 +3430,8 @@ if __name__ == '__main__':
         PAGE_TITLES[l].update({p[:-10]: html.unescape(re.sub(r'<[^>]+>', '', m.group(1))).strip() for p, txt in pages.items() if (m := re.search(r'<h1[^>]*>(.*?)</h1>', txt, re.S))})
     if set(calc_seo.TITLES) != set(CALC_SLUG):
         raise SystemExit('tools/calc_seo.py TITLES kataloğa uymuyor: ' + str(set(calc_seo.TITLES) ^ set(CALC_SLUG)))
+    if set(calc_text.TEXT) != set(CALC_SLUG):
+        raise SystemExit('tools/calc_text.py kataloğa uymuyor (yeni hesaplayıcıya açıklama ve kaynak ekleyin): ' + str(set(calc_text.TEXT) ^ set(CALC_SLUG)))
     calcs = sorted(calc_path(x['calc']) for x, _ in calc_entries())
     EN_PAGES.update('/en/' + c for c in calcs)
     en_search = search_json()
