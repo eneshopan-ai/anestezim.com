@@ -48,7 +48,10 @@ export function About({ db }: { db: Db }) {
       <p>
         <a href="../">{L('Anestezim.com ana sayfa', 'Anestezim.com home')}</a> ·{' '}
         <a href="../pediatrik-ilac-dozlari/">{L('Pediatrik ilaç dozları', 'Paediatric drug doses')}</a> ·{' '}
-        <a href="../anestezi/">{L('Anestezi hesaplayıcıları', 'Anaesthesia calculators')}</a>
+        <a href="../anestezi/">{L('Anestezi hesaplayıcıları', 'Anaesthesia calculators')}</a> ·{' '}
+        <a href="../hakkinda/">{L('Hakkında', 'About')}</a> · <a href="../iletisim/">{L('İletişim', 'Contact')}</a> ·{' '}
+        <a href="../gizlilik/">{L('Gizlilik ve Çerez Politikası', 'Privacy and Cookie Policy')}</a> ·{' '}
+        <a href="../kullanim-kosullari/">{L('Kullanım Koşulları', 'Terms of Use')}</a>
       </p>
     </section>
   );

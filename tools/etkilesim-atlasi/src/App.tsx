@@ -304,6 +304,10 @@ export function App({ intro = '' }: { intro?: string }) {
           · <a href="#/kaynaklar">{L('Yöntem ve kaynakça', 'Methods and references')}</a>
         </p>
         <p className="muted">{L('DDInter ve FDA ile bağlantılı değildir. Ticari olmayan kullanım içindir.', 'Not affiliated with DDInter or the FDA. For non-commercial use.')}</p>
+        <p>
+          <a href="../hakkinda/">{L('Hakkında', 'About')}</a> · <a href="../iletisim/">{L('İletişim', 'Contact')}</a> ·{' '}
+          <a href="../gizlilik/">{L('Gizlilik', 'Privacy')}</a> · <a href="../kullanim-kosullari/">{L('Kullanım Koşulları', 'Terms of Use')}</a>
+        </p>
       </footer>
     </div>
   );

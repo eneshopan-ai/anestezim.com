@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /tools/
 Sitemap: https://anestezim.com/sitemap.xml
