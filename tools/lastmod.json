@@ -1,10 +1,10 @@
 {
-"": ["888a804bd6b3", "2026-12-28"],
+"": ["0c8d28543322", "2026-12-30"],
 "anestezi-skorlari/": ["47b4f43714d0", "2026-12-27"],
 "anestezi/": ["f064e22183b3", "2026-12-27"],
 "beyin-olumu/": ["f02e29c08ea2", "2026-12-22"],
 "blok-zamanlama/": ["8a418936118d", "2026-12-23"],
-"en/": ["83bef037490c", "2026-12-28"],
+"en/": ["f7ee58e6ca5c", "2026-12-30"],
 "en/anestezi-skorlari/": ["ad557fc4a77e", "2026-12-27"],
 "en/anestezi/": ["f4e0c2589919", "2026-12-27"],
 "en/beyin-olumu/": ["319666634f63", "2026-12-22"],
@@ -98,10 +98,11 @@
 "en/tup-lma-bleyd-boyutu/": ["57476f2f37f1", "2026-12-23"],
 "en/ybu-antibiyotik/": ["f2612256db54", "2026-12-22"],
 "en/ybu-crrt/": ["1512bbd3996b", "2026-12-22"],
+"en/ybu-fosfat-replasmani/": ["c5a30111ac1e", "2026-12-30"],
 "en/ybu-mama-secimi/": ["342652e925e6", "2026-12-22"],
 "en/ybu-protein-amino-asit/": ["70321d3248c0", "2026-12-22"],
 "en/yogun-bakim-skorlari/": ["d481d15142cc", "2026-12-22"],
-"en/yogun-bakim/": ["3a13fa4bdb24", "2026-12-23"],
+"en/yogun-bakim/": ["8df51bd31a59", "2026-12-30"],
 "etkilesim-atlasi/": ["8cb3a244c23a", "2026-12-28"],
 "gizlilik/": ["9b0159ef3361", "2026-12-22"],
 "hakkinda/": ["52c150e26006", "2026-12-28"],
@@ -192,9 +193,10 @@
 "tup-lma-bleyd-boyutu/": ["84867c30fccf", "2026-12-23"],
 "ybu-antibiyotik/": ["7e22df67c45d", "2026-12-22"],
 "ybu-crrt/": ["2a19dbef0920", "2026-12-22"],
+"ybu-fosfat-replasmani/": ["f20d1914e40a", "2026-12-30"],
 "ybu-kalori-protein/": ["483aabcea2f6", "2026-12-23"],
 "ybu-mama-secimi/": ["d6105dd28a33", "2026-12-22"],
 "ybu-protein-amino-asit/": ["1ecbc52fd538", "2026-12-22"],
 "yogun-bakim-skorlari/": ["66e67d9e27d2", "2026-12-23"],
-"yogun-bakim/": ["e4b586409afa", "2026-12-23"]
+"yogun-bakim/": ["4edcde0fe110", "2026-12-30"]
 }

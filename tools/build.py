@@ -23,6 +23,7 @@ import havayolu_boyut  # /tup-lma-bleyd-boyutu/ içeriği
 import preop_ilac  # /preoperatif-ilac-kesme/ içeriği
 import pediatrik_doz  # /pediatrik-ilac-dozlari/ içeriği
 import crrt  # /ybu-crrt/ içeriği
+import fosfat  # /ybu-fosfat-replasmani/ içeriği
 import antibiyotik  # /ybu-antibiyotik/ içeriği
 import beyin_olumu  # /beyin-olumu/ içeriği
 import calc_text  # hesaplayıcı altı açıklama metinleri
@@ -177,6 +178,9 @@ UI.update({
     'category.bloodLoss': 'Kanama toleransı',
     'catalog.maintenanceFluid.title': 'İntraoperatif Sıvı Hesabı',
     'catalog.allowableBloodLoss.title': 'Kanama Tolerans Hesaplayıcı',
+    'catalog.fosfat.title': 'Fosfat replasmanı',
+    'catalog.fosfat.subtitle': 'Serum fosforuna göre GLOSFATE dozu, dilüsyon ve hız',
+    'catalog.fosfat.keywords': 'fosfat fosfor hipofosfatemi hiperfosfatemi glosfate sodyum gliserofosfat glycophos replasman refeeding dilüsyon infüzyon hızı',
 })
 # İngilizce karşılıklar (asistan en-GB çevirisinde olmayan site anahtarları). Tıbbi içerik: Türkçe metnin sadık çevirisi.
 UI_EN.update({
@@ -202,6 +206,9 @@ UI_EN.update({
     'category.bloodLoss': 'Blood loss tolerance',
     'catalog.maintenanceFluid.title': 'Intraoperative Fluid Calculator',
     'catalog.allowableBloodLoss.title': 'Allowable Blood Loss Calculator',
+    'catalog.fosfat.title': 'Phosphate replacement',
+    'catalog.fosfat.subtitle': 'GLOSFATE dose, dilution and rate by serum phosphorus',
+    'catalog.fosfat.keywords': 'phosphate phosphorus hypophosphataemia hypophosphatemia hyperphosphataemia glosfate sodium glycerophosphate glycophos replacement refeeding dilution infusion rate',
 })
 EXTRA = {'anes:Kan sulandırıcıya göre Spinal veya blok yapalım mı?': [('regional', [
     dict(id='blokZamanlama', icon='clock', cat='regional', calc='blokZamanlama', href='blok-zamanlama/')])],
@@ -212,6 +219,8 @@ EXTRA = {'anes:Kan sulandırıcıya göre Spinal veya blok yapalım mı?': [('re
     dict(id='etkilesimAtlasi', icon='pill', cat='interaction', calc='etkilesimAtlasi', href='etkilesim-atlasi/')])],
     'icu:YBÜ Kalori-Protein Hesaplama Aracı': [('nutrition', [
     dict(id='ybuKaloriProtein', icon='utensils', cat='nutrition', calc='ybuKaloriProtein', href='ybu-kalori-protein/')])]}
+# Asistan kataloğundaki bir kategorinin içinde, verilen aracın hemen ardından listelenen statik sayfalar (2026-12-30, Enes)
+ARAYA = {'yogun-bakim': [('potassium', dict(id='fosfat', icon='flask-conical', cat='electrolyte', calc='fosfat', href='ybu-fosfat-replasmani/'))]}
 SECTIONS = {k: SECTIONS[k] for k in ('anestezi', 'yogun-bakim', 'blok-zamanlama', 'rejyonel', 'etkilesim-atlasi', 'intraoperatif-sivi', 'kanama-tolerans', 'kan-gazi', 'anestezi-skorlari', 'yogun-bakim-skorlari', 'ybu-kalori-protein')}
 # Bu kategoriler kendi sayfalarına sahiptir (kategori bağlantısı doğrudan sayfaya gider).
 CAT_PAGE = {'ivFluid': 'intraoperatif-sivi', 'bloodLoss': 'kanama-tolerans', 'regional': 'rejyonel', 'bloodGas': 'kan-gazi', 'scores': 'anestezi-skorlari', 'sepsis': 'yogun-bakim-skorlari'}
@@ -435,6 +444,8 @@ for slug, s in SECTIONS.items():
     s['items'], s['groups'] = [], []
     for cat_name, ord_name in s['srcs']:
         items = [x for x in catalog(cat_name) if x['cat'] in s.get('only', COL) and x['cat'] not in s.get('skip', ())]
+        for onceki, yeni in ARAYA.get(slug, ()):
+            items.insert(next(i for i, x in enumerate(items) if x['id'] == onceki) + 1, yeni)
         s['items'] += items
         for c in order(ord_name) + [c for c in CAT_OVERRIDE.values() if c not in order(ord_name)]:
             g = [x for x in items if x['cat'] == c]
@@ -517,6 +528,8 @@ SEO = {
                         'Kilo ve kreatininle kreatinin klerensi ve eGFR hesabı; antibiyotik dozunun böbrek işlevine, hemodiyalize ve CRRT akımına göre ayarlanması. Kaynakları yan yana gösterilir.'),
     'ybu-crrt/': ('CRRT Reçetesi, Filtre ve Mod Seçimi (CVVH, CVVHD, CVVHDF) — Anestezim',
                   'Yoğun bakımda endikasyona göre hemofiltre ve CRRT modu seçimi; kilo ve hematokritle doz, kan akımı, filtrasyon fraksiyonu, sitrat ve net ultrafiltrasyon hesabı. Güncel kaynaklı.'),
+    'ybu-fosfat-replasmani/': ('Fosfat Replasmanı: Hipofosfatemide GLOSFATE Dozu — Anestezim',
+                               'Erişkin yoğun bakımda serum fosforuna göre fosfat replasmanı: GLOSFATE dozu, periferik ve santral dilüsyon, infüzyon hızı, laboratuvar kontrolü ve güvenlik.'),
     'beyin-olumu/': ('Beyin Ölümü Tanısı, Apne Testi ve Donör Bakımı — Anestezim',
                      'Beyin ölümü tanısı için gerekenler, adım adım işaretlenen apne testi ve organ donöründe vazopressin, noradrenalin, inotrop, desmopressin ve steroid dozları; kaynaklı.'),
     'picco-parametreleri/': ('PiCCO Parametreleri: Normal Değerler ve Anlamları — Anestezim',
@@ -570,6 +583,8 @@ SEO_EN = {
                         'Calculate creatinine clearance and eGFR, then adjust antibiotic doses for renal function, haemodialysis or CRRT effluent flow, with sources shown side by side.'),
     'ybu-crrt/': ('CRRT Prescription, Filter and Mode Selection (CVVH, CVVHD, CVVHDF) — Anestezim',
                   'Choose the haemofilter and CRRT mode by ICU indication; calculate dose, blood flow, filtration fraction, citrate and net ultrafiltration from weight and haematocrit, with current references.'),
+    'ybu-fosfat-replasmani/': ('Phosphate Replacement in ICU: Sodium Glycerophosphate Dose — Anestezim',
+                               'Phosphate replacement by serum phosphorus in adult intensive care: sodium glycerophosphate dose, peripheral and central dilution, infusion rate, checks and safety.'),
     'beyin-olumu/': ('Brain Death: Diagnosis, Apnoea Test and Donor Care Doses — Anestezim',
                      'Requirements for brain death diagnosis, a step-by-step tick-through apnoea test, and vasopressin, noradrenaline, inotrope, desmopressin and steroid doses for organ donors, with references.'),
     'picco-parametreleri/': ('PiCCO Parameters: Normal Values and Meaning — Anestezim',
@@ -3380,6 +3395,7 @@ def build(lang):
     out['preoperatif-ilac-kesme/index.html'] = preop_ilac.page(L, icon, head, nav, footer)
     out['sinir-blogu-ilac-hazirlama/index.html'] = blok_ilac.page(L, icon, head, nav, footer)
     out['ybu-antibiyotik/index.html'] = antibiyotik.page(L, icon, head, nav, footer)
+    out['ybu-fosfat-replasmani/index.html'] = fosfat.page(L, icon, head, nav, footer)
     out['ybu-crrt/index.html'] = crrt.page(L, icon, head, nav, footer)
     out['picco-parametreleri/index.html'] = picco.page(L, icon, head, nav, footer)
     out['pediatrik-ilac-dozlari/index.html'] = pediatrik_doz.page(L, icon, head, nav, footer)
