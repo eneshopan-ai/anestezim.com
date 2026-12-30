@@ -1329,3 +1329,44 @@ html[data-theme="dark"] .bi{--bi-sf:#4C7EA8}
   .tb .tb-k{padding:14px}.tb .tb-b .pd-ic{padding:0 12px 14px}
   .tb-t th,.tb-t td{padding:8px 6px}.tb-t{font-size:.88rem}
 }
+
+/* Fosfat replasmanı (/ybu-fosfat-replasmani/); --b satırın düzey rengi */
+.fs{gap:var(--s-5)}.fs > *{min-width:0}.fs > section:not(.card),.fs .fs-k{margin:0}.fs > section:not(.card){padding:0}
+.fs h2{margin:0 0 12px;font-size:1.3rem}
+.fs-u{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-md)}
+.fs-u > div{padding:12px 16px}.fs-u > div + div{border-left:1px solid var(--line)}
+.fs-u dt{font-size:13px;color:var(--ink-2)}.fs-u dd{margin:2px 0 0;font:800 1.15rem/1.3 var(--f-display);font-variant-numeric:tabular-nums}
+.fs-g{display:grid;grid-template-columns:170px 120px minmax(0,1fr);gap:12px;align-items:end}
+.fs-g p{margin:0;min-height:42px;display:flex;align-items:center;font-size:.95rem;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.fs .pd-f input:focus-visible,.fs .pd-f select:focus-visible{outline-color:var(--icu-ink)}
+.fs-s{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 20px;padding:18px 20px;border:2px solid var(--b);border-radius:var(--r-md);background:color-mix(in srgb,var(--b) 10%,var(--surface))}
+.fs-s h2{grid-column:1/-1;margin:0}
+.fs i{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:var(--ink-2)}.fs i em{font-style:normal;font-weight:500}
+.fs-t b,.fs-t span,.fs-t small,.fs-s b,.fs-s span,.fs-s small{display:block}
+.fs-t b,.fs-s b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.fs-t small,.fs-s small{font-size:.88rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.fs-t{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:.93rem;line-height:1.45}
+.fs-t thead th{padding:0 12px 4px;text-align:left;vertical-align:bottom;font-size:12.5px;font-weight:700;color:var(--ink-2)}.fs-t thead small{font-size:12px;font-weight:500}
+.fs-t tbody tr{--z:color-mix(in srgb,var(--b) 10%,var(--surface))}
+.fs-t tbody th,.fs-t tbody td{padding:12px;background:var(--z);text-align:left;vertical-align:top}
+.fs-t tbody th{border-radius:var(--r-sm) 0 0 var(--r-sm);font-weight:600;white-space:nowrap}.fs-t tbody td:last-child{border-radius:0 var(--r-sm) var(--r-sm) 0}
+.fs td b,.fs td small,.fs-s b,.fs-s small{white-space:nowrap}.fs-s{font-size:.95rem;line-height:1.5}.fs-t td i{display:none}
+.fs-t tr.sec > *{background:color-mix(in srgb,var(--b) 24%,var(--surface))}
+.fs-n{margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+.fs-kl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fs-k{padding:16px 18px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-md)}
+.fs-k h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:1.02rem}.fs-k h3 .ic{flex:none;width:20px;height:20px;color:var(--icu-ink)}.fs-k.dur h3 .ic{color:var(--danger)}
+.fs-k ul{margin:0;padding-left:1.15em;font-size:.95rem;line-height:1.5}.fs-k li{margin:5px 0}
+@media (max-width:900px){
+  .fs-u{grid-template-columns:repeat(2,minmax(0,1fr))}.fs-u > div:nth-child(3){border-left:0}.fs-u > div:nth-child(n+3){border-top:1px solid var(--line)}
+  .fs-g{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.fs-g p{grid-column:1/-1;min-height:22px}
+  .fs-s{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}.fs-h:first-of-type,.fs-h:last-of-type{grid-column:1/-1}
+  .fs-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .fs-t,.fs-t tbody{display:block}.fs-t tbody{display:grid;gap:10px}
+  .fs-t tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:14px 16px;background:var(--z);border-radius:var(--r-md)}
+  .fs-t tr.sec{--z:color-mix(in srgb,var(--b) 24%,var(--surface))}
+  .fs-t tbody tr > *{padding:0;background:none!important}.fs-t td i{display:block}.fs-t .fs-yok{display:none}
+  .fs-t tbody th,.fs-t tbody td:nth-child(2),.fs-t tbody td:last-child{grid-column:1/-1}
+  .fs-t tbody th{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.fs-t tbody th b{flex-basis:100%;font-size:1.08rem}
+}
+@media (max-width:640px){.fs-kl{grid-template-columns:minmax(0,1fr)}}
